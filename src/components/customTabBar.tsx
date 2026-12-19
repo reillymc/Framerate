@@ -25,7 +25,8 @@ type CustomTabBarProps = Parameters<
 export const CustomTabBar: FC<CustomTabBarProps> = ({
     state,
     descriptors,
-    navigation,
+    emitter,
+    navigateToTab,
     show,
 }) => {
     const { bottom } = useSafeAreaInsets();
@@ -64,19 +65,19 @@ export const CustomTabBar: FC<CustomTabBarProps> = ({
                     const isFocused = state.index === index;
 
                     const onPress = () => {
-                        const event = navigation.emit({
+                        const event = emitter.emit({
                             type: "tabPress",
                             target: route.key,
                             canPreventDefault: true,
                         });
 
                         if (!(isFocused || event.defaultPrevented)) {
-                            navigation.navigate(route.name, route.params);
+                            navigateToTab(route.key);
                         }
                     };
 
                     const onLongPress = () => {
-                        navigation.emit({
+                        emitter.emit({
                             type: "tabLongPress",
                             target: route.key,
                         });

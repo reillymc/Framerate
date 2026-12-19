@@ -1,5 +1,11 @@
 import { type FC, useRef } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import {
+    ScrollView,
+    type ScrollViewInstance,
+    StyleSheet,
+    View,
+    type ViewInstance,
+} from "react-native";
 import { Link } from "expo-router";
 import {
     Text,
@@ -27,8 +33,8 @@ export const ShowUpNextList: FC<ShowUpNextListProps> = ({
 }) => {
     const styles = useThemedStyles(createStyles, {});
     const { theme } = useTheme();
-    const listRef = useRef<ScrollView>(null);
-    const todayRef = useRef<View>(null);
+    const listRef = useRef<ScrollViewInstance>(null);
+    const todayRef = useRef<ViewInstance>(null);
 
     const currentlyAiringCutOff = addDays(new Date(), 7);
 

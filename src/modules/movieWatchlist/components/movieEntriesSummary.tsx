@@ -7,7 +7,6 @@ import {
     useRef,
 } from "react";
 import {
-    type CellRendererProps,
     type FlatList,
     type ListRenderItem,
     Pressable,
@@ -40,6 +39,7 @@ import { Fade } from "@/components";
 import {
     AnimatedFlatList,
     type AnimatedFlatListProps,
+    type CellRendererProps,
 } from "@/components/animatedFlatList";
 import type { PosterProperties } from "@/hooks";
 

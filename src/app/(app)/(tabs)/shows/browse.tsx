@@ -47,7 +47,12 @@ const Browse: FC = () => {
                     </View>
                 )}
                 refreshControl={
-                    <RefreshControl refreshing={false} onRefresh={refetch} />
+                    <RefreshControl
+                        refreshing={false}
+                        onRefresh={() => {
+                            void refetch();
+                        }}
+                    />
                 }
                 key={displayCount}
                 numColumns={displayCount}

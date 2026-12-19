@@ -2,9 +2,15 @@ import type { FC } from "react";
 import { Platform } from "react-native";
 import { Tabs, useSegments } from "expo-router";
 import { useTheme } from "@reillymc/react-native-components";
-import { NativeTabs } from "expo-router/unstable-native-tabs";
+import { NativeTabs } from "expo-router/native-tabs";
 
 import { CustomTabBar } from "@/components";
+
+// biome-ignore lint/style/useNamingConvention: expo unstable naming
+// biome-ignore lint/style/useComponentExportOnlyModules: expo convention
+export const unstable_settings = {
+    anchor: "movies",
+};
 
 const MAIN_TABS = ["movies", "shows", "browse"];
 
@@ -21,7 +27,6 @@ const TabLayout: FC = () => {
             <Tabs
                 screenOptions={{ headerShown: false }}
                 tabBar={(props) => <CustomTabBar {...props} show={show} />}
-                initialRouteName="movies"
             >
                 <Tabs.Screen
                     name="movies"

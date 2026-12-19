@@ -1,5 +1,7 @@
-import { useMemo } from "react";
-import RnSegmentedControl from "@react-native-segmented-control/segmented-control";
+import { type ComponentType, useMemo } from "react";
+import RnSegmentedControl, {
+    type SegmentedControlProps,
+} from "@react-native-segmented-control/segmented-control";
 import {
     InputScaffold,
     type InputScaffoldProps,
@@ -7,19 +9,24 @@ import {
     type ValueItem,
 } from "@reillymc/react-native-components";
 
-interface SegmentedControlProps<T extends string | number>
+interface SegmentedControlComponentProps<T extends string | number>
     extends Pick<InputScaffoldProps, "label" | "containerStyle"> {
     options: ValueItem<T>[];
     value: T;
     onChange: (e: ValueItem<T>) => void;
 }
 
+// Workaround for the package's legacy typings which reference the removed
+// NativeMethods type from react-native.
+const TypedSegmentedControl =
+    RnSegmentedControl as unknown as ComponentType<SegmentedControlProps>;
+
 export const SegmentedControl = <T extends string | number>({
     options,
     value,
     onChange,
     ...props
-}: SegmentedControlProps<T>) => {
+}: SegmentedControlComponentProps<T>) => {
     const { theme, styles } = useTheme();
 
     const selectedIndex = useMemo(
@@ -29,7 +36,7 @@ export const SegmentedControl = <T extends string | number>({
 
     return (
         <InputScaffold {...props}>
-            <RnSegmentedControl
+            <TypedSegmentedControl
                 values={options.map((option) => option.label)}
                 selectedIndex={selectedIndex}
                 fontStyle={{

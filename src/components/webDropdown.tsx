@@ -15,6 +15,7 @@ import {
     StyleSheet,
     useWindowDimensions,
     View,
+    type ViewInstance,
 } from "react-native";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import {
@@ -39,7 +40,7 @@ export const WebDropdownMenu: FC<WebDropdownMenuProps> = ({
     children,
     dropdownWidth = 280,
 }) => {
-    const triggerRef = useRef<View>(null);
+    const triggerRef = useRef<ViewInstance>(null);
     const [position, setPosition] = useState({ x: 0, y: 0, width: 0 });
 
     const [visible, setVisible] = useState(false);
@@ -182,7 +183,7 @@ export const MenuOptionContentToggle: FC<MenuOptionContentToggleProps> = ({
                 gap: 8,
             }}
         >
-            <Text lineBreakMode="tail" numberOfLines={1}>
+            <Text ellipsizeMode="tail" numberOfLines={1}>
                 {title}
             </Text>
             {selected && <Icon iconSet={Octicons} iconName="check" />}

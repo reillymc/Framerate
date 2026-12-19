@@ -67,7 +67,12 @@ const Collection: FC = () => {
                 keyExtractor={(show) => show.showId.toString()}
                 style={styles.list}
                 refreshControl={
-                    <RefreshControl refreshing={false} onRefresh={refetch} />
+                    <RefreshControl
+                        refreshing={false}
+                        onRefresh={() => {
+                            void refetch();
+                        }}
+                    />
                 }
                 renderItem={({ item }) => (
                     <SwipeableContainer

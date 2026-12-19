@@ -71,7 +71,7 @@ export const CollectionAssociationList: FC<CollectionAssociationListProps> = ({
                             </ContextMenu.Trigger>
                         </ContextMenu>
                     </Host>
-                ) : null
+                ) : undefined
             }
         />
     );

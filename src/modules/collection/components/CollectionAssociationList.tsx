@@ -40,7 +40,7 @@ export const CollectionAssociationList: FC<CollectionAssociationListProps> = ({
                         iconName="book"
                         label="Save to collection"
                     />
-                ) : null
+                ) : undefined
             }
         />
     );

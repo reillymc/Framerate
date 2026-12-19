@@ -68,7 +68,12 @@ const Collection: FC = () => {
                 keyExtractor={(movie) => movie.movieId.toString()}
                 style={styles.list}
                 refreshControl={
-                    <RefreshControl refreshing={false} onRefresh={refetch} />
+                    <RefreshControl
+                        refreshing={false}
+                        onRefresh={() => {
+                            void refetch();
+                        }}
+                    />
                 }
                 renderItem={({ item }) => (
                     <SwipeableContainer

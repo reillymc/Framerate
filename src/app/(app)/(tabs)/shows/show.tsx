@@ -126,7 +126,12 @@ const Show: FC = () => {
                 contentContainerStyle={styles.container}
                 scrollIndicatorInsets={{ top: 330 }}
                 refreshControl={
-                    <RefreshControl refreshing={false} onRefresh={refetch} />
+                    <RefreshControl
+                        refreshing={false}
+                        onRefresh={() => {
+                            void refetch();
+                        }}
+                    />
                 }
             >
                 <Link.AppleZoomTarget>

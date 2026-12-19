@@ -503,7 +503,7 @@ const Movies: FC = () => {
                                 label="All"
                             />
                         </Link>
-                    ) : null
+                    ) : undefined
                 }
             />
         </ScreenLayout>

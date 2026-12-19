@@ -1,5 +1,5 @@
 import { type FC, useRef } from "react";
-import { type TextInput as rnTextInput, StyleSheet, View } from "react-native";
+import { StyleSheet, type TextInputInstance, View } from "react-native";
 import DateTimePicker from "@expo/ui/community/datetime-picker";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import {
@@ -16,6 +16,7 @@ import {
 } from "@reillymc/react-native-components";
 
 import { Accordion } from "@/components";
+import { asRncDropdownInputRef } from "@/helpers/rncRef";
 
 import { AbsoluteRatingScale } from "../models";
 
@@ -58,7 +59,7 @@ export const ReviewForm: FC<ReviewFormProps> = ({
     onVenueChange,
     onCompanyPress,
 }) => {
-    const dropdownRef = useRef<rnTextInput>(null);
+    const dropdownRef = useRef<TextInputInstance>(null);
 
     const { theme } = useTheme();
     const styles = useThemedStyles(createStyles, {});
@@ -119,7 +120,7 @@ export const ReviewForm: FC<ReviewFormProps> = ({
                 />
             </Accordion>
             <DropdownInput
-                ref={dropdownRef}
+                ref={asRncDropdownInputRef(dropdownRef)}
                 label="Venue"
                 minimumSearchLength={0}
                 textValue={venue}

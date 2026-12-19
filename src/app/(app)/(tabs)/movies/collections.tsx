@@ -101,7 +101,12 @@ const Collections: FC = () => {
                     </Link>
                 )}
                 refreshControl={
-                    <RefreshControl refreshing={false} onRefresh={refetch} />
+                    <RefreshControl
+                        refreshing={false}
+                        onRefresh={() => {
+                            void refetch();
+                        }}
+                    />
                 }
             />
         </ScreenLayout>

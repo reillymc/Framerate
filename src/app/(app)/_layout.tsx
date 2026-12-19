@@ -4,6 +4,12 @@ import { Redirect, Stack } from "expo-router";
 import { useDefaultScreenOptions } from "@/hooks";
 import { useSession } from "@/modules/auth";
 
+// biome-ignore lint/style/useNamingConvention: expo unstable naming
+// biome-ignore lint/style/useComponentExportOnlyModules: expo convention
+export const unstable_settings = {
+    anchor: "(tabs)",
+};
+
 const RootLayoutNavigator = () => {
     const { session, userId, isLoading } = useSession();
 
@@ -18,7 +24,7 @@ const RootLayoutNavigator = () => {
     }
 
     return (
-        <Stack screenOptions={screenOptions} initialRouteName="(tabs)">
+        <Stack screenOptions={screenOptions}>
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen
                 name="profile"

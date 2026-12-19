@@ -1,9 +1,9 @@
 import { type FC, useCallback, useEffect, useRef, useState } from "react";
 import {
     Platform,
-    type TextInput as rnTextInput,
     ScrollView,
     StyleSheet,
+    type TextInputInstance,
     View,
 } from "react-native";
 import Animated, {
@@ -25,6 +25,7 @@ import {
 
 import { HostActions, Logo, ScreenLayout, StatusIndicator } from "@/components";
 import { WebPageLayout } from "@/constants/layout";
+import { asRncTextInputRef } from "@/helpers/rncRef";
 import { useSession } from "@/modules/auth";
 
 const LoginScreen: FC = () => {
@@ -34,7 +35,7 @@ const LoginScreen: FC = () => {
 
     const styles = useThemedStyles(createStyles, {});
 
-    const passwordRef = useRef<rnTextInput>(null);
+    const passwordRef = useRef<TextInputInstance>(null);
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -116,7 +117,7 @@ const LoginScreen: FC = () => {
                             onSubmitEditing={() => passwordRef.current?.focus()}
                         />
                         <TextInput
-                            ref={passwordRef}
+                            ref={asRncTextInputRef(passwordRef)}
                             label="Password"
                             textContentType="password"
                             clearButtonMode="while-editing"

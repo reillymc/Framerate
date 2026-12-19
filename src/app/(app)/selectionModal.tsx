@@ -147,7 +147,7 @@ const SelectionModal: FC = () => {
                                 )}
                             />
                         </View>
-                    ) : null
+                    ) : undefined
                 }
                 renderItem={({ item }) => (
                     <View style={styles.item}>

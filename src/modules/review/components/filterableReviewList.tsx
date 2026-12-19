@@ -132,7 +132,7 @@ export const FilterableReviewList = <T extends { reviewId: string }>({
                         {company &&
                             ` with ${company.firstName} ${company.lastName}`}
                     </Text>
-                ) : null
+                ) : undefined
             }
             ListEmptyComponent={
                 <EmptyState

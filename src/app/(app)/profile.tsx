@@ -2,9 +2,9 @@ import { type FC, useCallback, useRef, useState } from "react";
 import {
     Alert,
     Pressable,
-    type TextInput as rnTextInput,
     ScrollView,
     StyleSheet,
+    type TextInputInstance,
     View,
 } from "react-native";
 import { Stack, useRouter } from "expo-router";
@@ -27,6 +27,7 @@ import {
     ScreenLayout,
     SegmentedControl,
 } from "@/components";
+import { asRncTextInputRef } from "@/helpers/rncRef";
 import { useHealth } from "@/hooks";
 import { useSession } from "@/modules/auth";
 import {
@@ -69,8 +70,8 @@ const Profile: FC = () => {
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
 
-    const venueInputRef = useRef<rnTextInput>(null);
-    const lastNameRef = useRef<rnTextInput>(null);
+    const venueInputRef = useRef<TextInputInstance>(null);
+    const lastNameRef = useRef<TextInputInstance>(null);
 
     const addVenue = useCallback(() => {
         venueInputRef.current?.blur();
@@ -275,7 +276,7 @@ const Profile: FC = () => {
                                 )}
                                 <View style={styles.friendInputContainer}>
                                     <TextInput
-                                        ref={venueInputRef}
+                                        ref={asRncTextInputRef(venueInputRef)}
                                         placeholder="Add venue"
                                         maxLength={80}
                                         value={venue}
@@ -362,7 +363,7 @@ const Profile: FC = () => {
                                         }
                                     />
                                     <TextInput
-                                        ref={lastNameRef}
+                                        ref={asRncTextInputRef(lastNameRef)}
                                         placeholder="Last name"
                                         value={lastName}
                                         maxLength={40}

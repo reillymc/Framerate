@@ -17,8 +17,8 @@ describe("MediaLinks", () => {
         (openBrowserAsync as jest.Mock).mockClear();
     });
 
-    it("replaces link placeholders and calls openBrowserAsync", () => {
-        const { getByRole } = render(
+    it("replaces link placeholders and calls openBrowserAsync", async () => {
+        const { getByRole } = await render(
             <MediaLinks
                 mediaType={MediaType.Movie}
                 imdbId="tt001122"
@@ -42,7 +42,7 @@ describe("MediaLinks", () => {
         );
 
         const link = getByRole("link");
-        fireEvent.press(link);
+        await fireEvent.press(link);
 
         expect(openBrowserAsync).toHaveBeenCalledTimes(1);
         expect(openBrowserAsync).toHaveBeenCalledWith(
@@ -51,8 +51,8 @@ describe("MediaLinks", () => {
         );
     });
 
-    it("does not render a link when placeholders remain undefined", () => {
-        const { queryByRole } = render(
+    it("does not render a link when placeholders remain undefined", async () => {
+        const { queryByRole } = await render(
             <MediaLinks
                 mediaType={MediaType.Movie}
                 imdbId="tt001122"

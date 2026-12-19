@@ -53,7 +53,7 @@ const ServerScreen: FC = () => {
                     value={host ?? ""}
                     clearButtonMode="always"
                     onChangeText={setHost}
-                    onSubmitEditing={router.back}
+                    onSubmitEditing={() => router.back()}
                     containerStyle={styles.hostInput}
                     helpText="Enter a custom Framerate host to login with, or leave blank for default"
                 />

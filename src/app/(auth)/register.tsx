@@ -8,8 +8,8 @@ import {
 } from "react";
 import {
     Platform,
-    type TextInput as rnTextInput,
     StyleSheet,
+    type TextInputInstance,
     View,
 } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
@@ -31,6 +31,7 @@ import {
     StatusIndicator,
 } from "@/components";
 import { WebPageLayout } from "@/constants/layout";
+import { asRncTextInputRef } from "@/helpers/rncRef";
 import { useSession } from "@/modules/auth";
 
 const emailValidator = /^\S+@\S+\.\S+$/;
@@ -46,9 +47,9 @@ const RegisterScreen: FC = () => {
 
     const styles = useThemedStyles(createStyles, {});
 
-    const firstNameRef = useRef<rnTextInput>(null);
-    const lastNameRef = useRef<rnTextInput>(null);
-    const passwordRef = useRef<rnTextInput>(null);
+    const firstNameRef = useRef<TextInputInstance>(null);
+    const lastNameRef = useRef<TextInputInstance>(null);
+    const passwordRef = useRef<TextInputInstance>(null);
 
     const [email, setEmail] = useState(emailParam ?? "");
     const [password, setPassword] = useState("");
@@ -147,7 +148,7 @@ const RegisterScreen: FC = () => {
                     />
                     <View style={styles.nameInputContainer}>
                         <TextInput
-                            ref={firstNameRef}
+                            ref={asRncTextInputRef(firstNameRef)}
                             clearButtonMode="while-editing"
                             label="First Name"
                             submitBehavior="submit"
@@ -158,7 +159,7 @@ const RegisterScreen: FC = () => {
                             onSubmitEditing={() => lastNameRef.current?.focus()}
                         />
                         <TextInput
-                            ref={lastNameRef}
+                            ref={asRncTextInputRef(lastNameRef)}
                             clearButtonMode="while-editing"
                             label="Last Name"
                             submitBehavior="submit"
@@ -170,7 +171,7 @@ const RegisterScreen: FC = () => {
                         />
                     </View>
                     <TextInput
-                        ref={passwordRef}
+                        ref={asRncTextInputRef(passwordRef)}
                         clearButtonMode="while-editing"
                         label="Password"
                         textContentType="password"

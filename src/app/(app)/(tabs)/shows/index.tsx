@@ -403,7 +403,7 @@ const Shows: FC = () => {
                                 label="All"
                             />
                         </Link>
-                    ) : null
+                    ) : undefined
                 }
             />
         </ScreenLayout>
