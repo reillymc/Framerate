@@ -165,7 +165,6 @@ export const SelectionSheet: FC<SelectionSheetProps> = ({
                 <View
                     accessibilityLabel={title}
                     role="menu"
-                    testID="selection-sheet-panel"
                     style={[
                         styles.panel,
                         {
@@ -224,7 +223,6 @@ export const SelectionSheet: FC<SelectionSheetProps> = ({
                     onPress={onDismiss}
                     style={styles.backdrop}
                     tabIndex={-1}
-                    testID="selection-sheet-backdrop"
                 />
             </View>
         </Modal>

@@ -1,12 +1,6 @@
 import { type FC, useMemo } from "react";
 import { FlatList, View } from "react-native";
-import {
-    Link,
-    Redirect,
-    Stack,
-    useLocalSearchParams,
-    useRouter,
-} from "expo-router";
+import { Link, Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { Undefined } from "@reillymc/es-utils";
 import { Text } from "@reillymc/react-native-components/typography";
 
@@ -105,36 +99,31 @@ const Movie: FC = () => {
 
     return (
         <ScreenLayout
-            meta={
-                <Stack.Screen
-                    options={{
-                        title: "",
-                        headerRight: () => (
-                            <MediaHeaderButtons
-                                onWatchlist={!!watchlistEntry}
-                                onAddReview={() => {
-                                    if (!movieId) return;
-                                    router.push({
-                                        pathname:
-                                            "/movies/[movieId]/watches/new",
-                                        params: { movieId },
-                                    });
-                                }}
-                                onToggleWatchlist={() => {
-                                    if (!movieId) return;
+            options={{
+                title: "",
+                headerRight: () => (
+                    <MediaHeaderButtons
+                        onWatchlist={!!watchlistEntry}
+                        onAddReview={() => {
+                            if (!movieId) return;
+                            router.push({
+                                pathname: "/movies/[movieId]/watches/new",
+                                params: { movieId },
+                            });
+                        }}
+                        onToggleWatchlist={() => {
+                            if (!movieId) return;
 
-                                    if (watchlistEntry) {
-                                        deleteWatchlistEntry({ movieId });
-                                        return;
-                                    }
+                            if (watchlistEntry) {
+                                deleteWatchlistEntry({ movieId });
+                                return;
+                            }
 
-                                    saveWatchlistEntry({ movieId });
-                                }}
-                            />
-                        ),
-                    }}
-                />
-            }
+                            saveWatchlistEntry({ movieId });
+                        }}
+                    />
+                ),
+            }}
         >
             <ParallaxScrollView
                 headerImage={

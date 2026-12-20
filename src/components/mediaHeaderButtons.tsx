@@ -20,6 +20,11 @@ export const MediaHeaderButtons: FC<MediaHeaderProps> = ({
             {onToggleWatchlist && (
                 <HeaderButton>
                     <HeaderIconAction
+                        accessibilityLabel={
+                            onWatchlist
+                                ? "Remove from watchlist"
+                                : "Add to watchlist"
+                        }
                         iconSet={Octicons}
                         variant="primary"
                         iconName={onWatchlist ? "eye-closed" : "eye"}
@@ -30,6 +35,7 @@ export const MediaHeaderButtons: FC<MediaHeaderProps> = ({
             {onAddReview && (
                 <HeaderButton>
                     <HeaderIconAction
+                        accessibilityLabel="Add watch"
                         iconSet={Octicons}
                         variant="primary"
                         iconName="plus"

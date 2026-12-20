@@ -1,6 +1,6 @@
 import type { FC } from "react";
 import { FlatList, View } from "react-native";
-import { Link, Stack, useRouter } from "expo-router";
+import { Link, useRouter } from "expo-router";
 
 import { Poster, ScreenLayout } from "@/components";
 import { usePosterDimensions } from "@/hooks";
@@ -26,9 +26,7 @@ const Browse: FC = () => {
     const styles = useStyles(createStyles);
 
     return (
-        <ScreenLayout
-            meta={<Stack.Screen options={{ title: "Popular Movies" }} />}
-        >
+        <ScreenLayout options={{ title: "Popular Movies" }}>
             <FlatList
                 data={movies}
                 contentInsetAdjustmentBehavior="automatic"

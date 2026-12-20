@@ -1,6 +1,6 @@
 import { type FC, useState } from "react";
 import { ScrollView } from "react-native";
-import { Stack, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { TextInput } from "@reillymc/react-native-components/forms";
 
 import {
@@ -29,19 +29,11 @@ const NewShowCollection: FC = () => {
 
     return (
         <ScreenLayout
-            meta={
-                <Stack.Screen
-                    options={{
-                        title: "New Collection",
-                        headerLeft: () => (
-                            <HeaderCloseAction onClose={router.back} />
-                        ),
-                        headerRight: () => (
-                            <HeaderDoneAction onDone={handleSave} />
-                        ),
-                    }}
-                />
-            }
+            options={{
+                title: "New Collection",
+                headerLeft: () => <HeaderCloseAction onClose={router.back} />,
+                headerRight: () => <HeaderDoneAction onDone={handleSave} />,
+            }}
         >
             <ScrollView
                 contentInsetAdjustmentBehavior="always"

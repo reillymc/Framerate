@@ -1,7 +1,7 @@
 import { type FC, useCallback, useState } from "react";
 import { Platform, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
-import { Stack, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { TextInput } from "@reillymc/react-native-components/forms";
 import { Text } from "@reillymc/react-native-components/typography";
 
@@ -40,17 +40,11 @@ const ServerScreen: FC = () => {
 
     return (
         <ScreenLayout
-            meta={
-                <Stack.Screen
-                    options={{
-                        title: "Custom Host Address",
-                        headerRight: () => (
-                            <HeaderDoneAction onDone={handleSave} />
-                        ),
-                    }}
-                />
-            }
-            options={{ web: { modal: true } }}
+            options={{
+                title: "Custom Host Address",
+                headerRight: () => <HeaderDoneAction onDone={handleSave} />,
+            }}
+            webModal
         >
             <ScrollView
                 contentInsetAdjustmentBehavior="automatic"

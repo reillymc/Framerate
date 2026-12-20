@@ -1,7 +1,7 @@
 import { type FC, useRef, useState } from "react";
-import { FlatList, Pressable, ScrollView, View } from "react-native";
+import { FlatList, Platform, Pressable, ScrollView, View } from "react-native";
 import type { SearchBarCommands } from "react-native-screens";
-import { Link, Stack, useRouter } from "expo-router";
+import { Link, useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { Undefined } from "@reillymc/es-utils";
 import { IconAction } from "@reillymc/react-native-components/actions";
@@ -76,35 +76,31 @@ const Shows: FC = () => {
     return (
         <ScreenLayout
             isSearching={isSearching}
-            meta={
-                <Stack.Screen
-                    options={{
-                        title: "Shows",
-                        headerSearchBarOptions: {
-                            ref: searchRef,
-                            placeholder: "Search shows",
-                            hideWhenScrolling: false,
-                            barTintColor: palette.color.inset,
-                            tintColor: palette.color.secondary,
-                            onChangeText: ({ nativeEvent }) =>
-                                setSearchValue(nativeEvent.text),
-                            onFocus: () => setIsSearching(true),
-                            onCancelButtonPress: () => setIsSearching(false),
-                            onSearchButtonPress: ({ nativeEvent }) =>
-                                addSearch({ searchValue: nativeEvent.text }),
-                        },
-                        headerRight: () => (
-                            <HeaderIconAction
-                                iconSet={Octicons}
-                                iconName="person"
-                                onPress={() =>
-                                    router.push({ pathname: "/profile" })
-                                }
-                            />
-                        ),
-                    }}
-                />
-            }
+            headerSearchValue={searchValue}
+            options={{
+                title: "Shows",
+                headerSearchBarOptions: {
+                    ref: searchRef,
+                    placeholder: "Search shows",
+                    hideWhenScrolling: false,
+                    barTintColor: palette.color.inset,
+                    tintColor: palette.color.secondary,
+                    onChangeText: ({ nativeEvent }) =>
+                        setSearchValue(nativeEvent.text),
+                    onFocus: () => setIsSearching(true),
+                    onCancelButtonPress: () => setIsSearching(false),
+                    onSearchButtonPress: ({ nativeEvent }) =>
+                        addSearch({ searchValue: nativeEvent.text }),
+                },
+                headerRight: () => (
+                    <HeaderIconAction
+                        accessibilityLabel="Profile"
+                        iconSet={Octicons}
+                        iconName="person"
+                        onPress={() => router.push({ pathname: "/profile" })}
+                    />
+                ),
+            }}
             search={
                 searchValue ? (
                     <FlatList
@@ -114,6 +110,28 @@ const Shows: FC = () => {
                             const onWatchlist = watchlist?.entries?.some(
                                 ({ showId }) => showId === item.id,
                             );
+
+                            if (Platform.OS === "web") {
+                                return (
+                                    <PosterCard
+                                        heading={item.name}
+                                        subHeading={displayYear(
+                                            item.firstAirDate,
+                                        )}
+                                        imageUri={item.posterPath}
+                                        asLink
+                                        onPress={() => {
+                                            addSearch({
+                                                searchValue: item.name,
+                                            });
+                                            router.push({
+                                                pathname: "/shows/[showId]",
+                                                params: { showId: item.id },
+                                            });
+                                        }}
+                                    />
+                                );
+                            }
 
                             return (
                                 <Link

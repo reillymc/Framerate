@@ -1,6 +1,6 @@
 import { type FC, useMemo } from "react";
 import { FlatList, useWindowDimensions, View } from "react-native";
-import { Redirect, Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { Undefined } from "@reillymc/es-utils";
 import { Text } from "@reillymc/react-native-components/typography";
 
@@ -84,28 +84,24 @@ const Season: FC = () => {
 
     return (
         <ScreenLayout
-            meta={
-                <Stack.Screen
-                    options={{
-                        title: season?.name ?? show?.name,
-                        headerRight: () => (
-                            <MediaHeaderButtons
-                                onAddReview={() => {
-                                    if (!(showId && seasonNumber)) return;
-                                    router.push({
-                                        pathname:
-                                            "/shows/[showId]/seasons/[seasonNumber]/watches/new",
-                                        params: {
-                                            showId,
-                                            seasonNumber,
-                                        },
-                                    });
-                                }}
-                            />
-                        ),
-                    }}
-                />
-            }
+            options={{
+                title: season?.name ?? show?.name,
+                headerRight: () => (
+                    <MediaHeaderButtons
+                        onAddReview={() => {
+                            if (!(showId && seasonNumber)) return;
+                            router.push({
+                                pathname:
+                                    "/shows/[showId]/seasons/[seasonNumber]/watches/new",
+                                params: {
+                                    showId,
+                                    seasonNumber,
+                                },
+                            });
+                        }}
+                    />
+                ),
+            }}
         >
             <FlatList
                 contentInsetAdjustmentBehavior="automatic"

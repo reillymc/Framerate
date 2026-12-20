@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { Link, Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { Link, useLocalSearchParams, useRouter } from "expo-router";
 
 import { EmptyState, ScreenLayout } from "@/components";
 import {
@@ -17,16 +17,12 @@ const Watchlist: FC = () => {
 
     return (
         <ScreenLayout
-            meta={
-                <Stack.Screen
-                    options={{
-                        title: watchlist?.name ?? "Loading...",
-                        scrollEdgeEffects: {
-                            top: "hard",
-                        },
-                    }}
-                />
-            }
+            options={{
+                title: watchlist?.name ?? "Loading...",
+                scrollEdgeEffects: {
+                    top: "hard",
+                },
+            }}
             isLoading={isLoading}
             isEmpty={!watchlist?.entries?.length}
             empty={<EmptyState heading="No movies on watchlist" />}

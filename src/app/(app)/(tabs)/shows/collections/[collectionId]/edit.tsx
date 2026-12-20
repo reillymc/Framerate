@@ -1,6 +1,6 @@
 import { type FC, useEffect, useState } from "react";
 import { ScrollView } from "react-native";
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { TextInput } from "@reillymc/react-native-components/forms";
 
 import {
@@ -45,19 +45,11 @@ const EditShowCollection: FC = () => {
 
     return (
         <ScreenLayout
-            meta={
-                <Stack.Screen
-                    options={{
-                        title: "Edit Collection",
-                        headerLeft: () => (
-                            <HeaderCloseAction onClose={router.back} />
-                        ),
-                        headerRight: () => (
-                            <HeaderDoneAction onDone={handleSave} />
-                        ),
-                    }}
-                />
-            }
+            options={{
+                title: "Edit Collection",
+                headerLeft: () => <HeaderCloseAction onClose={router.back} />,
+                headerRight: () => <HeaderDoneAction onDone={handleSave} />,
+            }}
         >
             <ScrollView
                 contentInsetAdjustmentBehavior="always"

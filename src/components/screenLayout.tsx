@@ -1,9 +1,10 @@
 import type { FC } from "react";
+import { Stack } from "expo-router/stack";
 
 import type { ScreenLayoutProps } from "./screenLayout.types";
 
 export const ScreenLayout: FC<ScreenLayoutProps> = ({
-    meta,
+    options,
     tail,
     empty,
     errored,
@@ -15,46 +16,27 @@ export const ScreenLayout: FC<ScreenLayoutProps> = ({
     isLoading,
     isSearching,
 }) => {
-    if (isLoading) {
-        return (
-            <>
-                {meta}
-                {loading}
-            </>
-        );
-    }
+    const meta = options ? <Stack.Screen options={options} /> : null;
 
-    if (isErrored) {
-        return (
-            <>
-                {meta}
-                {errored}
-            </>
-        );
-    }
-
-    if (isEmpty) {
-        return (
-            <>
-                {meta}
-                {empty}
-            </>
-        );
-    }
+    let content = children;
 
     if (isSearching) {
-        return (
-            <>
-                {meta}
-                {search}
-            </>
-        );
+        content = search;
+    }
+    if (isEmpty) {
+        content = empty;
+    }
+    if (isErrored) {
+        content = errored;
+    }
+    if (isLoading) {
+        content = loading;
     }
 
     return (
         <>
             {meta}
-            {children}
+            {content}
             {tail}
         </>
     );

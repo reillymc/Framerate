@@ -1,12 +1,6 @@
 import { type FC, useMemo } from "react";
 import { FlatList, RefreshControl, View } from "react-native";
-import {
-    Link,
-    Redirect,
-    Stack,
-    useLocalSearchParams,
-    useRouter,
-} from "expo-router";
+import { Link, Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { Undefined } from "@reillymc/es-utils";
 import { Text } from "@reillymc/react-native-components/typography";
 
@@ -96,35 +90,31 @@ const Show: FC = () => {
 
     return (
         <ScreenLayout
-            meta={
-                <Stack.Screen
-                    options={{
-                        title: "",
-                        headerRight: () => (
-                            <MediaHeaderButtons
-                                onWatchlist={!!watchlistEntry}
-                                onAddReview={() => {
-                                    if (!showId) return;
-                                    router.push({
-                                        pathname: "/shows/[showId]/watches/new",
-                                        params: { showId },
-                                    });
-                                }}
-                                onToggleWatchlist={() => {
-                                    if (!showId) return;
+            options={{
+                title: "",
+                headerRight: () => (
+                    <MediaHeaderButtons
+                        onWatchlist={!!watchlistEntry}
+                        onAddReview={() => {
+                            if (!showId) return;
+                            router.push({
+                                pathname: "/shows/[showId]/watches/new",
+                                params: { showId },
+                            });
+                        }}
+                        onToggleWatchlist={() => {
+                            if (!showId) return;
 
-                                    if (watchlistEntry) {
-                                        deleteWatchlistEntry({ showId });
-                                        return;
-                                    }
+                            if (watchlistEntry) {
+                                deleteWatchlistEntry({ showId });
+                                return;
+                            }
 
-                                    saveWatchlistEntry({ showId });
-                                }}
-                            />
-                        ),
-                    }}
-                />
-            }
+                            saveWatchlistEntry({ showId });
+                        }}
+                    />
+                ),
+            }}
         >
             <ParallaxScrollView
                 headerImage={

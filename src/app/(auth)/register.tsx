@@ -8,7 +8,7 @@ import {
 } from "react";
 import { Platform, type TextInputInstance, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { Action, Button } from "@reillymc/react-native-components/actions";
 import {
     FormContainer,
@@ -78,16 +78,10 @@ const RegisterScreen: FC = () => {
 
     return (
         <ScreenLayout
-            meta={
-                <Stack.Screen
-                    options={{
-                        title: "Register Account",
-                        headerLeft: () => (
-                            <HeaderCloseAction onClose={router.back} />
-                        ),
-                    }}
-                />
-            }
+            options={{
+                title: "Register Account",
+                headerLeft: () => <HeaderCloseAction onClose={router.back} />,
+            }}
             tail={
                 <HostActions
                     host={host}

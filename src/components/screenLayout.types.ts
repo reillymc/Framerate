@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
+import type { NativeStackNavigationOptions } from "expo-router";
 
 export interface ScreenLayoutProps {
-    meta?: ReactNode;
+    options?: NativeStackNavigationOptions;
+    headerSearchValue?: string;
     tail?: ReactNode;
     isLoading?: boolean;
     isErrored?: boolean;
@@ -11,6 +13,6 @@ export interface ScreenLayoutProps {
     errored?: ReactNode;
     empty?: ReactNode;
     search?: ReactNode;
-    options?: { web: { modal: boolean } };
+    webModal?: boolean;
     children: ReactNode;
 }

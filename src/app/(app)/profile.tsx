@@ -1,6 +1,6 @@
 import { type FC, useCallback, useState } from "react";
 import { Alert, Pressable, ScrollView, View } from "react-native";
-import { Stack, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { Action, SwipeAction } from "@reillymc/react-native-components/actions";
 import { ListItem } from "@reillymc/react-native-components/display";
@@ -141,18 +141,10 @@ const Profile: FC = () => {
 
     return (
         <ScreenLayout
-            meta={
-                <Stack.Screen
-                    options={{
-                        title: user
-                            ? `${user.firstName} ${user.lastName}`
-                            : "...",
-                        headerLeft: () => (
-                            <HeaderCloseAction onClose={router.back} />
-                        ),
-                    }}
-                />
-            }
+            options={{
+                title: user ? `${user.firstName} ${user.lastName}` : "...",
+                headerLeft: () => <HeaderCloseAction onClose={router.back} />,
+            }}
         >
             <ScrollView
                 contentInsetAdjustmentBehavior="always"

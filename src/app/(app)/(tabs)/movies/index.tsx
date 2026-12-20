@@ -6,7 +6,7 @@ import Animated, {
     ZoomOutLeft,
 } from "react-native-reanimated";
 import type { SearchBarCommands } from "react-native-screens";
-import { Link, Stack, useRouter } from "expo-router";
+import { Link, useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { Undefined } from "@reillymc/es-utils";
 import { IconAction } from "@reillymc/react-native-components/actions";
@@ -92,35 +92,31 @@ const Movies: FC = () => {
     return (
         <ScreenLayout
             isSearching={isSearching}
-            meta={
-                <Stack.Screen
-                    options={{
-                        title: "Movies",
-                        headerSearchBarOptions: {
-                            ref: searchRef,
-                            placeholder: "Search movies",
-                            hideWhenScrolling: false,
-                            barTintColor: palette.color.inset,
-                            tintColor: palette.color.secondary,
-                            onChangeText: ({ nativeEvent }) =>
-                                setSearchValue(nativeEvent.text),
-                            onFocus: () => setIsSearching(true),
-                            onCancelButtonPress: () => setIsSearching(false),
-                            onSearchButtonPress: ({ nativeEvent }) =>
-                                addSearch({ searchValue: nativeEvent.text }),
-                        },
-                        headerRight: () => (
-                            <HeaderIconAction
-                                iconSet={Octicons}
-                                iconName="person"
-                                onPress={() =>
-                                    router.push({ pathname: "/profile" })
-                                }
-                            />
-                        ),
-                    }}
-                />
-            }
+            headerSearchValue={searchValue}
+            options={{
+                title: "Movies",
+                headerSearchBarOptions: {
+                    ref: searchRef,
+                    placeholder: "Search movies",
+                    hideWhenScrolling: false,
+                    barTintColor: palette.color.inset,
+                    tintColor: palette.color.secondary,
+                    onChangeText: ({ nativeEvent }) =>
+                        setSearchValue(nativeEvent.text),
+                    onFocus: () => setIsSearching(true),
+                    onCancelButtonPress: () => setIsSearching(false),
+                    onSearchButtonPress: ({ nativeEvent }) =>
+                        addSearch({ searchValue: nativeEvent.text }),
+                },
+                headerRight: () => (
+                    <HeaderIconAction
+                        accessibilityLabel="Profile"
+                        iconSet={Octicons}
+                        iconName="person"
+                        onPress={() => router.push({ pathname: "/profile" })}
+                    />
+                ),
+            }}
             search={
                 searchValue ? (
                     <FlatList
@@ -130,6 +126,28 @@ const Movies: FC = () => {
                             const onWatchlist = watchlist?.entries?.some(
                                 ({ movieId }) => movieId === item.id,
                             );
+
+                            if (Platform.OS === "web") {
+                                return (
+                                    <PosterCard
+                                        heading={item.title}
+                                        subHeading={displayYear(
+                                            item.releaseDate,
+                                        )}
+                                        asLink
+                                        imageUri={item.posterPath}
+                                        onPress={() => {
+                                            addSearch({
+                                                searchValue: item.title,
+                                            });
+                                            router.push({
+                                                pathname: "/movies/[movieId]",
+                                                params: { movieId: item.id },
+                                            });
+                                        }}
+                                    />
+                                );
+                            }
 
                             return (
                                 <Link

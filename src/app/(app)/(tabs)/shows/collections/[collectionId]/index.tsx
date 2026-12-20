@@ -1,6 +1,6 @@
 import type { FC } from "react";
 import { FlatList, RefreshControl } from "react-native-gesture-handler";
-import { Link, Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { Link, useLocalSearchParams, useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { SwipeAction } from "@reillymc/react-native-components/actions";
 import { SwipeActionContainer } from "@reillymc/react-native-components/layout";
@@ -31,28 +31,25 @@ const Collection: FC = () => {
 
     return (
         <ScreenLayout
-            meta={
-                <Stack.Screen
-                    options={{
-                        title: collection?.name ?? "Loading...",
-                        headerRight: () => (
-                            <HeaderIconAction
-                                iconSet={Octicons}
-                                iconName="pencil"
-                                onPress={() =>
-                                    router.push({
-                                        pathname:
-                                            "/shows/collections/[collectionId]/edit",
-                                        params: {
-                                            collectionId,
-                                        },
-                                    })
-                                }
-                            />
-                        ),
-                    }}
-                />
-            }
+            options={{
+                title: collection?.name ?? "Loading...",
+                headerRight: () => (
+                    <HeaderIconAction
+                        accessibilityLabel="Edit collection"
+                        iconSet={Octicons}
+                        iconName="pencil"
+                        onPress={() =>
+                            router.push({
+                                pathname:
+                                    "/shows/collections/[collectionId]/edit",
+                                params: {
+                                    collectionId,
+                                },
+                            })
+                        }
+                    />
+                ),
+            }}
             isLoading={isLoading}
             isEmpty={!collection?.entries?.length}
             empty={

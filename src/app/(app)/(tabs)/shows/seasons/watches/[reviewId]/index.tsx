@@ -1,6 +1,6 @@
 import type { FC } from "react";
 import { ScrollView } from "react-native";
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { IconButton } from "@reillymc/react-native-components/actions";
 
@@ -21,31 +21,28 @@ const Review: FC = () => {
 
     return (
         <ScreenLayout
-            meta={
-                <Stack.Screen
-                    options={{
-                        title: review?.rating
-                            ? getRatingLabel(
-                                  review.rating,
-                                  configuration.ratings.starCount,
-                              )
-                            : "Watched",
-                        headerRight: () => (
-                            <IconButton
-                                iconSet={Octicons}
-                                iconName="pencil"
-                                onPress={() =>
-                                    router.push({
-                                        pathname:
-                                            "/shows/seasons/watches/[reviewId]/edit",
-                                        params: { reviewId },
-                                    })
-                                }
-                            />
-                        ),
-                    }}
-                />
-            }
+            options={{
+                title: review?.rating
+                    ? getRatingLabel(
+                          review.rating,
+                          configuration.ratings.starCount,
+                      )
+                    : "Watched",
+                headerRight: () => (
+                    <IconButton
+                        accessibilityLabel="Edit watch"
+                        iconSet={Octicons}
+                        iconName="pencil"
+                        onPress={() =>
+                            router.push({
+                                pathname:
+                                    "/shows/seasons/watches/[reviewId]/edit",
+                                params: { reviewId },
+                            })
+                        }
+                    />
+                ),
+            }}
         >
             <ScrollView
                 contentInsetAdjustmentBehavior="always"

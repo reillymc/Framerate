@@ -57,7 +57,6 @@ export const SelectionSheet: FC<SelectionSheetProps> = ({
             enablePanDownToClose
             onDismiss={onDismiss}
             backgroundStyle={{ backgroundColor: palette.color.surface }}
-            testID="selection-sheet"
         >
             <View style={styles.container}>
                 <View style={styles.header}>

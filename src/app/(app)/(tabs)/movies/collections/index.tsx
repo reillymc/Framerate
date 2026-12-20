@@ -1,7 +1,7 @@
 import type { FC } from "react";
 import { Alert, RefreshControl } from "react-native";
 import { FlatList } from "react-native-gesture-handler";
-import { Link, Stack, useRouter } from "expo-router";
+import { Link, useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { SwipeAction } from "@reillymc/react-native-components/actions";
 import { ListItem } from "@reillymc/react-native-components/display";
@@ -38,22 +38,17 @@ const Collections: FC = () => {
 
     return (
         <ScreenLayout
-            meta={
-                <Stack.Screen
-                    options={{
-                        title: "Collections",
-                        headerRight: () => (
-                            <HeaderIconAction
-                                iconSet={Octicons}
-                                iconName="plus"
-                                onPress={() =>
-                                    router.push("/movies/collections/new")
-                                }
-                            />
-                        ),
-                    }}
-                />
-            }
+            options={{
+                title: "Collections",
+                headerRight: () => (
+                    <HeaderIconAction
+                        accessibilityLabel="New collection"
+                        iconSet={Octicons}
+                        iconName="plus"
+                        onPress={() => router.push("/movies/collections/new")}
+                    />
+                ),
+            }}
             isLoading={isLoading}
             isEmpty={!collections?.length}
             empty={<EmptyState heading="No collections" />}

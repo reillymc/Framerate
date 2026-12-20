@@ -1,10 +1,14 @@
 import { type FC, useEffect, useMemo, useState } from "react";
 import { ScrollView } from "react-native";
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { Undefined } from "@reillymc/es-utils";
 import type { ValueItem } from "@reillymc/react-native-components/forms";
 
-import { HeaderCloseAction, HeaderDoneAction } from "@/components";
+import {
+    HeaderCloseAction,
+    HeaderDoneAction,
+    ScreenLayout,
+} from "@/components";
 import { formatForSave } from "@/helpers/dateHelper";
 import { useCompany } from "@/modules/company";
 import { ReviewForm } from "@/modules/review";
@@ -84,16 +88,13 @@ const EditSeasonWatch: FC = () => {
     };
 
     return (
-        <>
-            <Stack.Screen
-                options={{
-                    title: "Edit Watch",
-                    headerLeft: () => (
-                        <HeaderCloseAction onClose={router.back} />
-                    ),
-                    headerRight: () => <HeaderDoneAction onDone={handleSave} />,
-                }}
-            />
+        <ScreenLayout
+            options={{
+                title: "Edit Watch",
+                headerLeft: () => <HeaderCloseAction onClose={router.back} />,
+                headerRight: () => <HeaderDoneAction onDone={handleSave} />,
+            }}
+        >
             <ScrollView
                 contentInsetAdjustmentBehavior="always"
                 keyboardShouldPersistTaps="handled"
@@ -119,7 +120,7 @@ const EditSeasonWatch: FC = () => {
                     onVenueChange={setVenue}
                 />
             </ScrollView>
-        </>
+        </ScreenLayout>
     );
 };
 
