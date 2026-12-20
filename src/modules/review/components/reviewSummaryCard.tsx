@@ -1,14 +1,11 @@
 import type { FC } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import {
-    Rating,
-    Text,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { Rating } from "@reillymc/react-native-components/display";
+import { Text } from "@reillymc/react-native-components/typography";
 
 import { Poster } from "@/components";
 import { usePosterDimensions } from "@/hooks";
+import { type AppStylesContext, useStyles } from "@/theme";
 
 import { ratingToStars } from "../helpers";
 import { AbsoluteRatingScale, type Review } from "../models";
@@ -31,11 +28,9 @@ export const ReviewSummaryCard: FC<ReviewSummaryCardProps> = ({
     onPress,
 }) => {
     const { width } = usePosterDimensions({ size: "tiny" });
-    const styles = useThemedStyles(createStyles, {
-        props: {
-            starCount,
-            posterWidth: width,
-        },
+    const styles = useStyles(createStyles, {
+        starCount,
+        posterWidth: width,
     });
 
     const ratingDisplayValue = review.rating
@@ -72,12 +67,12 @@ export const ReviewSummaryCard: FC<ReviewSummaryCardProps> = ({
                     {review.rating && (
                         <Rating
                             value={review.rating}
-                            style={{
+                            theme={{
                                 icon: {
                                     size: Math.min(220 / starCount, 28),
                                 },
                             }}
-                            containerStyle={styles.stars}
+                            style={styles.stars}
                             max={starCount}
                             scale={AbsoluteRatingScale}
                         />
@@ -146,7 +141,7 @@ export const ReviewSummaryCard: FC<ReviewSummaryCardProps> = ({
 };
 
 const createStyles = (
-    { theme: { spacing, border, color } }: ThemedStyles,
+    { appTheme: { spacing, border, color } }: AppStylesContext,
     {
         starCount,
         posterWidth,

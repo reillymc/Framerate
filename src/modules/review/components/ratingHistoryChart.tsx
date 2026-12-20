@@ -1,7 +1,6 @@
 import { type FC, useMemo } from "react";
 import { View } from "react-native";
 import { type SharedValue, useDerivedValue } from "react-native-reanimated";
-import { useTheme } from "@reillymc/react-native-components";
 import {
     Circle,
     LinearGradient,
@@ -19,6 +18,7 @@ import {
 } from "victory-native";
 
 import { useColorScheme } from "@/hooks";
+import { useAppTheme } from "@/theme";
 
 import { FontResources } from "../../../../assets/fonts";
 import { ratingToStars } from "../helpers";
@@ -45,7 +45,7 @@ export const RatingHistoryChart: FC<RatingHistoryChartProps> = ({
         x: 0,
         y: { rating: 0, filteredRatings: 0 },
     });
-    const { theme } = useTheme();
+    const theme = useAppTheme();
 
     const hasUnknownDates = useMemo(
         () => reviews?.some((r) => !r.date),

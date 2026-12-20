@@ -17,14 +17,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { Undefined } from "@reillymc/es-utils";
-import {
-    SwipeAction,
-    SwipeableContainer,
-    Text,
-    type ThemedStyles,
-    useTheme,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { SwipeAction } from "@reillymc/react-native-components/actions";
+import { SwipeActionContainer } from "@reillymc/react-native-components/layout";
+import { Text } from "@reillymc/react-native-components/typography";
 import { addMonths, isBefore } from "date-fns";
 
 import { PosterCard } from "@/components";
@@ -32,6 +27,7 @@ import { displayFull, displayWithWeek } from "@/helpers/dateHelper";
 import { getItemLayout } from "@/helpers/getItemLayout";
 import { usePosterDimensions } from "@/hooks";
 import { ActiveStatuses, type ShowStatus } from "@/modules/show";
+import { type AppStylesContext, useAppTheme, useStyles } from "@/theme";
 
 import { ShowEntryConstants } from "../../showWatchlist/constants";
 import { SortEntriesByLastAirDate, SortEntriesByNextAirDate } from "../helpers";
@@ -62,10 +58,10 @@ export const SectionedShowEntryList: FC<SectionedShowEntryListProps> = ({
 }) => {
     const listRef = useRef<SectionList<ShowWatchlistEntry> | null>(null);
     const { top } = useSafeAreaInsets();
-    const { theme } = useTheme();
+    const theme = useAppTheme();
     const { height } = usePosterDimensions({ size: "tiny" });
 
-    const styles = useThemedStyles(createStyles, { props: { top } });
+    const styles = useStyles(createStyles, { top });
 
     const itemHeight = useMemo(
         () => height + theme.spacing.large,
@@ -203,9 +199,10 @@ export const SectionedShowEntryList: FC<SectionedShowEntryListProps> = ({
             refreshing={false}
             onRefresh={onRefresh}
             CellRendererComponent={({ item, children }) => (
-                <SwipeableContainer
-                    rightActions={[
+                <SwipeActionContainer
+                    actions={[
                         <SwipeAction
+                            label="Delete"
                             iconSet={Octicons}
                             key="delete"
                             iconName="dash"
@@ -217,7 +214,7 @@ export const SectionedShowEntryList: FC<SectionedShowEntryListProps> = ({
                     ]}
                 >
                     {children}
-                </SwipeableContainer>
+                </SwipeActionContainer>
             )}
             onScrollToIndexFailed={(info) => {
                 const wait = new Promise((resolve) => setTimeout(resolve, 100));
@@ -261,7 +258,14 @@ export const SectionedShowEntryList: FC<SectionedShowEntryListProps> = ({
 };
 
 const createStyles = (
-    { theme: { spacing, color, border }, styles: { text } }: ThemedStyles,
+    {
+        appTheme: {
+            spacing,
+            color,
+            border,
+            legacyStyles: { text },
+        },
+    }: AppStylesContext,
     { top }: { top: number },
 ) =>
     StyleSheet.create({

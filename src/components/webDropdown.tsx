@@ -18,14 +18,11 @@ import {
     type ViewInstance,
 } from "react-native";
 import Octicons from "@react-native-vector-icons/octicons/static";
-import {
-    Icon,
-    Tag,
-    TagIcon,
-    Text,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { Tag, TagIcon } from "@reillymc/react-native-components/display";
+import { Icon } from "@reillymc/react-native-components/icons";
+import { Text } from "@reillymc/react-native-components/typography";
+
+import { type AppStylesContext, useStyles } from "@/theme";
 
 interface WebDropdownMenuProps {
     trigger: ReactNode;
@@ -46,7 +43,7 @@ export const WebDropdownMenu: FC<WebDropdownMenuProps> = ({
     const [visible, setVisible] = useState(false);
 
     const { width: screenWidth } = useWindowDimensions();
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
 
     useEffect(() => {
         if (triggerRef.current && visible) {
@@ -117,7 +114,9 @@ export const WebDropdownMenu: FC<WebDropdownMenuProps> = ({
     );
 };
 
-const createStyles = ({ theme: { border, color, spacing } }: ThemedStyles) =>
+const createStyles = ({
+    appTheme: { border, color, spacing },
+}: AppStylesContext) =>
     StyleSheet.create({
         modalOverlay: {
             flex: 1,
@@ -150,7 +149,7 @@ type MenuOptionProps = {
 };
 
 export const MenuOption: FC<MenuOptionProps> = ({ onSelect, children }) => {
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
 
     return (
         <Pressable onPress={onSelect} style={styles.menuOption}>
@@ -199,7 +198,7 @@ export const DropdownButton: FC<DropdownButtonProps> = ({ label }) => {
     return (
         <Tag
             label={label}
-            variant="light"
+            tone="light"
             icon={<TagIcon iconSet={Octicons} iconName="chevron-down" />}
             style={{
                 borderRadius: 8,

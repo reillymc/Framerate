@@ -9,14 +9,9 @@ import type { SearchBarCommands } from "react-native-screens";
 import { Link, Stack, useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { Undefined } from "@reillymc/es-utils";
-import {
-    IconAction,
-    Tag,
-    Text,
-    type ThemedStyles,
-    useTheme,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { IconAction } from "@reillymc/react-native-components/actions";
+import { Tag } from "@reillymc/react-native-components/display";
+import { Text } from "@reillymc/react-native-components/typography";
 
 import {
     HeaderIconAction,
@@ -45,13 +40,14 @@ import {
 } from "@/modules/movieWatchlist";
 import { ReviewSummaryCard } from "@/modules/review";
 import { useCurrentUserConfig } from "@/modules/user";
+import { type AppStylesContext, useAppTheme, useStyles } from "@/theme";
 
 const Movies: FC = () => {
     const router = useRouter();
     const { data: reviews } = useMovieReviews();
 
-    const styles = useThemedStyles(createStyles, {});
-    const { theme } = useTheme();
+    const styles = useStyles(createStyles);
+    const theme = useAppTheme();
     const browsePoster = usePosterDimensions({
         size: "large",
         teaseSpacing: true,
@@ -424,7 +420,7 @@ const Movies: FC = () => {
                                         }}
                                     >
                                         <Link.Trigger>
-                                            <Tag label={name} variant="light" />
+                                            <Tag label={name} tone="light" />
                                         </Link.Trigger>
                                         <Link.Preview />
                                     </Link>
@@ -497,9 +493,9 @@ const Movies: FC = () => {
                         <Link href={{ pathname: "/movies/watches" }} asChild>
                             <IconAction
                                 iconSet={Octicons}
-                                containerStyle={styles.reviewFooter}
+                                style={styles.reviewFooter}
                                 iconName="chevron-right"
-                                iconPosition="right"
+                                iconPosition="end"
                                 label="All"
                             />
                         </Link>
@@ -512,7 +508,7 @@ const Movies: FC = () => {
 
 export default Movies;
 
-const createStyles = ({ theme: { spacing } }: ThemedStyles) =>
+const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
     StyleSheet.create({
         pageElement: {
             paddingHorizontal: spacing.pageHorizontal,

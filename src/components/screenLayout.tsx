@@ -5,13 +5,11 @@ import Octicons from "@react-native-vector-icons/octicons/static";
 import {
     IconButton,
     IconButtonBase,
-    type ThemedStyles,
-    useTheme,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+} from "@reillymc/react-native-components/actions";
 
 import { NAVIGATION_BAR_HEIGHT } from "@/constants/layout";
 import { useSession } from "@/modules/auth";
+import { type AppStylesContext, useAppTheme, useStyles } from "@/theme";
 
 import { Logo } from "./logo";
 
@@ -44,8 +42,8 @@ export const ScreenLayout: FC<ScreenLayoutProps> = ({
     options,
     isSearching,
 }) => {
-    const styles = useThemedStyles(createStyles, {});
-    const { theme } = useTheme();
+    const styles = useStyles(createStyles);
+    const theme = useAppTheme();
     const router = useRouter();
     const { session } = useSession();
 
@@ -105,20 +103,13 @@ export const ScreenLayout: FC<ScreenLayoutProps> = ({
                                 router.push({ pathname: "/profile" })
                             }
                             disabled={profileActive}
-                            style={
-                                profileActive
-                                    ? {
-                                          icon: {
-                                              color: {
-                                                  disabled: theme.color.border,
-                                                  enabled: theme.color.primary,
-                                                  pressed:
-                                                      theme.color.primaryLight,
-                                              },
-                                          },
-                                      }
-                                    : undefined
-                            }
+                            theme={{
+                                icon: {
+                                    color: profileActive
+                                        ? theme.color.border
+                                        : theme.color.primary,
+                                },
+                            }}
                         />
                     )}
                 </View>
@@ -130,7 +121,7 @@ export const ScreenLayout: FC<ScreenLayoutProps> = ({
                         <IconButton
                             iconSet={Octicons}
                             iconName="x-circle"
-                            containerStyle={{ margin: 20 }}
+                            style={{ margin: 20 }}
                             onPress={router.back}
                         />
                     </View>
@@ -146,7 +137,9 @@ export const ScreenLayout: FC<ScreenLayoutProps> = ({
     );
 };
 
-const createStyles = ({ theme: { color, spacing, border } }: ThemedStyles) =>
+const createStyles = ({
+    appTheme: { color, spacing, border },
+}: AppStylesContext) =>
     StyleSheet.create({
         navigationBar: {
             height: NAVIGATION_BAR_HEIGHT,

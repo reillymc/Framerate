@@ -2,11 +2,7 @@ import { type FC, useMemo } from "react";
 import { FlatList, RefreshControl, StyleSheet, View } from "react-native";
 import { Link, Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { Undefined } from "@reillymc/es-utils";
-import {
-    Text,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { Text } from "@reillymc/react-native-components/typography";
 
 import {
     MediaHeaderButtons,
@@ -35,6 +31,7 @@ import {
     useShowWatchlistEntry,
 } from "@/modules/showWatchlist";
 import { useCurrentUserConfig } from "@/modules/user";
+import { type AppStylesContext, useStyles } from "@/theme";
 
 const Show: FC = () => {
     const { id: idParam, posterPath } = useLocalSearchParams<{
@@ -80,11 +77,9 @@ const Show: FC = () => {
 
     const firstAirDate = displayFull(show?.firstAirDate);
 
-    const styles = useThemedStyles(createStyles, {
-        props: {
-            posterWidth: heroPoster.interval,
-            posterHeight: heroPoster.height,
-        },
+    const styles = useStyles(createStyles, {
+        posterWidth: heroPoster.interval,
+        posterHeight: heroPoster.height,
     });
 
     return (
@@ -292,7 +287,7 @@ const Show: FC = () => {
 export default Show;
 
 const createStyles = (
-    { theme: { color, spacing, border } }: ThemedStyles,
+    { appTheme: { color, spacing, border } }: AppStylesContext,
     {
         posterWidth,
         posterHeight,

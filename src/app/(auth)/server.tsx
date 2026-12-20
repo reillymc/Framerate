@@ -2,21 +2,18 @@ import type { FC } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 import { Stack, useRouter } from "expo-router";
-import {
-    Text,
-    TextInput,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { TextInput } from "@reillymc/react-native-components/forms";
+import { Text } from "@reillymc/react-native-components/typography";
 
 import { HeaderDoneAction, ScreenLayout } from "@/components";
 import { WebPageModal } from "@/constants/layout";
 import { useSession } from "@/modules/auth";
+import { type AppStylesContext, useStyles } from "@/theme";
 
 const ServerScreen: FC = () => {
     const router = useRouter();
 
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
 
     const { host, setHost } = useSession();
 
@@ -54,8 +51,8 @@ const ServerScreen: FC = () => {
                     clearButtonMode="always"
                     onChangeText={setHost}
                     onSubmitEditing={() => router.back()}
-                    containerStyle={styles.hostInput}
-                    helpText="Enter a custom Framerate host to login with, or leave blank for default"
+                    style={styles.hostInput}
+                    help="Enter a custom Framerate host to login with, or leave blank for default"
                 />
             </ScrollView>
         </ScreenLayout>
@@ -64,7 +61,7 @@ const ServerScreen: FC = () => {
 
 export default ServerScreen;
 
-const createStyles = ({ theme: { spacing } }: ThemedStyles) =>
+const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
     StyleSheet.create({
         container: {
             alignItems: "center",

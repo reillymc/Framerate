@@ -12,13 +12,11 @@ import Octicons from "@react-native-vector-icons/octicons/static";
 import {
     Action,
     IconButton,
-    ListItem,
     SwipeAction,
-    Text,
-    TextInput,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+} from "@reillymc/react-native-components/actions";
+import { ListItem } from "@reillymc/react-native-components/display";
+import { TextInput } from "@reillymc/react-native-components/forms";
+import { Text } from "@reillymc/react-native-components/typography";
 import { useQueryClient } from "@tanstack/react-query";
 
 import {
@@ -27,7 +25,6 @@ import {
     ScreenLayout,
     SegmentedControl,
 } from "@/components";
-import { asRncTextInputRef } from "@/helpers/rncRef";
 import { useHealth } from "@/hooks";
 import { useSession } from "@/modules/auth";
 import {
@@ -42,12 +39,13 @@ import {
     useSaveUser,
     useUser,
 } from "@/modules/user";
+import { type AppStylesContext, useStyles } from "@/theme";
 
 import { expo } from "../../../app.json" with { type: "json" };
 
 const Profile: FC = () => {
     const router = useRouter();
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
     const { signOut } = useSession();
 
     const queryClient = useQueryClient();
@@ -188,13 +186,13 @@ const Profile: FC = () => {
                             <TextInput
                                 label="First Name"
                                 value={user.firstName}
-                                containerStyle={styles.sectionElement}
+                                style={styles.sectionElement}
                                 disabled
                             />
                             <TextInput
                                 label="Last Name"
                                 value={user.lastName}
-                                containerStyle={styles.sectionElement}
+                                style={styles.sectionElement}
                                 disabled
                             />
                         </View>
@@ -210,7 +208,7 @@ const Profile: FC = () => {
                                     ] as const
                                 }
                                 value={configuration.ratings.starCount}
-                                containerStyle={styles.sectionElement}
+                                style={styles.sectionElement}
                                 onChange={({ value }) =>
                                     saveUser({
                                         userId: user.userId,
@@ -257,11 +255,12 @@ const Profile: FC = () => {
                                     (venue) => (
                                         <ListItem
                                             key={venue}
-                                            variant="compact"
+                                            corners="square"
                                             heading={<Text>{venue}</Text>}
                                             style={styles.listItem}
-                                            swipeActions={[
+                                            actions={[
                                                 <SwipeAction
+                                                    label="Delete"
                                                     iconSet={Octicons}
                                                     key="delete"
                                                     iconName="dash"
@@ -276,7 +275,7 @@ const Profile: FC = () => {
                                 )}
                                 <View style={styles.friendInputContainer}>
                                     <TextInput
-                                        ref={asRncTextInputRef(venueInputRef)}
+                                        ref={venueInputRef}
                                         placeholder="Add venue"
                                         maxLength={80}
                                         value={venue}
@@ -329,14 +328,15 @@ const Profile: FC = () => {
                                 {company.map(
                                     ({ companyId, firstName, lastName }) => (
                                         <ListItem
-                                            variant="compact"
+                                            corners="square"
                                             heading={
                                                 <Text>{`${firstName} ${lastName}`}</Text>
                                             }
                                             style={styles.listItem}
                                             key={companyId}
-                                            swipeActions={[
+                                            actions={[
                                                 <SwipeAction
+                                                    label="Delete"
                                                     iconSet={Octicons}
                                                     key="delete"
                                                     iconName="dash"
@@ -363,7 +363,7 @@ const Profile: FC = () => {
                                         }
                                     />
                                     <TextInput
-                                        ref={asRncTextInputRef(lastNameRef)}
+                                        ref={lastNameRef}
                                         placeholder="Last name"
                                         value={lastName}
                                         maxLength={40}
@@ -375,7 +375,7 @@ const Profile: FC = () => {
                                     <IconButton
                                         iconSet={Octicons}
                                         iconName="check"
-                                        variant="secondary"
+                                        appearance="subtle"
                                         disabled={!(firstName && lastName)}
                                         onPress={addFriend}
                                     />
@@ -429,7 +429,9 @@ const Profile: FC = () => {
     );
 };
 
-const createStyles = ({ theme: { spacing, color, border } }: ThemedStyles) =>
+const createStyles = ({
+    appTheme: { spacing, color, border },
+}: AppStylesContext) =>
     StyleSheet.create({
         container: {
             paddingHorizontal: spacing.pageHorizontal,

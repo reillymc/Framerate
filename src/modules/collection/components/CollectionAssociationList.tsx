@@ -1,12 +1,10 @@
 import type { FC } from "react";
 import { FlatList, StyleSheet } from "react-native";
 import Octicons from "@react-native-vector-icons/octicons/static";
-import {
-    IconAction,
-    Tag,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { IconAction } from "@reillymc/react-native-components/actions";
+import { Tag } from "@reillymc/react-native-components/display";
+
+import { type AppStylesContext, useStyles } from "@/theme";
 
 export interface CollectionAssociationListProps {
     associatedCollections:
@@ -23,7 +21,7 @@ export const CollectionAssociationList: FC<CollectionAssociationListProps> = ({
     associatedCollections,
     unassociatedCollections,
 }) => {
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
 
     return (
         <FlatList
@@ -32,7 +30,7 @@ export const CollectionAssociationList: FC<CollectionAssociationListProps> = ({
             contentContainerStyle={styles.collections}
             data={associatedCollections}
             keyExtractor={(item) => item.collectionId}
-            renderItem={({ item }) => <Tag label={item.name} variant="light" />}
+            renderItem={({ item }) => <Tag label={item.name} tone="light" />}
             ListFooterComponent={
                 unassociatedCollections?.length ? (
                     <IconAction
@@ -46,7 +44,7 @@ export const CollectionAssociationList: FC<CollectionAssociationListProps> = ({
     );
 };
 
-const createStyles = ({ theme: { spacing } }: ThemedStyles) =>
+const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
     StyleSheet.create({
         collections: {
             paddingVertical: spacing.medium,

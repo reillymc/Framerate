@@ -7,14 +7,10 @@ import {
     type ViewStyle,
 } from "react-native";
 import { Link } from "expo-router";
-import {
-    Text,
-    type ThemedStyles,
-    useTheme,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { Text } from "@reillymc/react-native-components/typography";
 
 import { type PosterSize, usePosterDimensions } from "@/hooks";
+import { type AppStylesContext, useAppTheme, useStyles } from "@/theme";
 
 import { TmdbImage } from "./tmdbImage";
 
@@ -43,15 +39,13 @@ export const Poster: FC<PosterProps> = ({
 }) => {
     const { height, width, gap } = usePosterDimensions({ size, teaseSpacing });
 
-    const styles = useThemedStyles(createStyles, {
-        props: {
-            width,
-            size,
-            gap,
-            removeMargin,
-        },
+    const styles = useStyles(createStyles, {
+        width,
+        size,
+        gap,
+        removeMargin,
     });
-    const { theme } = useTheme();
+    const theme = useAppTheme();
 
     return (
         <Pressable
@@ -135,7 +129,14 @@ const Wrapper: FC<PropsWithChildren<{ asLink?: boolean }>> = ({
 }) => (asLink ? <Link.AppleZoom>{children}</Link.AppleZoom> : children);
 
 const createStyles = (
-    { styles: { listItem }, theme: { spacing, color, border } }: ThemedStyles,
+    {
+        appTheme: {
+            spacing,
+            color,
+            border,
+            legacyStyles: { listItem },
+        },
+    }: AppStylesContext,
     {
         width,
         size,

@@ -10,19 +10,15 @@ import { Platform, SectionList, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import Octicons from "@react-native-vector-icons/octicons/static";
-import {
-    SwipeAction,
-    SwipeableContainer,
-    Text,
-    type ThemedStyles,
-    useTheme,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { SwipeAction } from "@reillymc/react-native-components/actions";
+import { SwipeActionContainer } from "@reillymc/react-native-components/layout";
+import { Text } from "@reillymc/react-native-components/typography";
 
 import { PosterCard } from "@/components";
 import { displayFullNumeric } from "@/helpers/dateHelper";
 import { getItemLayout } from "@/helpers/getItemLayout";
 import { usePosterDimensions } from "@/hooks";
+import { type AppStylesContext, useAppTheme, useStyles } from "@/theme";
 
 import { getGroupedEntries } from "../helpers";
 import type { MovieWatchlistEntry } from "../models";
@@ -87,10 +83,10 @@ export const SectionedMovieEntryList: FC<SectionedMovieEntryListProps> = ({
 }) => {
     const listRef = useRef<SectionList<MovieWatchlistEntry> | null>(null);
     const { top } = useSafeAreaInsets();
-    const { theme } = useTheme();
+    const theme = useAppTheme();
     const { height } = usePosterDimensions({ size: "tiny" });
 
-    const styles = useThemedStyles(createStyles, { props: { top } });
+    const styles = useStyles(createStyles, { top });
 
     const sectionData = useMemo(() => getGroupedEntries(entries), [entries]);
 
@@ -186,9 +182,10 @@ export const SectionedMovieEntryList: FC<SectionedMovieEntryListProps> = ({
                 </View>
             }
             CellRendererComponent={({ item, children }) => (
-                <SwipeableContainer
-                    rightActions={[
+                <SwipeActionContainer
+                    actions={[
                         <SwipeAction
+                            label="Delete"
                             iconSet={Octicons}
                             key="delete"
                             iconName="dash"
@@ -200,7 +197,7 @@ export const SectionedMovieEntryList: FC<SectionedMovieEntryListProps> = ({
                     ]}
                 >
                     {children}
-                </SwipeableContainer>
+                </SwipeActionContainer>
             )}
             keyExtractor={(item) => item.movieId.toString()}
             contentInsetAdjustmentBehavior="automatic"
@@ -213,7 +210,13 @@ export const SectionedMovieEntryList: FC<SectionedMovieEntryListProps> = ({
 };
 
 const createStyles = (
-    { theme: { spacing, color }, styles: { text } }: ThemedStyles,
+    {
+        appTheme: {
+            spacing,
+            color,
+            legacyStyles: { text },
+        },
+    }: AppStylesContext,
     { top }: { top: number },
 ) =>
     StyleSheet.create({

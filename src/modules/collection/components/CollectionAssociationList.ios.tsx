@@ -2,12 +2,10 @@ import type { FC } from "react";
 import { FlatList, StyleSheet } from "react-native";
 import { Button, ContextMenu, Host } from "@expo/ui/swift-ui";
 import Octicons from "@react-native-vector-icons/octicons/static";
-import {
-    IconAction,
-    Tag,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { IconAction } from "@reillymc/react-native-components/actions";
+import { Tag } from "@reillymc/react-native-components/display";
+
+import { type AppStylesContext, useStyles } from "@/theme";
 
 import type { CollectionAssociationListProps } from "./CollectionAssociationList";
 
@@ -17,7 +15,7 @@ export const CollectionAssociationList: FC<CollectionAssociationListProps> = ({
     onSaveToCollection,
     onRemoveFromCollection,
 }) => {
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
 
     return (
         <FlatList
@@ -39,7 +37,7 @@ export const CollectionAssociationList: FC<CollectionAssociationListProps> = ({
                             />
                         </ContextMenu.Items>
                         <ContextMenu.Trigger>
-                            <Tag label={item.name} variant="light" />
+                            <Tag label={item.name} tone="light" />
                         </ContextMenu.Trigger>
                     </ContextMenu>
                 </Host>
@@ -77,7 +75,7 @@ export const CollectionAssociationList: FC<CollectionAssociationListProps> = ({
     );
 };
 
-const createStyles = ({ theme: { spacing } }: ThemedStyles) =>
+const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
     StyleSheet.create({
         collections: {
             paddingVertical: spacing.medium,

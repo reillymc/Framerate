@@ -2,21 +2,18 @@ import type { FC } from "react";
 import { ScrollView, StyleSheet } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
-import {
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
 
 import { HeaderIconAction, ScreenLayout } from "@/components";
 import { getRatingLabel, ReviewDisplay } from "@/modules/review";
 import { useShowReview } from "@/modules/showReview";
 import { useCurrentUserConfig } from "@/modules/user";
+import { type AppStylesContext, useStyles } from "@/theme";
 
 const Review: FC = () => {
     const { reviewId } = useLocalSearchParams<{ reviewId: string }>();
 
     const router = useRouter();
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
 
     const { configuration } = useCurrentUserConfig();
     const { data: review } = useShowReview(reviewId);
@@ -66,7 +63,7 @@ const Review: FC = () => {
 
 export default Review;
 
-const createStyles = ({ theme: { spacing } }: ThemedStyles) =>
+const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
     StyleSheet.create({
         container: {
             paddingHorizontal: spacing.pageHorizontal,

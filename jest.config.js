@@ -26,10 +26,6 @@ const config = {
     transformIgnorePatterns: [
         "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|standard-navigation|@sentry/react-native|native-base|react-native-svg|@reillymc/.*)",
     ],
-    moduleNameMapper: {
-        "^@reillymc/react-native-components$":
-            "<rootDir>/node_modules/@reillymc/react-native-components/lib/index.js",
-    },
 };
 
 module.exports = config;

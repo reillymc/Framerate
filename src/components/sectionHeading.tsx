@@ -6,7 +6,10 @@ import {
     type ViewStyle,
 } from "react-native";
 import Octicons from "@react-native-vector-icons/octicons/static";
-import { Icon, Text, useTheme } from "@reillymc/react-native-components";
+import { Icon } from "@reillymc/react-native-components/icons";
+import { Text } from "@reillymc/react-native-components/typography";
+
+import { useAppTheme } from "@/theme";
 
 interface SectionHeadingProps {
     title: string | undefined;
@@ -19,7 +22,7 @@ export const SectionHeading: FC<SectionHeadingProps> = ({
     onPress,
     style,
 }) => {
-    const { theme } = useTheme();
+    const theme = useAppTheme();
     return (
         <Pressable
             style={({ pressed }) => [
@@ -35,7 +38,7 @@ export const SectionHeading: FC<SectionHeadingProps> = ({
                     iconSet={Octicons}
                     iconName="chevron-right"
                     size="large"
-                    style={{ color: theme.color.textSecondary }}
+                    theme={{ color: theme.color.textSecondary }}
                 />
             )}
         </Pressable>

@@ -1,18 +1,15 @@
 import type { FC } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { Stack, useRouter } from "expo-router";
-import {
-    Text,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { Text } from "@reillymc/react-native-components/typography";
 import { SvgCssUri } from "react-native-svg/css";
 
 import { HeaderCloseAction } from "@/components";
+import { type AppStylesContext, useStyles } from "@/theme";
 
 const Credits: FC = () => {
     const router = useRouter();
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
 
     return (
         <>
@@ -69,7 +66,7 @@ const Credits: FC = () => {
     );
 };
 
-const createStyles = ({ theme: { spacing, color } }: ThemedStyles) =>
+const createStyles = ({ appTheme: { spacing, color } }: AppStylesContext) =>
     StyleSheet.create({
         container: {
             paddingHorizontal: spacing.pageHorizontal,

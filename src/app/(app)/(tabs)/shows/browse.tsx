@@ -1,10 +1,6 @@
 import type { FC } from "react";
 import { FlatList, RefreshControl, StyleSheet, View } from "react-native";
 import { Link, Stack, useRouter } from "expo-router";
-import {
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
 
 import { ScreenLayout } from "@/components";
 import { Poster } from "@/components/poster";
@@ -15,6 +11,7 @@ import {
     useSaveShowWatchlistEntry,
     useShowWatchlist,
 } from "@/modules/showWatchlist";
+import { type AppStylesContext, useStyles } from "@/theme";
 
 const Browse: FC = () => {
     const router = useRouter();
@@ -27,7 +24,7 @@ const Browse: FC = () => {
         size: "medium",
     });
 
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
 
     return (
         <ScreenLayout
@@ -119,7 +116,7 @@ const Browse: FC = () => {
 
 export default Browse;
 
-const createStyles = ({ theme: { spacing } }: ThemedStyles) =>
+const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
     StyleSheet.create({
         list: {
             paddingTop: spacing.medium,

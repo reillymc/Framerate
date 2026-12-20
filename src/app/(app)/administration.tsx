@@ -3,14 +3,12 @@ import { Platform, ScrollView, StyleSheet, View } from "react-native";
 import { setStringAsync, setUrlAsync } from "expo-clipboard";
 import { Stack, useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
+import { Button } from "@reillymc/react-native-components/actions";
 import {
-    Button,
-    Text,
     TextInput,
-    type ThemedStyles,
     ToggleInput,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+} from "@reillymc/react-native-components/forms";
+import { Text } from "@reillymc/react-native-components/typography";
 
 import {
     Accordion,
@@ -20,12 +18,13 @@ import {
 } from "@/components";
 import { useFramerateServices } from "@/hooks";
 import { useClientConfig, useSaveClientConfig } from "@/modules/meta";
+import { type AppStylesContext, useStyles } from "@/theme";
 
 import app from "../../../app.json" with { type: "json" };
 
 const Profile: FC = () => {
     const router = useRouter();
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
     const { administration } = useFramerateServices();
     const { data: clientConfig } = useClientConfig();
     const { mutate: updateClientConfig } = useSaveClientConfig();
@@ -85,13 +84,13 @@ const Profile: FC = () => {
                         onChangeText={setEmail}
                         onFocus={() => setStatus("pending")}
                         onSubmitEditing={onGenerateLink}
-                        containerStyle={styles.sectionElement}
+                        style={styles.sectionElement}
                     />
                     <Button
                         label="Submit"
                         onPress={onGenerateLink}
                         disabled={!email || status === "loading"}
-                        containerStyle={styles.submitButton}
+                        style={styles.submitButton}
                     />
                     <StatusIndicator
                         error={
@@ -153,25 +152,25 @@ const Profile: FC = () => {
                                 <TextInput
                                     label="Movie"
                                     disabled
-                                    containerStyle={styles.sectionElement}
+                                    style={styles.sectionElement}
                                     value={mediaLink.links.movie}
                                 />
                                 <TextInput
                                     label="Show"
                                     disabled
-                                    containerStyle={styles.sectionElement}
+                                    style={styles.sectionElement}
                                     value={mediaLink.links.show}
                                 />
                                 <TextInput
                                     label="Season"
                                     disabled
-                                    containerStyle={styles.sectionElement}
+                                    style={styles.sectionElement}
                                     value={mediaLink.links.season}
                                 />
                                 <TextInput
                                     label="Episode"
                                     disabled
-                                    containerStyle={styles.sectionElement}
+                                    style={styles.sectionElement}
                                     value={mediaLink.links.episode}
                                 />
                             </Accordion>
@@ -183,7 +182,7 @@ const Profile: FC = () => {
     );
 };
 
-const createStyles = ({ theme: { spacing } }: ThemedStyles) =>
+const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
     StyleSheet.create({
         container: {
             paddingHorizontal: spacing.pageHorizontal,

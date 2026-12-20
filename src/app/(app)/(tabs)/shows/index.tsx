@@ -10,14 +10,9 @@ import type { SearchBarCommands } from "react-native-screens";
 import { Link, Stack, useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { Undefined } from "@reillymc/es-utils";
-import {
-    IconAction,
-    Tag,
-    Text,
-    type ThemedStyles,
-    useTheme,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { IconAction } from "@reillymc/react-native-components/actions";
+import { Tag } from "@reillymc/react-native-components/display";
+import { Text } from "@reillymc/react-native-components/typography";
 
 import {
     HeaderIconAction,
@@ -45,12 +40,13 @@ import {
     useShowWatchlist,
 } from "@/modules/showWatchlist";
 import { useCurrentUserConfig } from "@/modules/user";
+import { type AppStylesContext, useAppTheme, useStyles } from "@/theme";
 
 const Shows: FC = () => {
     const { data: reviews } = useShowReviews();
 
-    const styles = useThemedStyles(createStyles, {});
-    const { theme } = useTheme();
+    const styles = useStyles(createStyles);
+    const theme = useAppTheme();
     const browsePoster = usePosterDimensions({
         size: "medium",
         teaseSpacing: true,
@@ -329,7 +325,7 @@ const Shows: FC = () => {
                                         })
                                     }
                                 >
-                                    <Tag label={name} variant="light" />
+                                    <Tag label={name} tone="light" />
                                 </Pressable>
                             ))}
                         </ScrollView>
@@ -397,9 +393,9 @@ const Shows: FC = () => {
                         <Link href={{ pathname: "/shows/watches" }} asChild>
                             <IconAction
                                 iconSet={Octicons}
-                                containerStyle={styles.reviewFooter}
+                                style={styles.reviewFooter}
                                 iconName="chevron-right"
-                                iconPosition="right"
+                                iconPosition="end"
                                 label="All"
                             />
                         </Link>
@@ -412,7 +408,7 @@ const Shows: FC = () => {
 
 export default Shows;
 
-const createStyles = ({ theme: { spacing } }: ThemedStyles) =>
+const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
     StyleSheet.create({
         pageElement: {
             paddingHorizontal: spacing.pageHorizontal,

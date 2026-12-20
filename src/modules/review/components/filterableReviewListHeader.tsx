@@ -1,13 +1,10 @@
 import { ScrollView, StyleSheet } from "react-native";
 import { Button, ContextMenu, Host } from "@expo/ui/swift-ui";
-import {
-    Tag,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { Tag } from "@reillymc/react-native-components/display";
 
 import type { MediaType } from "@/constants/mediaTypes";
 import type { Company } from "@/modules/company";
+import { type AppStylesContext, useStyles } from "@/theme";
 
 import { getRatingLabel } from "../helpers";
 import type { ReviewOrder, ReviewSort } from "../models";
@@ -42,7 +39,7 @@ export const FilterableReviewListHeader = ({
     onChangeCompany,
     starCount,
 }: FilterableReviewListHeaderProps) => {
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
 
     return (
         <ScrollView
@@ -85,7 +82,7 @@ export const FilterableReviewListHeader = ({
                                     ? "All Ratings"
                                     : getRatingLabel(rating, starCount)
                             }
-                            variant="light"
+                            tone="light"
                         />
                     </ContextMenu.Trigger>
                 </ContextMenu>
@@ -117,10 +114,7 @@ export const FilterableReviewListHeader = ({
                                 ))}
                         </ContextMenu.Items>
                         <ContextMenu.Trigger>
-                            <Tag
-                                label={venue ?? "All Venues"}
-                                variant="light"
-                            />
+                            <Tag label={venue ?? "All Venues"} tone="light" />
                         </ContextMenu.Trigger>
                     </ContextMenu>
                 </Host>
@@ -160,7 +154,7 @@ export const FilterableReviewListHeader = ({
                                         ? `${company.firstName} ${company.lastName}`
                                         : "All Company"
                                 }
-                                variant="light"
+                                tone="light"
                             />
                         </ContextMenu.Trigger>
                     </ContextMenu>
@@ -170,7 +164,7 @@ export const FilterableReviewListHeader = ({
     );
 };
 
-const createStyles = ({ theme: { spacing } }: ThemedStyles) =>
+const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
     StyleSheet.create({
         pageElement: {
             paddingHorizontal: spacing.pageHorizontal,

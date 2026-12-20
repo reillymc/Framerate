@@ -14,15 +14,12 @@ import {
 } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { Action, Button } from "@reillymc/react-native-components/actions";
 import {
-    Action,
-    Button,
     FormContainer,
-    Text,
     TextInput,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+} from "@reillymc/react-native-components/forms";
+import { Text } from "@reillymc/react-native-components/typography";
 
 import {
     HeaderCloseAction,
@@ -31,8 +28,8 @@ import {
     StatusIndicator,
 } from "@/components";
 import { WebPageLayout } from "@/constants/layout";
-import { asRncTextInputRef } from "@/helpers/rncRef";
 import { useSession } from "@/modules/auth";
+import { type AppStylesContext, useStyles } from "@/theme";
 
 const emailValidator = /^\S+@\S+\.\S+$/;
 
@@ -45,7 +42,7 @@ const RegisterScreen: FC = () => {
 
     const { register, error, isSigningIn, clearError, host } = useSession();
 
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
 
     const firstNameRef = useRef<TextInputInstance>(null);
     const lastNameRef = useRef<TextInputInstance>(null);
@@ -124,8 +121,7 @@ const RegisterScreen: FC = () => {
                         keyboardType="email-address"
                         maxLength={60}
                         value={email}
-                        hasError={isEmailInvalid}
-                        helpText={
+                        error={
                             isEmailInvalid
                                 ? "Please enter a valid email address"
                                 : undefined
@@ -148,7 +144,7 @@ const RegisterScreen: FC = () => {
                     />
                     <View style={styles.nameInputContainer}>
                         <TextInput
-                            ref={asRncTextInputRef(firstNameRef)}
+                            ref={firstNameRef}
                             clearButtonMode="while-editing"
                             label="First Name"
                             submitBehavior="submit"
@@ -159,7 +155,7 @@ const RegisterScreen: FC = () => {
                             onSubmitEditing={() => lastNameRef.current?.focus()}
                         />
                         <TextInput
-                            ref={asRncTextInputRef(lastNameRef)}
+                            ref={lastNameRef}
                             clearButtonMode="while-editing"
                             label="Last Name"
                             submitBehavior="submit"
@@ -171,7 +167,7 @@ const RegisterScreen: FC = () => {
                         />
                     </View>
                     <TextInput
-                        ref={asRncTextInputRef(passwordRef)}
+                        ref={passwordRef}
                         clearButtonMode="while-editing"
                         label="Password"
                         textContentType="password"
@@ -185,7 +181,7 @@ const RegisterScreen: FC = () => {
                         label="Register"
                         variant="primary"
                         onPress={handleRegister}
-                        containerStyle={styles.confirmButton}
+                        style={styles.confirmButton}
                         disabled={!formValid}
                     />
                     {Platform.OS === "web" && (
@@ -209,7 +205,7 @@ const RegisterScreen: FC = () => {
 
 export default RegisterScreen;
 
-const createStyles = ({ theme: { spacing } }: ThemedStyles) =>
+const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
     StyleSheet.create({
         container: {
             paddingBottom: "100%",

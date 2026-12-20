@@ -1,13 +1,10 @@
 import type { FC } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import type { Tabs } from "expo-router";
-import {
-    Text,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { Text } from "@reillymc/react-native-components/typography";
 
 import { NAVIGATION_BAR_HEIGHT } from "@/constants/layout";
+import { type AppStylesContext, useStyles } from "@/theme";
 
 type CustomTabBarProps = Parameters<
     NonNullable<Parameters<typeof Tabs>[0]["tabBar"]>
@@ -19,7 +16,7 @@ export const CustomTabBar: FC<CustomTabBarProps> = ({
     emitter,
     navigateToTab,
 }) => {
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
 
     return (
         <View style={styles.tabBar}>
@@ -82,7 +79,7 @@ export const CustomTabBar: FC<CustomTabBarProps> = ({
     );
 };
 
-const createStyles = ({ theme: { color, spacing } }: ThemedStyles) =>
+const createStyles = ({ appTheme: { color, spacing } }: AppStylesContext) =>
     StyleSheet.create({
         tabBar: {
             position: "absolute",

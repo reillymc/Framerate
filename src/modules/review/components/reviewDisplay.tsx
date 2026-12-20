@@ -1,13 +1,10 @@
 import type { FC } from "react";
 import { StyleSheet } from "react-native";
-import {
-    Rating,
-    Text,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { Rating } from "@reillymc/react-native-components/display";
+import { Text } from "@reillymc/react-native-components/typography";
 
 import { displayFull } from "@/helpers/dateHelper";
+import { type AppStylesContext, useStyles } from "@/theme";
 
 import { AbsoluteRatingScale, type Review } from "../models";
 
@@ -20,17 +17,17 @@ export const ReviewDisplay: FC<ReviewDisplayProps> = ({
     review,
     starCount,
 }) => {
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
 
     return (
         <>
             {!!review.rating && (
                 <Rating
                     value={review.rating}
-                    containerStyle={styles.ratingDisplay}
+                    style={styles.ratingDisplay}
                     scale={AbsoluteRatingScale}
                     max={starCount}
-                    style={{ icon: { size: Math.min(220 / starCount, 28) } }}
+                    theme={{ icon: { size: Math.min(220 / starCount, 28) } }}
                 />
             )}
             {!!review.title && (
@@ -71,7 +68,7 @@ export const ReviewDisplay: FC<ReviewDisplayProps> = ({
     );
 };
 
-const createStyles = ({ theme: { spacing } }: ThemedStyles) =>
+const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
     StyleSheet.create({
         container: {
             paddingHorizontal: spacing.pageHorizontal,

@@ -20,12 +20,8 @@ import Animated, {
 } from "react-native-reanimated";
 import { DeviceType, deviceType } from "expo-device";
 import Octicons from "@react-native-vector-icons/octicons/static";
-import {
-    Icon,
-    Text,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { Icon } from "@reillymc/react-native-components/icons";
+import { Text } from "@reillymc/react-native-components/typography";
 import {
     addMonths,
     endOfMonth,
@@ -42,6 +38,7 @@ import {
     type CellRendererProps,
 } from "@/components/animatedFlatList";
 import type { PosterProperties } from "@/hooks";
+import { type AppStylesContext, useStyles } from "@/theme";
 
 import { MovieEntryConstants } from "../constants";
 import type { MovieWatchlistEntry } from "../models";
@@ -70,7 +67,7 @@ export const MovieEntriesSummary: FC<MovieEntriesSummaryProps> = ({
     renderItem: renderItemShell,
 }) => {
     const scrollValue = useSharedValue(0);
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
     const listRef = useRef<FlatList | null>(null);
     const { width } = useWindowDimensions();
 
@@ -237,7 +234,7 @@ export const MovieEntriesSummary: FC<MovieEntriesSummaryProps> = ({
     );
 };
 
-const createStyles = ({ theme: { spacing } }: ThemedStyles) =>
+const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
     StyleSheet.create({
         list: {
             paddingBottom: spacing.large,

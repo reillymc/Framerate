@@ -3,11 +3,7 @@ import { ScrollView, StyleSheet } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { Undefined } from "@reillymc/es-utils";
-import {
-    type ThemedStyles,
-    ToggleInput,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { ToggleInput } from "@reillymc/react-native-components/forms";
 
 import { HeaderCloseAction, HeaderDoneAction } from "@/components";
 import { formatForSave } from "@/helpers/dateHelper";
@@ -21,6 +17,7 @@ import {
     useShowWatchlistEntry,
 } from "@/modules/showWatchlist";
 import { useCurrentUserConfig } from "@/modules/user";
+import { type AppStylesContext, useStyles } from "@/theme";
 
 const EditReview: FC = () => {
     const { reviewId, showId: showIdParam } = useLocalSearchParams<{
@@ -40,7 +37,7 @@ const EditReview: FC = () => {
     const { mutate: saveReview } = useSaveShowReview();
     const { mutate: deleteEntry } = useDeleteShowWatchlistEntry();
 
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
 
     const [includeDate, setIncludeDate] = useState(true);
     const [includeReview, setIncludeReview] = useState(true);
@@ -131,7 +128,6 @@ const EditReview: FC = () => {
                 contentContainerStyle={styles.container}
             >
                 <ReviewForm
-                    companyOptions={companyItems}
                     rating={rating}
                     includeReview={includeReview}
                     includeDate={includeDate}
@@ -156,7 +152,7 @@ const EditReview: FC = () => {
                         iconName="check-circle-fill"
                         value={clearWatchlistEntry}
                         onChange={setClearWatchlistEntry}
-                        helpText={`${show?.name} is currently in your watchlist. ${
+                        help={`${show?.name} is currently in your watchlist. ${
                             clearWatchlistEntry
                                 ? "It will be removed when this review is created."
                                 : "It will remain there after this review is created."
@@ -170,7 +166,7 @@ const EditReview: FC = () => {
 
 export default EditReview;
 
-const createStyles = ({ theme: { spacing } }: ThemedStyles) =>
+const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
     StyleSheet.create({
         headerAction: {
             marginHorizontal: spacing.navigationActionHorizontal,

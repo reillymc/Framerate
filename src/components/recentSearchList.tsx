@@ -1,15 +1,12 @@
 import type { FC } from "react";
 import { FlatList, StyleSheet } from "react-native";
 import Octicons from "@react-native-vector-icons/octicons/static";
-import {
-    ListItem,
-    SwipeAction,
-    Text,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { SwipeAction } from "@reillymc/react-native-components/actions";
+import { ListItem } from "@reillymc/react-native-components/display";
+import { Text } from "@reillymc/react-native-components/typography";
 
 import type { RecentSearch } from "@/hooks";
+import { type AppStylesContext, useStyles } from "@/theme";
 
 type RecentSearchListProps = {
     recentSearches: RecentSearch[];
@@ -22,7 +19,7 @@ export const RecentSearchList: FC<RecentSearchListProps> = ({
     onDeleteSearchItem,
     onPressSearchItem,
 }) => {
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
 
     return (
         <FlatList
@@ -34,12 +31,13 @@ export const RecentSearchList: FC<RecentSearchListProps> = ({
             keyboardShouldPersistTaps="handled"
             renderItem={({ item, index }) => (
                 <ListItem
-                    variant="compact"
+                    corners="square"
                     onPress={() => onPressSearchItem(item)}
                     heading={<Text>{item.searchValue}</Text>}
                     style={styles.searchSuggestion}
-                    swipeActions={[
+                    actions={[
                         <SwipeAction
+                            label="Delete"
                             iconSet={Octicons}
                             key="delete"
                             variant="destructive"
@@ -53,7 +51,7 @@ export const RecentSearchList: FC<RecentSearchListProps> = ({
     );
 };
 
-const createStyles = ({ theme: { spacing, color } }: ThemedStyles) =>
+const createStyles = ({ appTheme: { spacing, color } }: AppStylesContext) =>
     StyleSheet.create({
         searchList: {
             paddingTop: spacing.small,
