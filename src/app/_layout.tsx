@@ -1,6 +1,6 @@
 import "react-native-reanimated";
 
-import { type FC, StrictMode, useEffect, useMemo } from "react";
+import { type FC, StrictMode, useEffect } from "react";
 import { useWindowDimensions } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import {
@@ -58,38 +58,35 @@ const RootNavigator: FC<{
     const palette = usePalette();
     const { session, userId, isLoading } = useSession();
 
-    const navigationTheme: RnTheme = useMemo(
-        () => ({
-            dark: colorScheme === "dark",
-            colors: {
-                background: palette.color.background,
-                border: palette.color.border,
-                card: palette.color.surface,
-                notification: palette.color.primary,
-                primary: palette.color.foreground,
-                text: palette.color.foreground,
+    const navigationTheme: RnTheme = {
+        dark: colorScheme === "dark",
+        colors: {
+            background: palette.color.background,
+            border: palette.color.border,
+            card: palette.color.surface,
+            notification: palette.color.primary,
+            primary: palette.color.foreground,
+            text: palette.color.foreground,
+        },
+        fonts: {
+            regular: {
+                fontFamily: Dosis,
+                fontWeight: "400",
             },
-            fonts: {
-                regular: {
-                    fontFamily: Dosis,
-                    fontWeight: "400",
-                },
-                bold: {
-                    fontFamily: Dosis,
-                    fontWeight: "500",
-                },
-                medium: {
-                    fontFamily: Dosis,
-                    fontWeight: "600",
-                },
-                heavy: {
-                    fontFamily: Dosis,
-                    fontWeight: "700",
-                },
+            bold: {
+                fontFamily: Dosis,
+                fontWeight: "500",
             },
-        }),
-        [colorScheme, palette],
-    );
+            medium: {
+                fontFamily: Dosis,
+                fontWeight: "600",
+            },
+            heavy: {
+                fontFamily: Dosis,
+                fontWeight: "700",
+            },
+        },
+    };
 
     const isAuthenticated = Boolean(session && userId);
 
@@ -144,15 +141,11 @@ export default function RootLayout() {
     }, []);
 
     const scheme = colorScheme === "dark" ? "dark" : "light";
-    const palette = useMemo(
-        () =>
-            createAppPaletteOverrides({
-                colorScheme: scheme,
-                fontScale,
-                fontFamily: Dosis,
-            }),
-        [fontScale, scheme],
-    );
+    const palette = createAppPaletteOverrides({
+        colorScheme: scheme,
+        fontScale,
+        fontFamily: Dosis,
+    });
 
     return (
         <StrictMode>

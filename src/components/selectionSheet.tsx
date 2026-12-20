@@ -1,4 +1,4 @@
-import { type FC, type RefObject, useCallback } from "react";
+import type { FC, RefObject } from "react";
 import { View, type ViewInstance } from "react-native";
 import {
     BottomSheet,
@@ -43,13 +43,6 @@ export const SelectionSheet: FC<SelectionSheetProps> = ({
     const styles = useStyles(createStyles);
     const palette = usePalette();
 
-    const handleSelect = useCallback(
-        (item: ValueItem) => onSelectItem(item),
-        [onSelectItem],
-    );
-
-    const handleClear = useCallback(() => onClear(), [onClear]);
-
     return (
         <BottomSheet
             index={isPresented ? 0 : -1}
@@ -81,7 +74,7 @@ export const SelectionSheet: FC<SelectionSheetProps> = ({
                                     <View style={styles.clearButton}>
                                         <Action
                                             label="Clear"
-                                            onPress={handleClear}
+                                            onPress={onClear}
                                         />
                                     </View>
                                 )}
@@ -113,7 +106,7 @@ export const SelectionSheet: FC<SelectionSheetProps> = ({
                                                     iconName="x-circle-fill"
                                                 />
                                             }
-                                            onPress={() => handleSelect(item)}
+                                            onPress={() => onSelectItem(item)}
                                         />
                                     )}
                                 />
@@ -136,7 +129,7 @@ export const SelectionSheet: FC<SelectionSheetProps> = ({
                                             selectedItem.value === item.value,
                                     )?.label
                                 }
-                                onPress={() => handleSelect(item)}
+                                onPress={() => onSelectItem(item)}
                             />
                         </View>
                     )}

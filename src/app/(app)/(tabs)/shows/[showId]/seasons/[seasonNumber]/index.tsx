@@ -1,4 +1,4 @@
-import { type FC, useMemo } from "react";
+import type { FC } from "react";
 import { FlatList, useWindowDimensions, View } from "react-native";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { Undefined } from "@reillymc/es-utils";
@@ -52,10 +52,7 @@ const Season: FC = () => {
     const { data: season } = useSeason(showId, seasonNumber);
     const { data: reviews } = useSeasonReviews({ showId, seasonNumber });
 
-    const reviewList = useMemo(
-        () => reviews?.pages.flat().filter(Undefined) ?? [],
-        [reviews],
-    );
+    const reviewList = reviews?.pages.flat().filter(Undefined) ?? [];
 
     const airDate = season?.airDate
         ? new Date(season.airDate).toLocaleString("default", {

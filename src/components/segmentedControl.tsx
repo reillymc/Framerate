@@ -1,4 +1,4 @@
-import { type ComponentType, useMemo } from "react";
+import type { ComponentType } from "react";
 import RnSegmentedControl, {
     type SegmentedControlProps,
 } from "@react-native-segmented-control/segmented-control";
@@ -29,10 +29,7 @@ export const SegmentedControl = <T extends string | number>({
 }: SegmentedControlComponentProps<T>) => {
     const palette = usePalette();
 
-    const selectedIndex = useMemo(
-        () => options.findIndex((option) => option.value === value),
-        [options, value],
-    );
+    const selectedIndex = options.findIndex((option) => option.value === value);
 
     return (
         <Field {...fieldProps}>

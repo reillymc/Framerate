@@ -1,4 +1,4 @@
-import { type FC, useMemo, useState } from "react";
+import { type FC, useState } from "react";
 import { ScrollView } from "react-native";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import {
@@ -56,14 +56,10 @@ const NewMovieWatch: FC = () => {
     const [description, setDescription] = useState<string>();
     const [venue, setVenue] = useState<string>();
 
-    const companyItems = useMemo(
-        () =>
-            company.map(({ companyId, firstName, lastName }) => ({
-                value: companyId,
-                label: `${firstName} ${lastName}`,
-            })),
-        [company],
-    );
+    const companyItems = company.map(({ companyId, firstName, lastName }) => ({
+        value: companyId,
+        label: `${firstName} ${lastName}`,
+    }));
 
     const [selectedCompany, setSelectedCompany] = useState<ValueItem[]>([]);
 

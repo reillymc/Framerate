@@ -1,4 +1,4 @@
-import { type FC, useMemo } from "react";
+import type { FC } from "react";
 import { View } from "react-native";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { Icon } from "@reillymc/react-native-components/icons";
@@ -19,21 +19,16 @@ export const StatusIndicator: FC<StatusIndicatorProps> = ({
     const styles = useStyles(createStyles);
     const appTheme = useAppTheme();
 
-    const { icon, color } = useMemo(() => {
-        if (error) {
-            return {
-                icon: "x-circle-fill" as const,
-                color: appTheme.status.error,
-            };
-        }
-        if (success) {
-            return {
-                icon: "check-circle-fill" as const,
-                color: appTheme.status.success,
-            };
-        }
-        return { icon: "info" as const, color: appTheme.status.warning };
-    }, [error, success, appTheme.status]);
+    let icon: "info" | "check-circle-fill" | "x-circle-fill" = "info";
+    let color = appTheme.status.warning;
+    if (success) {
+        icon = "check-circle-fill";
+        color = appTheme.status.success;
+    }
+    if (error) {
+        icon = "x-circle-fill";
+        color = appTheme.status.error;
+    }
 
     if (!(error || success)) return null;
 

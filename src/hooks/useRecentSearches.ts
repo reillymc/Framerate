@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export type RecentSearch = {
@@ -50,22 +50,19 @@ export const useRecentSearches = (key: string | undefined) => {
         );
     }, [recentSearches, key, loaded]);
 
-    const deleteSearch = useCallback((index: number) => {
+    const deleteSearch = (index: number) => {
         setRecentSearches((prev) => [...(prev ?? [])].toSpliced(index, 1));
-    }, []);
+    };
 
-    const addSearch = useCallback(
-        (search: RecentSearch) =>
-            setRecentSearches((prev) =>
-                [
-                    search,
-                    ...(prev ?? []).filter(
-                        ({ searchValue }) => searchValue !== search.searchValue,
-                    ),
-                ].slice(0, 5),
-            ),
-        [],
-    );
+    const addSearch = (search: RecentSearch) =>
+        setRecentSearches((prev) =>
+            [
+                search,
+                ...(prev ?? []).filter(
+                    ({ searchValue }) => searchValue !== search.searchValue,
+                ),
+            ].slice(0, 5),
+        );
 
     return { recentSearches, deleteSearch, addSearch };
 };

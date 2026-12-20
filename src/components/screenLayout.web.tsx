@@ -32,12 +32,9 @@ const WebSearchField: FC<{
 }> = ({ searchOptions, value, onChangeText, onCancel }) => {
     const styles = useStyles(createStyles);
     const palette = usePalette();
-    const latestValue = useRef(value);
     const blurTimeout = useRef<ReturnType<typeof setTimeout> | undefined>(
         undefined,
     );
-
-    latestValue.current = value;
 
     useEffect(() => {
         return () => {
@@ -45,17 +42,20 @@ const WebSearchField: FC<{
         };
     }, []);
 
+    const handleChangeText = (text: string) => {
+        if (blurTimeout.current) clearTimeout(blurTimeout.current);
+        onChangeText(text);
+    };
+
     const handleBlur = () => {
         searchOptions.onBlur?.({ nativeEvent: {} } as never);
 
         if (value) return;
 
         blurTimeout.current = setTimeout(() => {
-            if (!latestValue.current) {
-                searchOptions.onCancelButtonPress?.({
-                    nativeEvent: {},
-                } as never);
-            }
+            searchOptions.onCancelButtonPress?.({
+                nativeEvent: {},
+            } as never);
         }, 0);
     };
 
@@ -66,7 +66,7 @@ const WebSearchField: FC<{
                 placeholder={searchOptions.placeholder ?? "Search"}
                 placeholderTextColor={palette.color.mutedForeground}
                 value={value}
-                onChangeText={onChangeText}
+                onChangeText={handleChangeText}
                 onFocus={() =>
                     searchOptions.onFocus?.({ nativeEvent: {} } as never)
                 }

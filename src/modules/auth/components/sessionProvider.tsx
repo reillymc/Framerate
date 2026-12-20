@@ -1,10 +1,4 @@
-import {
-    type FC,
-    type PropsWithChildren,
-    useCallback,
-    useMemo,
-    useState,
-} from "react";
+import { type FC, type PropsWithChildren, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { parseHost } from "@/helpers/host";
@@ -40,149 +34,111 @@ export const SessionProvider: FC<PropsWithChildren> = ({ children }) => {
     const [error, setError] = useState<string>();
     const [loading, setLoading] = useState(false);
 
-    const middleware: Middleware = useMemo(
-        () => ({
-            post: async (context) => {
-                if (!context.response?.ok) {
-                    try {
-                        const body = await context.response.json();
-                        setError(`${body.message}`);
-                    } catch {
-                        setError("An unknown error occurred");
-                    }
+    const middleware: Middleware = {
+        post: async (context) => {
+            if (!context.response?.ok) {
+                try {
+                    const body = await context.response.json();
+                    setError(`${body.message}`);
+                } catch {
+                    setError("An unknown error occurred");
                 }
-                return context.response;
-            },
-            onError: (context) => {
-                setError("Unable to connect to host");
-                return Promise.resolve(context.response);
-            },
+            }
+            return context.response;
+        },
+        onError: (context) => {
+            setError("Unable to connect to host");
+            return Promise.resolve(context.response);
+        },
+    };
+
+    const basePath = parseHost(host).value ?? BASE_URL;
+
+    const authenticationService = new AuthenticationApi(
+        new Configuration({
+            basePath,
+            middleware: [LoggerMiddleware, SignalMiddleware, middleware],
         }),
-        [],
     );
 
-    const basePath = useMemo(() => parseHost(host).value ?? BASE_URL, [host]);
-
-    const authenticationService = useMemo(
-        () =>
-            new AuthenticationApi(
-                new Configuration({
-                    basePath,
-                    middleware: [
-                        LoggerMiddleware,
-                        SignalMiddleware,
-                        middleware,
-                    ],
-                }),
-            ),
-        [basePath, middleware],
-    );
-
-    const clearLocalSession = useCallback(() => {
+    const clearLocalSession = () => {
         clearCredentials();
         setError(undefined);
-    }, [clearCredentials]);
+    };
 
-    const setCredentials = useCallback(
-        (token: string, nextUserId: string) => {
-            setStoredCredentials(token, nextUserId);
-            setError(undefined);
-        },
-        [setStoredCredentials],
-    );
+    const setCredentials = (token: string, nextUserId: string) => {
+        setStoredCredentials(token, nextUserId);
+        setError(undefined);
+    };
 
-    const signIn = useCallback(
-        (authUser: AuthUser) => {
-            setLoading(true);
-            return authenticationService
-                .login({ authUser })
-                .then((response) => {
-                    if (!response) return;
+    const signIn = (authUser: AuthUser) => {
+        setLoading(true);
+        return authenticationService
+            .login({ authUser })
+            .then((response) => {
+                if (!response) return;
 
-                    queryClient.clear();
-                    setCredentials(response.token, response.userId);
-                })
-                .catch(() => null)
-                .finally(() => {
-                    setLoading(false);
-                });
-        },
-        [authenticationService, queryClient, setCredentials],
-    );
+                queryClient.clear();
+                setCredentials(response.token, response.userId);
+            })
+            .catch(() => null)
+            .finally(() => {
+                setLoading(false);
+            });
+    };
 
-    const register = useCallback(
-        (registeringUser: RegisteringUser) => {
-            setLoading(true);
-            return authenticationService
-                .register({ registeringUser })
-                .then((response) => {
-                    if (!response) return;
+    const register = (registeringUser: RegisteringUser) => {
+        setLoading(true);
+        return authenticationService
+            .register({ registeringUser })
+            .then((response) => {
+                if (!response) return;
 
-                    queryClient.clear();
-                    setCredentials(response.token, response.userId);
-                })
-                .catch(() => null)
-                .finally(() => {
-                    setLoading(false);
-                });
-        },
-        [authenticationService, queryClient, setCredentials],
-    );
+                queryClient.clear();
+                setCredentials(response.token, response.userId);
+            })
+            .catch(() => null)
+            .finally(() => {
+                setLoading(false);
+            });
+    };
 
-    const signOut = useCallback(() => {
+    const signOut = () => {
         clearLocalSession();
         void clearQueryCache();
-    }, [clearLocalSession]);
+    };
 
-    const setHost = useCallback(
-        (nextHost: string) => {
-            const parsed = parseHost(nextHost);
+    const setHost = (nextHost: string) => {
+        const parsed = parseHost(nextHost);
 
-            if (parsed.error) return;
+        if (parsed.error) return;
 
-            setStoredHost(parsed.value);
+        setStoredHost(parsed.value);
 
-            if (parsed.value !== host) {
-                clearLocalSession();
-                void clearQueryCache();
-            }
-        },
-        [clearLocalSession, host, setStoredHost],
-    );
+        if (parsed.value !== host) {
+            clearLocalSession();
+            void clearQueryCache();
+        }
+    };
 
-    const clearError = useCallback(() => {
+    const clearError = () => {
         setError(undefined);
-    }, []);
+    };
 
-    const value = useMemo(
-        () => ({
-            host,
-            defaultHost: BASE_URL,
-            session,
-            userId: userId ?? undefined,
-            error,
-            isLoading: isLoadingStorage,
-            isSigningIn: loading,
-            signIn,
-            register,
-            signOut,
-            setHost,
-            clearError,
-        }),
-        [
-            clearError,
-            error,
-            host,
-            isLoadingStorage,
-            loading,
-            register,
-            session,
-            setHost,
-            signIn,
-            signOut,
-            userId,
-        ],
-    );
+    const value = {
+        host,
+        defaultHost: BASE_URL,
+        session,
+        userId: userId ?? undefined,
+        error,
+        isLoading: isLoadingStorage,
+        isSigningIn: loading,
+        signIn,
+        register,
+        signOut,
+        setHost,
+        clearError,
+    };
 
     return (
         <SessionContext.Provider value={value}>

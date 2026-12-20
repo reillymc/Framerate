@@ -1,11 +1,4 @@
-import {
-    type FC,
-    useCallback,
-    useEffect,
-    useMemo,
-    useRef,
-    useState,
-} from "react";
+import { type FC, useEffect, useRef, useState } from "react";
 import { Platform, type TextInputInstance, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -50,12 +43,11 @@ const RegisterScreen: FC = () => {
 
     const [isEmailInvalid, setIsEmailInvalid] = useState<boolean>();
 
-    const formValid = useMemo(
-        () => email && password && firstName && lastName && !isEmailInvalid,
-        [email, password, firstName, lastName, isEmailInvalid],
+    const formValid = Boolean(
+        email && password && firstName && lastName && !isEmailInvalid,
     );
 
-    const handleRegister = useCallback(() => {
+    const handleRegister = () => {
         if (!formValid) return;
 
         register({
@@ -65,7 +57,7 @@ const RegisterScreen: FC = () => {
             lastName,
             inviteCode,
         });
-    }, [email, password, firstName, lastName, inviteCode, formValid, register]);
+    };
 
     useEffect(() => {
         if (isSigningIn) {

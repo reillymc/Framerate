@@ -1,4 +1,4 @@
-import { type FC, useMemo, useState } from "react";
+import { type FC, useState } from "react";
 import { Link, useRouter } from "expo-router";
 import { Undefined } from "@reillymc/es-utils";
 
@@ -28,15 +28,12 @@ const Reviews: FC = () => {
 
     const { configuration } = useCurrentUserConfig();
 
-    const ratingMax = useMemo(() => {
-        if (rating === undefined) return undefined;
-
-        if (rating === -1) return -1;
-
-        return (
-            rating + AbsoluteRatingScale / configuration.ratings.starCount - 1
-        );
-    }, [rating, configuration.ratings.starCount]);
+    let ratingMax: number | undefined;
+    if (rating !== undefined) {
+        ratingMax =
+            rating + AbsoluteRatingScale / configuration.ratings.starCount - 1;
+    }
+    if (rating === -1) ratingMax = -1;
 
     const {
         data: reviews,
@@ -53,14 +50,10 @@ const Reviews: FC = () => {
 
     const { data: company = [] } = useCompany();
 
-    const reviewList = useMemo(
-        () => reviews?.pages?.flat().filter(Undefined),
-        [reviews],
-    );
+    const reviewList = reviews?.pages?.flat().filter(Undefined);
 
-    const selectedCompany = useMemo(
-        () => company.find(({ companyId }) => companyId === withCompany),
-        [company, withCompany],
+    const selectedCompany = company.find(
+        ({ companyId }) => companyId === withCompany,
     );
 
     return (

@@ -1,4 +1,4 @@
-import { type FC, useCallback, useMemo } from "react";
+import type { FC } from "react";
 import { type StyleProp, View, type ViewStyle } from "react-native";
 import { useAnimatedReaction } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
@@ -52,51 +52,41 @@ export const MovieEntriesChart: FC<MovieEntriesChartProps> = ({
         y: { count: 0 },
     });
 
-    const chartData: ChartData[] = useMemo(() => {
-        const firstMonth = startOfMonth(
-            subMonths(new Date(), MovieEntryConstants.monthsBack),
+    const firstMonth = startOfMonth(
+        subMonths(new Date(), MovieEntryConstants.monthsBack),
+    );
+
+    const transformedEntries = [...(entries ?? [])].map((review) => ({
+        ...review,
+        date: review.releaseDate ? new Date(review.releaseDate) : undefined,
+    }));
+
+    const months = Array.from({
+        length: totalMonthCount,
+    }).map((_, i) => addMonths(firstMonth, i));
+
+    const chartData: ChartData[] = months.map((month) => {
+        const monthStart = startOfMonth(month).getTime();
+        const monthEnd = endOfMonth(month).getTime();
+        const monthEntries = transformedEntries.filter(
+            ({ date }) =>
+                date &&
+                date.getTime() <= monthEnd &&
+                date.getTime() > monthStart,
         );
 
-        const transformedEntries = [...(entries ?? [])].map((review) => ({
-            ...review,
-            date: review.releaseDate ? new Date(review.releaseDate) : undefined,
-        }));
+        return {
+            date: monthStart,
+            count: monthEntries.length,
+        };
+    });
 
-        const months = Array.from({
-            length: totalMonthCount,
-        }).map((_, i) => addMonths(firstMonth, i));
+    const largestCount = Math.max(...chartData.map(({ count }) => count));
 
-        const data = months.map((month) => {
-            const monthStart = startOfMonth(month).getTime();
-            const monthEnd = endOfMonth(month).getTime();
-            const monthEntries = transformedEntries.filter(
-                ({ date }) =>
-                    date &&
-                    date.getTime() <= monthEnd &&
-                    date.getTime() > monthStart,
-            );
-
-            return {
-                date: monthStart,
-                count: monthEntries.length,
-            };
-        });
-
-        return data;
-    }, [entries]);
-
-    const largestCount = useMemo(
-        () => Math.max(...chartData.map(({ count }) => count)),
-        [chartData],
-    );
-
-    const handlePressDate = useCallback(
-        (rawDate: number) => {
-            const date = addDays(new Date(rawDate), 1);
-            onPressDate?.(date);
-        },
-        [onPressDate],
-    );
+    const handlePressDate = (rawDate: number) => {
+        const date = addDays(new Date(rawDate), 1);
+        onPressDate?.(date);
+    };
 
     useAnimatedReaction(
         () => {

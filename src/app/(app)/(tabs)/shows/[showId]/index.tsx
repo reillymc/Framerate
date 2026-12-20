@@ -1,4 +1,4 @@
-import { type FC, useMemo } from "react";
+import type { FC } from "react";
 import { FlatList, RefreshControl, View } from "react-native";
 import { Link, Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { Undefined } from "@reillymc/es-utils";
@@ -58,10 +58,7 @@ const Show: FC = () => {
     const { collectionsContainingShow, collectionsNotContainingShow } =
         useFilteredShowCollections(showId);
 
-    const reviewList = useMemo(
-        () => reviews?.pages.flat().filter(Undefined) ?? [],
-        [reviews],
-    );
+    const reviewList = reviews?.pages.flat().filter(Undefined) ?? [];
 
     const heroPoster = usePosterDimensions({
         size: "small",

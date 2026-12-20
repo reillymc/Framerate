@@ -1,4 +1,4 @@
-import { type FC, useMemo } from "react";
+import type { FC } from "react";
 import { FlatList, View } from "react-native";
 import { Link, Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { Undefined } from "@reillymc/es-utils";
@@ -65,10 +65,7 @@ const Movie: FC = () => {
         useFilteredMovieCollections(movieId);
     const router = useRouter();
 
-    const reviewList = useMemo(
-        () => reviews?.pages.flat().filter(Undefined) ?? [],
-        [reviews],
-    );
+    const reviewList = reviews?.pages.flat().filter(Undefined) ?? [];
 
     const releaseDate = movie?.releaseDate
         ? new Date(movie.releaseDate).toLocaleString("default", {

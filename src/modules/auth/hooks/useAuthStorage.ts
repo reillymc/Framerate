@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { readAuthStorage, writeCredentials, writeHost } from "../storage";
 
@@ -31,22 +31,22 @@ export const useAuthStorage = () => {
         };
     }, []);
 
-    const setHost = useCallback((nextHost: string | null) => {
+    const setHost = (nextHost: string | null) => {
         setHostState(nextHost);
         void writeHost(nextHost);
-    }, []);
+    };
 
-    const setCredentials = useCallback((token: string, nextUserId: string) => {
+    const setCredentials = (token: string, nextUserId: string) => {
         setSessionState(token);
         setUserIdState(nextUserId);
         void writeCredentials(token, nextUserId);
-    }, []);
+    };
 
-    const clearCredentials = useCallback(() => {
+    const clearCredentials = () => {
         setSessionState(null);
         setUserIdState(null);
         void writeCredentials(null, null);
-    }, []);
+    };
 
     return {
         host,

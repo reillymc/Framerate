@@ -1,4 +1,4 @@
-import { type FC, useCallback, useState } from "react";
+import { type FC, useState } from "react";
 import { Platform, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 import { useRouter } from "expo-router";
@@ -20,7 +20,7 @@ const ServerScreen: FC = () => {
     const [value, setValue] = useState(host ?? "");
     const [error, setError] = useState<string>();
 
-    const handleSave = useCallback(() => {
+    const handleSave = () => {
         const parsed = parseHost(value);
 
         if (parsed.error) {
@@ -30,7 +30,7 @@ const ServerScreen: FC = () => {
 
         setHost(parsed.value ?? "");
         router.back();
-    }, [router, setHost, value]);
+    };
 
     const parsed = parseHost(value);
     const warning =

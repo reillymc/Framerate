@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { View, type ViewInstance } from "react-native";
 import {
     SelectionInput as RncSelectionInput,
@@ -57,87 +57,73 @@ export function SelectionPicker<T>(props: SelectionPickerProps<T>) {
     const [isOpen, setIsOpen] = useState(false);
     const anchorRef = useRef<ViewInstance>(null);
 
-    const selectedItems = useMemo<ValueItem[]>(() => {
-        if (selectionMode === "single") {
-            const single = selection as ValueItem<T> | undefined;
-            return single ? [single as unknown as ValueItem] : [];
-        }
-
-        return [
+    let selectedItems: ValueItem[] = [];
+    if (selectionMode === "multi") {
+        selectedItems = [
             ...((selection as ReadonlyArray<ValueItem<T>> | undefined) ?? []),
         ] as unknown as ValueItem[];
-    }, [selection, selectionMode]);
+    }
+    if (selectionMode === "single" && selection) {
+        selectedItems = [selection as unknown as ValueItem];
+    }
 
-    const notifySelection = useCallback(
-        (next: ValueItem[]) => {
-            if (selectionMode === "single") {
-                (
-                    onSelectionChange as (
-                        value: ValueItem<T> | undefined,
-                    ) => void
-                )(next[0] as unknown as ValueItem<T> | undefined);
-                return;
-            }
-
-            (onSelectionChange as (value: ValueItem<T>[]) => void)(
-                next as unknown as ValueItem<T>[],
+    const notifySelection = (next: ValueItem[]) => {
+        if (selectionMode === "single") {
+            (onSelectionChange as (value: ValueItem<T> | undefined) => void)(
+                next[0] as unknown as ValueItem<T> | undefined,
             );
-        },
-        [onSelectionChange, selectionMode],
-    );
+            return;
+        }
 
-    const handleOpen = useCallback(() => {
+        (onSelectionChange as (value: ValueItem<T>[]) => void)(
+            next as unknown as ValueItem<T>[],
+        );
+    };
+
+    const handleOpen = () => {
         if (disabled || readOnly) return;
 
         setIsOpen(true);
         onAdd?.();
-    }, [disabled, onAdd, readOnly]);
+    };
 
-    const handleSelectItem = useCallback(
-        (item: ValueItem) => {
-            if (selectionMode === "single") {
-                setIsOpen(false);
-                notifySelection([item]);
-                return;
-            }
+    const handleSelectItem = (item: ValueItem) => {
+        if (selectionMode === "single") {
+            setIsOpen(false);
+            notifySelection([item]);
+            return;
+        }
 
-            const next = selectedItems.some(
-                (entry) => entry.value === item.value,
-            )
-                ? selectedItems.filter((entry) => entry.value !== item.value)
-                : [...selectedItems, item];
+        const next = selectedItems.some((entry) => entry.value === item.value)
+            ? selectedItems.filter((entry) => entry.value !== item.value)
+            : [...selectedItems, item];
 
-            notifySelection(next);
-        },
-        [notifySelection, selectedItems, selectionMode],
-    );
+        notifySelection(next);
+    };
 
-    const handleDone = useCallback(() => {
+    const handleDone = () => {
         setIsOpen(false);
-    }, []);
+    };
 
-    const handleClear = useCallback(() => {
+    const handleClear = () => {
         notifySelection([]);
-    }, [notifySelection]);
+    };
 
-    const handleDismiss = useCallback(() => {
+    const handleDismiss = () => {
         setIsOpen(false);
-    }, []);
+    };
 
-    const handleRemoveItem = useCallback(
-        (item: ValueItem<T> | undefined) => {
-            onRemoveItem?.(item);
+    const handleRemoveItem = (item: ValueItem<T> | undefined) => {
+        onRemoveItem?.(item);
 
-            if (!item || selectionMode !== "multi") return;
+        if (!item || selectionMode !== "multi") return;
 
-            const current =
-                (selection as ReadonlyArray<ValueItem<T>> | undefined) ?? [];
-            const next = current.filter((entry) => entry.value !== item.value);
+        const current =
+            (selection as ReadonlyArray<ValueItem<T>> | undefined) ?? [];
+        const next = current.filter((entry) => entry.value !== item.value);
 
-            (onSelectionChange as (value: ValueItem<T>[]) => void)(next);
-        },
-        [onRemoveItem, onSelectionChange, selection, selectionMode],
-    );
+        (onSelectionChange as (value: ValueItem<T>[]) => void)(next);
+    };
 
     const selectionInputProps = {
         ...inputProps,

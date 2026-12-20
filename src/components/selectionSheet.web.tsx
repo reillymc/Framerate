@@ -1,4 +1,4 @@
-import { type FC, useCallback, useEffect, useState } from "react";
+import { type FC, useEffect, useState } from "react";
 import { Modal, Pressable, useWindowDimensions, View } from "react-native";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { Action } from "@reillymc/react-native-components/actions";
@@ -33,6 +33,38 @@ type MeasurableAnchor = {
 
 const MIN_PANEL_WIDTH = 240;
 
+const measureAnchor = (
+    anchorRef: SelectionSheetProps["anchorRef"],
+    setAnchorRect: (rect: AnchorRect) => void,
+) => {
+    const anchor = anchorRef?.current as MeasurableAnchor | null | undefined;
+    if (!anchor) return;
+
+    const fieldElement = anchor.querySelector?.('[role="button"]');
+    const fieldRect = fieldElement?.getBoundingClientRect?.();
+
+    if (fieldRect && fieldRect.width > 0 && fieldRect.height > 0) {
+        setAnchorRect({
+            x: fieldRect.left,
+            y: fieldRect.top,
+            width: fieldRect.width,
+            height: fieldRect.height,
+        });
+        return;
+    }
+
+    anchor.measure?.((_x, _y, width, height, pageX, pageY) => {
+        if (width > 0 && height > 0) {
+            setAnchorRect({
+                x: pageX,
+                y: pageY,
+                width,
+                height,
+            });
+        }
+    });
+};
+
 export const SelectionSheet: FC<SelectionSheetProps> = ({
     isPresented,
     title,
@@ -49,43 +81,11 @@ export const SelectionSheet: FC<SelectionSheetProps> = ({
     const { width: screenWidth, height: screenHeight } = useWindowDimensions();
     const [anchorRect, setAnchorRect] = useState<AnchorRect>();
 
-    const measureAnchor = useCallback(() => {
-        const anchor = anchorRef?.current as
-            | MeasurableAnchor
-            | null
-            | undefined;
-        if (!anchor) return;
-
-        const fieldElement = anchor.querySelector?.('[role="button"]');
-        const fieldRect = fieldElement?.getBoundingClientRect?.();
-
-        if (fieldRect && fieldRect.width > 0 && fieldRect.height > 0) {
-            setAnchorRect({
-                x: fieldRect.left,
-                y: fieldRect.top,
-                width: fieldRect.width,
-                height: fieldRect.height,
-            });
-            return;
-        }
-
-        anchor.measure?.((_x, _y, width, height, pageX, pageY) => {
-            if (width > 0 && height > 0) {
-                setAnchorRect({
-                    x: pageX,
-                    y: pageY,
-                    width,
-                    height,
-                });
-            }
-        });
-    }, [anchorRef]);
-
     useEffect(() => {
         if (isPresented) {
-            measureAnchor();
+            measureAnchor(anchorRef, setAnchorRect);
         }
-    }, [isPresented, measureAnchor]);
+    }, [anchorRef, isPresented]);
 
     useEffect(() => {
         if (
@@ -96,11 +96,11 @@ export const SelectionSheet: FC<SelectionSheetProps> = ({
             return;
 
         const target = window;
-        const handleResize = () => measureAnchor();
+        const handleResize = () => measureAnchor(anchorRef, setAnchorRect);
         target.addEventListener("resize", handleResize);
 
         return () => target.removeEventListener?.("resize", handleResize);
-    }, [isPresented, measureAnchor]);
+    }, [anchorRef, isPresented]);
 
     useEffect(() => {
         if (

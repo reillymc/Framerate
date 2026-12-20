@@ -1,4 +1,4 @@
-import { type FC, useCallback, useRef, useState } from "react";
+import { type FC, useRef, useState } from "react";
 import { FlatList, Platform, ScrollView, View } from "react-native";
 import Animated, {
     LinearTransition,
@@ -80,14 +80,11 @@ const Movies: FC = () => {
         ({ id }) => !excludedMediaIds.includes(id),
     );
 
-    const handlePressDate = useCallback(
-        (date?: Date) =>
-            router.navigate({
-                pathname: "/movies/watchlist",
-                params: { jumpToDate: date?.toISOString() },
-            }),
-        [router],
-    );
+    const handlePressDate = (date?: Date) =>
+        router.navigate({
+            pathname: "/movies/watchlist",
+            params: { jumpToDate: date?.toISOString() },
+        });
 
     return (
         <ScreenLayout

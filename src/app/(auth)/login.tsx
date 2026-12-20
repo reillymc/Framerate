@@ -1,4 +1,4 @@
-import { type FC, useCallback, useEffect, useRef, useState } from "react";
+import { type FC, useEffect, useRef, useState } from "react";
 import {
     Platform,
     ScrollView,
@@ -38,16 +38,16 @@ const LoginScreen: FC = () => {
 
     const [hideLogo, setHideLogo] = useState(false);
 
-    const handleLogin = useCallback(() => {
+    const handleLogin = () => {
         if (!(email && password)) return;
 
         signIn({ email, password });
-    }, [email, password, signIn]);
+    };
 
-    const handleHideLogo = useCallback(() => {
+    const handleHideLogo = () => {
         if (deviceType !== DeviceType.PHONE) return;
         setHideLogo(true);
-    }, []);
+    };
 
     useEffect(() => {
         if (isSigningIn) {

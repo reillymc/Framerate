@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import type { FlatListProps } from "react-native";
 import { FlatList } from "react-native-gesture-handler";
 
@@ -18,12 +17,9 @@ export const ResponsiveFlatList = <ItemT,>({
     const appTheme = useAppTheme();
     const gap = appTheme.page.horizontal / 2;
 
-    const columnCount = useMemo(() => {
-        return Math.floor(
-            (screenWidth - appTheme.page.horizontal * 2) /
-                (minColumnWidth + gap),
-        );
-    }, [screenWidth, appTheme.page.horizontal, minColumnWidth, gap]);
+    const columnCount = Math.floor(
+        (screenWidth - appTheme.page.horizontal * 2) / (minColumnWidth + gap),
+    );
 
     return (
         <FlatList
