@@ -191,7 +191,7 @@ const Season: FC = () => {
                                 />
                                 <View style={styles.episodeDetails}>
                                     <View>
-                                        {item.name && (
+                                        {!!item.name && (
                                             <Text variant="caption">
                                                 {`Episode ${item.episodeNumber}`}
                                             </Text>
@@ -209,7 +209,7 @@ const Season: FC = () => {
                                     )}
                                 </View>
                             </View>
-                            {item.overview && (
+                            {!!item.overview && (
                                 <Text variant="caption">{item.overview}</Text>
                             )}
                             <MediaLinks
