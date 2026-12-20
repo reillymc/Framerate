@@ -134,12 +134,8 @@ const Movies: FC = () => {
                             return (
                                 <Link
                                     href={{
-                                        pathname: "/movies/movie",
-                                        params: {
-                                            id: item.id,
-                                            title: item.title,
-                                            posterPath: item.posterPath,
-                                        },
+                                        pathname: "/movies/[movieId]",
+                                        params: { movieId: item.id },
                                     }}
                                     onPress={() => {
                                         addSearch({
@@ -154,7 +150,7 @@ const Movies: FC = () => {
                                             onPress={() =>
                                                 router.push({
                                                     pathname:
-                                                        "/movies/editWatch",
+                                                        "/movies/[movieId]/watches/new",
                                                     params: {
                                                         movieId: item.id,
                                                     },
@@ -220,10 +216,7 @@ const Movies: FC = () => {
                 minColumnWidth={380}
                 ListHeaderComponent={
                     <>
-                        <Section
-                            title="Watchlist"
-                            href={{ pathname: "/movies/watchlist" }}
-                        >
+                        <Section title="Watchlist" href="/movies/watchlist">
                             <View style={styles.watchlistSectionContainer}>
                                 <Animated.View
                                     entering={ZoomInLeft.springify().mass(0.55)}
@@ -238,11 +231,9 @@ const Movies: FC = () => {
                                         }
                                         onPressEntry={(item) =>
                                             router.push({
-                                                pathname: "/movies/movie",
+                                                pathname: "/movies/[movieId]",
                                                 params: {
-                                                    id: item.movieId,
-                                                    title: item.title,
-                                                    posterPath: item.posterPath,
+                                                    movieId: item.movieId,
                                                 },
                                             })
                                         }
@@ -250,12 +241,10 @@ const Movies: FC = () => {
                                         renderItem={({ item, children }) => (
                                             <Link
                                                 href={{
-                                                    pathname: "/movies/movie",
+                                                    pathname:
+                                                        "/movies/[movieId]",
                                                     params: {
-                                                        id: item.movieId,
-                                                        title: item.title,
-                                                        posterPath:
-                                                            item.posterPath,
+                                                        movieId: item.movieId,
                                                     },
                                                 }}
                                                 asChild
@@ -266,7 +255,7 @@ const Movies: FC = () => {
                                                         onPress={() =>
                                                             router.push({
                                                                 pathname:
-                                                                    "/movies/editWatch",
+                                                                    "/movies/[movieId]/watches/new",
                                                                 params: {
                                                                     movieId:
                                                                         item.movieId,
@@ -306,10 +295,7 @@ const Movies: FC = () => {
                                 />
                             </View>
                         </Section>
-                        <Section
-                            title="Popular"
-                            href={{ pathname: "/movies/browse" }}
-                        >
+                        <Section title="Popular" href="/movies/browse">
                             <FlatList
                                 data={filteredPopularMovies}
                                 horizontal
@@ -333,11 +319,9 @@ const Movies: FC = () => {
                                     return (
                                         <Link
                                             href={{
-                                                pathname: "/movies/movie",
+                                                pathname: "/movies/[movieId]",
                                                 params: {
-                                                    id: item.id,
-                                                    title: item.title,
-                                                    posterPath: item.posterPath,
+                                                    movieId: item.id,
                                                 },
                                             }}
                                             asChild
@@ -348,7 +332,7 @@ const Movies: FC = () => {
                                                     onPress={() =>
                                                         router.push({
                                                             pathname:
-                                                                "/movies/editWatch",
+                                                                "/movies/[movieId]/watches/new",
                                                             params: {
                                                                 movieId:
                                                                     item.id,
@@ -400,10 +384,7 @@ const Movies: FC = () => {
                                 }}
                             />
                         </Section>
-                        <Section
-                            title="Collections"
-                            href={{ pathname: "/movies/collections" }}
-                        >
+                        <Section title="Collections" href="/movies/collections">
                             <ScrollView
                                 horizontal
                                 showsHorizontalScrollIndicator={false}
@@ -413,8 +394,11 @@ const Movies: FC = () => {
                                     <Link
                                         key={collectionId}
                                         href={{
-                                            pathname: "/movies/collection",
-                                            params: { collectionId },
+                                            pathname:
+                                                "/movies/collections/[collectionId]",
+                                            params: {
+                                                collectionId,
+                                            },
                                         }}
                                         asChild
                                     >
@@ -426,10 +410,7 @@ const Movies: FC = () => {
                                 ))}
                             </ScrollView>
                         </Section>
-                        <Section
-                            title="My Watches"
-                            href={{ pathname: "/movies/watches" }}
-                        />
+                        <Section title="My Watches" href="/movies/watches" />
                     </>
                 }
                 data={reviewList}
@@ -446,12 +427,8 @@ const Movies: FC = () => {
                     <Link
                         key={item.reviewId}
                         href={{
-                            pathname: "/movies/movie",
-                            params: {
-                                id: item.movie.id,
-                                title: item.movie.title,
-                                posterPath: item.movie.posterPath,
-                            },
+                            pathname: "/movies/[movieId]",
+                            params: { movieId: item.movie.id },
                         }}
                         asChild
                     >
@@ -460,7 +437,7 @@ const Movies: FC = () => {
                                 title="Open Watch"
                                 onPress={() =>
                                     router.push({
-                                        pathname: "/movies/watch",
+                                        pathname: "/movies/watches/[reviewId]",
                                         params: {
                                             reviewId: item.reviewId,
                                         },
@@ -489,7 +466,7 @@ const Movies: FC = () => {
                 }
                 ListFooterComponent={
                     reviewList.length ? (
-                        <Link href={{ pathname: "/movies/watches" }} asChild>
+                        <Link href="/movies/watches" asChild>
                             <IconAction
                                 iconSet={Octicons}
                                 style={styles.reviewFooter}

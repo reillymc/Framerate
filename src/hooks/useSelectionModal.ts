@@ -1,9 +1,14 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { useGlobalSearchParams, useRouter } from "expo-router";
+import { useCallback, useMemo, useState } from "react";
+import { useRouter } from "expo-router";
 import type {
     SelectionInputProps,
     ValueItem,
 } from "@reillymc/react-native-components/forms";
+
+import {
+    type SelectionMode,
+    useSelectionModalContext,
+} from "@/modules/selectionModal";
 
 type UseSelectionModalParams<T> = {
     selectionMode: SelectionInputProps<T>["selectionMode"];
@@ -15,7 +20,6 @@ type UseSelectionModalParams<T> = {
 };
 
 export const useSelectionModal = <T>({
-    key,
     initialSelection,
     label,
     items,
@@ -23,30 +27,10 @@ export const useSelectionModal = <T>({
     selectionMode,
 }: UseSelectionModalParams<T>) => {
     const router = useRouter();
-
-    const { key: keyParam, selection: selectionParam } =
-        useGlobalSearchParams();
-
-    const isActive = useMemo(() => key === keyParam, [key, keyParam]);
-
-    const selectedItemsFromParams = useMemo(() => {
-        if (
-            !(isActive && selectionParam) ||
-            selectionParam === "undefined" ||
-            Array.isArray(selectionParam)
-        )
-            return;
-
-        return JSON.parse(selectionParam) as Array<ValueItem<T>>;
-    }, [isActive, selectionParam]);
+    const { openSelection } = useSelectionModalContext();
 
     const [tempSelectedItems, setTempSelectedItems] =
         useState<ValueItem<T>[]>();
-
-    useEffect(() => {
-        if (!(isActive && selectedItemsFromParams)) return;
-        setTempSelectedItems(selectedItemsFromParams);
-    }, [isActive, selectedItemsFromParams]);
 
     const selectedWithInitial = useMemo(
         () => tempSelectedItems ?? initialSelection ?? [],
@@ -54,23 +38,22 @@ export const useSelectionModal = <T>({
     );
 
     const openSelectionModal = useCallback(() => {
-        router.push({
-            pathname: "/selectionModal",
-            params: {
-                key,
-                selectionMode: selectionMode,
-                label,
-                placeholder,
-                items: JSON.stringify(items),
-                selection: selectedWithInitial
-                    ? JSON.stringify(selectedWithInitial)
-                    : undefined,
+        openSelection({
+            items: items as unknown as ValueItem[],
+            selection: selectedWithInitial as unknown as ValueItem[],
+            selectionMode: selectionMode as SelectionMode,
+            label,
+            placeholder,
+            onApply: (next) => {
+                setTempSelectedItems(next as unknown as ValueItem<T>[]);
             },
         });
+
+        router.push("/selection-modal");
     }, [
         items,
-        key,
         label,
+        openSelection,
         placeholder,
         router,
         selectedWithInitial,

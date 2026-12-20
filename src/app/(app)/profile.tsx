@@ -98,7 +98,7 @@ const Profile: FC = () => {
             if (!(userId && configuration)) return;
 
             saveUser({
-                userId: userId,
+                userId,
                 configuration: {
                     ...configuration,
                     venues: {

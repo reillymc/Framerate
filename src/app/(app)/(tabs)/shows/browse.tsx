@@ -62,12 +62,8 @@ const Browse: FC = () => {
                     return (
                         <Link
                             href={{
-                                pathname: "/shows/show",
-                                params: {
-                                    id: item.id,
-                                    name: item.name,
-                                    posterPath: item.posterPath,
-                                },
+                                pathname: "/shows/[showId]",
+                                params: { showId: item.id },
                             }}
                             asChild
                         >
@@ -76,7 +72,8 @@ const Browse: FC = () => {
                                     title="Add Watch"
                                     onPress={() =>
                                         router.push({
-                                            pathname: "/shows/editWatch",
+                                            pathname:
+                                                "/shows/[showId]/watches/new",
                                             params: { showId: item.id },
                                         })
                                     }

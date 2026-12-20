@@ -1,0 +1,86 @@
+import { type FC, useEffect, useState } from "react";
+import { ScrollView } from "react-native";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { TextInput } from "@reillymc/react-native-components/forms";
+
+import {
+    HeaderCloseAction,
+    HeaderDoneAction,
+    ScreenLayout,
+} from "@/components";
+import {
+    useMovieCollection,
+    useSaveMovieCollection,
+} from "@/modules/movieCollection";
+import { defineStyles, useStyles } from "@/theme";
+
+const EditMovieCollection: FC = () => {
+    const { collectionId } = useLocalSearchParams<{ collectionId: string }>();
+
+    const router = useRouter();
+
+    const { data: collection } = useMovieCollection(collectionId);
+    const { mutate: saveCollection } = useSaveMovieCollection();
+
+    const styles = useStyles(createStyles);
+
+    const [name, setName] = useState<string>();
+
+    useEffect(() => {
+        if (!collection) return;
+        setName(collection.name);
+    }, [collection]);
+
+    const handleSave = () => {
+        const parsedName = name?.trim();
+        if (!parsedName) return;
+
+        saveCollection({
+            ...collection,
+            collectionId,
+            name: parsedName,
+        });
+        router.back();
+    };
+
+    return (
+        <ScreenLayout
+            meta={
+                <Stack.Screen
+                    options={{
+                        title: "Edit Collection",
+                        headerLeft: () => (
+                            <HeaderCloseAction onClose={router.back} />
+                        ),
+                        headerRight: () => (
+                            <HeaderDoneAction onDone={handleSave} />
+                        ),
+                    }}
+                />
+            }
+        >
+            <ScrollView
+                contentInsetAdjustmentBehavior="always"
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={styles.container}
+            >
+                <TextInput
+                    value={name}
+                    placeholder="Name"
+                    maxLength={60}
+                    onChangeText={setName}
+                />
+            </ScrollView>
+        </ScreenLayout>
+    );
+};
+
+export default EditMovieCollection;
+
+const createStyles = defineStyles(({ appTheme }) => ({
+    container: {
+        paddingHorizontal: appTheme.page.horizontal,
+        paddingTop: appTheme.page.top,
+        paddingBottom: appTheme.page.bottom * 2,
+    },
+}));

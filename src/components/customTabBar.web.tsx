@@ -65,7 +65,7 @@ export const CustomTabBar: FC<CustomTabBarProps> = ({
                         })}
                     >
                         <Text
-                            variant={"heading"}
+                            variant="heading"
                             style={
                                 isFocused ? styles.tabLabelFocussed : undefined
                             }

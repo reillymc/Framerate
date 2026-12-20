@@ -118,12 +118,8 @@ const Shows: FC = () => {
                             return (
                                 <Link
                                     href={{
-                                        pathname: "/shows/show",
-                                        params: {
-                                            id: item.id,
-                                            name: item.name,
-                                            posterPath: item.posterPath,
-                                        },
+                                        pathname: "/shows/[showId]",
+                                        params: { showId: item.id },
                                     }}
                                     onPress={() => {
                                         addSearch({
@@ -138,8 +134,10 @@ const Shows: FC = () => {
                                             onPress={() =>
                                                 router.push({
                                                     pathname:
-                                                        "/shows/editWatch",
-                                                    params: { showId: item.id },
+                                                        "/shows/[showId]/watches/new",
+                                                    params: {
+                                                        showId: item.id,
+                                                    },
                                                 })
                                             }
                                             icon="plus"
@@ -202,15 +200,12 @@ const Shows: FC = () => {
                 minColumnWidth={380}
                 ListHeaderComponent={
                     <>
-                        <Section
-                            title="Watchlist"
-                            href={{ pathname: "/shows/watchlist" }}
-                        >
+                        <Section title="Watchlist" href="/shows/watchlist">
                             <ShowUpNextList
                                 watchlist={watchlist}
                                 onAddWatch={(entry) =>
                                     router.navigate({
-                                        pathname: "/shows/editWatch",
+                                        pathname: "/shows/[showId]/watches/new",
                                         params: {
                                             showId: entry.showId,
                                         },
@@ -219,10 +214,7 @@ const Shows: FC = () => {
                                 onRemoveWatchlist={deleteWatchlistEntry}
                             />
                         </Section>
-                        <Section
-                            title="Popular"
-                            href={{ pathname: "/shows/browse" }}
-                        >
+                        <Section title="Popular" href="/shows/browse">
                             <FlatList
                                 data={filteredPopularShows}
                                 horizontal
@@ -241,11 +233,9 @@ const Shows: FC = () => {
                                     return (
                                         <Link
                                             href={{
-                                                pathname: "/shows/show",
+                                                pathname: "/shows/[showId]",
                                                 params: {
-                                                    id: item.id,
-                                                    name: item.name,
-                                                    posterPath: item.posterPath,
+                                                    showId: item.id,
                                                 },
                                             }}
                                             asChild
@@ -256,7 +246,7 @@ const Shows: FC = () => {
                                                     onPress={() =>
                                                         router.push({
                                                             pathname:
-                                                                "/shows/editWatch",
+                                                                "/shows/[showId]/watches/new",
                                                             params: {
                                                                 showId: item.id,
                                                             },
@@ -305,10 +295,7 @@ const Shows: FC = () => {
                                 }}
                             />
                         </Section>
-                        <Section
-                            title="Collections"
-                            href={{ pathname: "/shows/collections" }}
-                        >
+                        <Section title="Collections" href="/shows/collections">
                             <ScrollView
                                 horizontal
                                 showsHorizontalScrollIndicator={false}
@@ -319,8 +306,11 @@ const Shows: FC = () => {
                                         key={collectionId}
                                         onPress={() =>
                                             router.navigate({
-                                                pathname: "/shows/collection",
-                                                params: { collectionId },
+                                                pathname:
+                                                    "/shows/collections/[collectionId]",
+                                                params: {
+                                                    collectionId,
+                                                },
                                             })
                                         }
                                     >
@@ -329,10 +319,7 @@ const Shows: FC = () => {
                                 ))}
                             </ScrollView>
                         </Section>
-                        <Section
-                            title="My Watches"
-                            href={{ pathname: "/shows/watches" }}
-                        />
+                        <Section title="My Watches" href="/shows/watches" />
                     </>
                 }
                 data={reviewList}
@@ -349,12 +336,8 @@ const Shows: FC = () => {
                     <Link
                         key={item.reviewId}
                         href={{
-                            pathname: "/shows/show",
-                            params: {
-                                id: item.show.id,
-                                name: item.show.name,
-                                posterPath: item.show.posterPath,
-                            },
+                            pathname: "/shows/[showId]",
+                            params: { showId: item.show.id },
                         }}
                         asChild
                     >
@@ -363,8 +346,10 @@ const Shows: FC = () => {
                                 title="Open Watch"
                                 onPress={() =>
                                     router.push({
-                                        pathname: "/shows/watch",
-                                        params: { reviewId: item.reviewId },
+                                        pathname: "/shows/watches/[reviewId]",
+                                        params: {
+                                            reviewId: item.reviewId,
+                                        },
                                     })
                                 }
                                 icon="book"
@@ -390,7 +375,7 @@ const Shows: FC = () => {
                 }
                 ListFooterComponent={
                     reviewList.length ? (
-                        <Link href={{ pathname: "/shows/watches" }} asChild>
+                        <Link href="/shows/watches" asChild>
                             <IconAction
                                 iconSet={Octicons}
                                 style={styles.reviewFooter}

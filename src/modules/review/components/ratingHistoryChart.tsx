@@ -88,7 +88,7 @@ export const RatingHistoryChart: FC<RatingHistoryChartProps> = ({
             if (!(oldestDateInList && newestDateInList))
                 return {
                     date: Date.now(),
-                    rating: rating,
+                    rating,
                     filteredRatings: undefined,
                 };
 
@@ -109,7 +109,7 @@ export const RatingHistoryChart: FC<RatingHistoryChartProps> = ({
 
             return {
                 date: finalDate.getTime(),
-                rating: rating,
+                rating,
                 filteredRatings: undefined,
             };
         });

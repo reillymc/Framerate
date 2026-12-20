@@ -1,0 +1,86 @@
+import { type FC, useEffect, useState } from "react";
+import { ScrollView } from "react-native";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { TextInput } from "@reillymc/react-native-components/forms";
+
+import {
+    HeaderCloseAction,
+    HeaderDoneAction,
+    ScreenLayout,
+} from "@/components";
+import {
+    useSaveShowCollection,
+    useShowCollection,
+} from "@/modules/showCollection";
+import { defineStyles, useStyles } from "@/theme";
+
+const EditShowCollection: FC = () => {
+    const { collectionId } = useLocalSearchParams<{ collectionId: string }>();
+
+    const router = useRouter();
+
+    const { data: collection } = useShowCollection(collectionId);
+    const { mutate: saveCollection } = useSaveShowCollection();
+
+    const styles = useStyles(createStyles);
+
+    const [name, setName] = useState<string>();
+
+    useEffect(() => {
+        if (!collection) return;
+        setName(collection.name);
+    }, [collection]);
+
+    const handleSave = () => {
+        const parsedName = name?.trim();
+        if (!parsedName) return;
+
+        saveCollection({
+            ...collection,
+            collectionId,
+            name: parsedName,
+        });
+        router.back();
+    };
+
+    return (
+        <ScreenLayout
+            meta={
+                <Stack.Screen
+                    options={{
+                        title: "Edit Collection",
+                        headerLeft: () => (
+                            <HeaderCloseAction onClose={router.back} />
+                        ),
+                        headerRight: () => (
+                            <HeaderDoneAction onDone={handleSave} />
+                        ),
+                    }}
+                />
+            }
+        >
+            <ScrollView
+                contentInsetAdjustmentBehavior="always"
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={styles.container}
+            >
+                <TextInput
+                    value={name}
+                    placeholder="Name"
+                    maxLength={60}
+                    onChangeText={setName}
+                />
+            </ScrollView>
+        </ScreenLayout>
+    );
+};
+
+export default EditShowCollection;
+
+const createStyles = defineStyles(({ appTheme }) => ({
+    container: {
+        paddingHorizontal: appTheme.page.horizontal,
+        paddingTop: appTheme.page.top,
+        paddingBottom: appTheme.page.bottom * 2,
+    },
+}));

@@ -12,7 +12,7 @@ export const useDefaultScreenOptions = (): NativeStackNavigationOptions => {
     return useMemo(
         () => ({
             headerLargeTitleShadowVisible: false,
-            headerLargeTitle: true,
+            headerLargeTitleEnabled: true,
             headerTransparent: Platform.OS !== "android",
             headerShown: Platform.OS !== "web",
             headerLargeTitleStyle: {

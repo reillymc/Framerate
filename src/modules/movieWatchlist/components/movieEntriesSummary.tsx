@@ -131,7 +131,7 @@ export const MovieEntriesSummary: FC<MovieEntriesSummaryProps> = ({
             const wait = new Promise((resolve) => setTimeout(resolve, 10));
             wait.then(() => {
                 listRef.current?.scrollToIndex({
-                    index: index,
+                    index,
                     animated: false,
                 });
             });

@@ -91,7 +91,7 @@ const RegisterScreen: FC = () => {
             tail={
                 <HostActions
                     host={host}
-                    onSettingsPress={() => router.push("/(auth)/server")}
+                    onSettingsPress={() => router.push("/server")}
                 />
             }
         >
@@ -185,7 +185,7 @@ const RegisterScreen: FC = () => {
                             <Action
                                 onPress={() => {
                                     clearError();
-                                    router.replace("/(auth)");
+                                    router.replace("/login");
                                 }}
                                 label="Log in"
                                 variant="primary"

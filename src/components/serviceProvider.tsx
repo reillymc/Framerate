@@ -1,5 +1,6 @@
 import { type FC, type PropsWithChildren, useMemo } from "react";
 
+import { parseHost } from "@/helpers/host";
 import { ServiceContext, type ServiceContextType } from "@/hooks";
 import { useSession } from "@/modules/auth";
 
@@ -9,6 +10,7 @@ import {
     Configuration,
     LoggerMiddleware,
     MetaApi,
+    type Middleware,
     MovieApi,
     MovieCollectionApi,
     MovieReviewApi,
@@ -26,13 +28,29 @@ import {
 const BASE_URL = process.env.EXPO_PUBLIC_BASE_URL;
 
 export const ServiceProvider: FC<PropsWithChildren> = ({ children }) => {
-    const { session, host } = useSession();
+    const { session, host, signOut } = useSession();
+
+    const unauthorizedMiddleware = useMemo<Middleware>(
+        () => ({
+            post: (context) => {
+                if (context.response?.status === 401) {
+                    signOut();
+                }
+                return Promise.resolve(context.response);
+            },
+        }),
+        [signOut],
+    );
 
     const services: ServiceContextType = useMemo(() => {
         const serviceConfiguration = new Configuration({
             accessToken: session || undefined,
-            basePath: host || BASE_URL,
-            middleware: [LoggerMiddleware, SignalMiddleware],
+            basePath: parseHost(host).value ?? BASE_URL,
+            middleware: [
+                LoggerMiddleware,
+                SignalMiddleware,
+                unauthorizedMiddleware,
+            ],
         });
 
         return {
@@ -51,7 +69,7 @@ export const ServiceProvider: FC<PropsWithChildren> = ({ children }) => {
             showWatchlist: new ShowWatchlistApi(serviceConfiguration),
             users: new UserApi(serviceConfiguration),
         };
-    }, [session, host]);
+    }, [session, host, unauthorizedMiddleware]);
 
     return (
         <ServiceContext.Provider value={services}>

@@ -40,12 +40,8 @@ const Watchlist: FC = () => {
                 renderItem={({ item, children }) => (
                     <Link
                         href={{
-                            pathname: "/movies/movie",
-                            params: {
-                                id: item.movieId,
-                                title: item.title,
-                                posterPath: item.posterPath,
-                            },
+                            pathname: "/movies/[movieId]",
+                            params: { movieId: item.movieId },
                         }}
                         asChild
                     >
@@ -54,7 +50,8 @@ const Watchlist: FC = () => {
                                 title="Add Watch"
                                 onPress={() =>
                                     router.push({
-                                        pathname: "/movies/editWatch",
+                                        pathname:
+                                            "/movies/[movieId]/watches/new",
                                         params: {
                                             movieId: item.movieId,
                                         },

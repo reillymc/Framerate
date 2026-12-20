@@ -12,7 +12,8 @@ export const useSearchMovies = (query: string) => {
     return useQuery({
         queryKey: MovieKeys.search(searchQuery),
         enabled: !!movies && searchQuery.length > 2,
-        // biome-ignore lint/style/noNonNullAssertion: userId is guaranteed to be defined by the enabled flag
-        queryFn: ({ signal }) => movies!.search({ query }, { signal }),
+        queryFn: ({ signal }) =>
+            // biome-ignore lint/style/noNonNullAssertion: movies is guaranteed by the enabled flag
+            movies!.search({ query: searchQuery }, { signal }),
     });
 };

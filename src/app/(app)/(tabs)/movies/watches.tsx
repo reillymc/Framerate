@@ -184,12 +184,8 @@ const Reviews: FC = () => {
                 renderItem={({ item }) => (
                     <Link
                         href={{
-                            pathname: "/movies/movie",
-                            params: {
-                                id: item.movie.id,
-                                title: item.movie.title,
-                                posterPath: item.movie.posterPath,
-                            },
+                            pathname: "/movies/[movieId]",
+                            params: { movieId: item.movie.id },
                         }}
                         asChild
                     >
@@ -198,7 +194,7 @@ const Reviews: FC = () => {
                                 title="Open Watch"
                                 onPress={() =>
                                     router.push({
-                                        pathname: "/movies/watch",
+                                        pathname: "/movies/watches/[reviewId]",
                                         params: {
                                             reviewId: item.reviewId,
                                         },

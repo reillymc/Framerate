@@ -11,7 +11,7 @@ export const useMovieCollection = (collectionId: string | undefined) => {
 
     return useQuery({
         queryKey: MovieCollectionKeys.collection(collectionId),
-        enabled: !!movieCollections,
+        enabled: !!movieCollections && !!collectionId,
         queryFn: ({ signal }) =>
             // biome-ignore lint/style/noNonNullAssertion: variables guaranteed to be defined by the enabled flag
             movieCollections!.find({ collectionId: collectionId! }, { signal }),
