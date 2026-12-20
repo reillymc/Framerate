@@ -4,14 +4,13 @@ import DateTimePicker from "@expo/ui/community/datetime-picker";
 import {
     ComboboxInput,
     RatingInput,
-    SelectionInput,
     TextInput,
     ToggleInput,
     type ValueItem,
 } from "@reillymc/react-native-components/forms";
 import { usePalette } from "@reillymc/react-native-components/theme";
 
-import { CollapsiblePanel } from "@/components";
+import { CollapsiblePanel, SelectionPicker } from "@/components";
 import { defineStyles, useStyles } from "@/theme";
 
 import { AbsoluteRatingScale } from "../models";
@@ -25,6 +24,7 @@ interface ReviewFormProps {
     venue: string | undefined;
     starCount: number;
     company: ValueItem[];
+    companyOptions: ReadonlyArray<ValueItem>;
     venueOptions: string[];
     onIncludeReviewChange: (includeReview: boolean) => void;
     onIncludeDateChange: (includeDate: boolean) => void;
@@ -32,7 +32,7 @@ interface ReviewFormProps {
     onDateChange: (date: Date) => void;
     onDescriptionChange: (description: string) => void;
     onVenueChange: (venue: string) => void;
-    onCompanyPress: () => void;
+    onCompanyChange: (selection: ValueItem[]) => void;
 }
 
 export const ReviewForm: FC<ReviewFormProps> = ({
@@ -43,6 +43,7 @@ export const ReviewForm: FC<ReviewFormProps> = ({
     description,
     venue,
     company,
+    companyOptions,
     venueOptions,
     starCount,
     onIncludeReviewChange,
@@ -51,7 +52,7 @@ export const ReviewForm: FC<ReviewFormProps> = ({
     onDateChange,
     onDescriptionChange,
     onVenueChange,
-    onCompanyPress,
+    onCompanyChange,
 }) => {
     const palette = usePalette();
     const styles = useStyles(createStyles);
@@ -127,12 +128,13 @@ export const ReviewForm: FC<ReviewFormProps> = ({
                 }))}
                 maxLength={80}
             />
-            <SelectionInput
+            <SelectionPicker
                 label="Company"
                 selectionMode="multi"
                 selection={company}
+                items={companyOptions}
+                onSelectionChange={onCompanyChange}
                 style={styles.input}
-                onAdd={onCompanyPress}
             />
         </>
     );

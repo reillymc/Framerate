@@ -13,4 +13,3 @@ export {
     usePosterDimensions,
 } from "./usePosterDimensions";
 export { RecentSearch, useRecentSearches } from "./useRecentSearches";
-export { useSelectionModal } from "./useSelectionModal";

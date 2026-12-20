@@ -23,7 +23,6 @@ import { ServiceProvider } from "@/components";
 import { useColorScheme } from "@/hooks";
 import { useAppFonts } from "@/hooks/useAppFonts";
 import { SessionProvider, useSession } from "@/modules/auth";
-import { SelectionModalProvider } from "@/modules/selectionModal";
 import { persister, queryClient } from "@/services/queryClient";
 import {
     AppThemeProvider,
@@ -168,12 +167,10 @@ export default function RootLayout() {
                             palette={palette}
                             theme={createAppThemeOverrides}
                         >
-                            <SelectionModalProvider>
-                                <RootNavigator
-                                    colorScheme={scheme}
-                                    fontsLoaded={fontsLoaded}
-                                />
-                            </SelectionModalProvider>
+                            <RootNavigator
+                                colorScheme={scheme}
+                                fontsLoaded={fontsLoaded}
+                            />
                         </AppThemeProvider>
                     </ServiceProvider>
                 </SessionProvider>

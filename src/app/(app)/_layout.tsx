@@ -42,16 +42,6 @@ const AppLayoutNavigator = () => {
                 />
             </Stack.Protected>
             <Stack.Screen name="credits" options={{ presentation: "modal" }} />
-            <Stack.Screen
-                name="selection-modal"
-                options={{
-                    presentation: "formSheet",
-                    contentStyle: { backgroundColor: "transparent" },
-                    sheetAllowedDetents: [0.5, 1.0],
-                    sheetGrabberVisible: true,
-                    sheetExpandsWhenScrolledToEdge: true,
-                }}
-            />
         </Stack>
     );
 };

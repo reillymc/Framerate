@@ -1,11 +1,13 @@
 import { type FC, useMemo, useState } from "react";
 import { ScrollView } from "react-native";
 import { Redirect, Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { ToggleInput } from "@reillymc/react-native-components/forms";
+import {
+    ToggleInput,
+    type ValueItem,
+} from "@reillymc/react-native-components/forms";
 
 import { HeaderCloseAction, HeaderDoneAction } from "@/components";
 import { formatForSave } from "@/helpers/dateHelper";
-import { useSelectionModal } from "@/hooks";
 import { useCompany } from "@/modules/company";
 import { useMovie } from "@/modules/movie";
 import { useSaveMovieReview } from "@/modules/movieReview";
@@ -59,13 +61,7 @@ const NewMovieWatch: FC = () => {
         [company],
     );
 
-    const { selectedItems: selectedCompany, openSelectionModal } =
-        useSelectionModal({
-            key: "company",
-            selectionMode: "multi",
-            label: "Company",
-            items: companyItems,
-        });
+    const [selectedCompany, setSelectedCompany] = useState<ValueItem[]>([]);
 
     const handleSave = () => {
         if (!movieId) return;
@@ -113,6 +109,7 @@ const NewMovieWatch: FC = () => {
                     includeDate={includeDate}
                     date={date}
                     company={selectedCompany}
+                    companyOptions={companyItems}
                     description={description}
                     venue={venue}
                     starCount={configuration.ratings.starCount}
@@ -122,7 +119,7 @@ const NewMovieWatch: FC = () => {
                     onIncludeReviewChange={setIncludeReview}
                     onDateChange={setDate}
                     onDescriptionChange={setDescription}
-                    onCompanyPress={openSelectionModal}
+                    onCompanyChange={setSelectedCompany}
                     onVenueChange={setVenue}
                 />
                 {!!watchlistEntry && (

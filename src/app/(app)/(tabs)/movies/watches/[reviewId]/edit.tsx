@@ -2,10 +2,10 @@ import { type FC, useEffect, useMemo, useState } from "react";
 import { ScrollView } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { Undefined } from "@reillymc/es-utils";
+import type { ValueItem } from "@reillymc/react-native-components/forms";
 
 import { HeaderCloseAction, HeaderDoneAction } from "@/components";
 import { formatForSave } from "@/helpers/dateHelper";
-import { useSelectionModal } from "@/hooks";
 import { useCompany } from "@/modules/company";
 import { useMovieReview, useSaveMovieReview } from "@/modules/movieReview";
 import { ReviewForm } from "@/modules/review";
@@ -31,6 +31,7 @@ const EditMovieWatch: FC = () => {
     const [rating, setRating] = useState<number>();
     const [description, setDescription] = useState<string>();
     const [venue, setVenue] = useState<string>();
+    const [selectedCompany, setSelectedCompany] = useState<ValueItem[]>([]);
 
     const companyItems = useMemo(
         () =>
@@ -41,26 +42,6 @@ const EditMovieWatch: FC = () => {
         [company],
     );
 
-    const initialCompany = useMemo(
-        () =>
-            review?.company
-                ?.map((user) => ({
-                    value: user.companyId,
-                    label: `${user.firstName} ${user.lastName}`,
-                }))
-                .filter(Undefined),
-        [review?.company],
-    );
-
-    const { selectedItems: selectedCompany, openSelectionModal } =
-        useSelectionModal({
-            key: "company",
-            selectionMode: "multi",
-            label: "Company",
-            items: companyItems,
-            initialSelection: initialCompany,
-        });
-
     useEffect(() => {
         if (!review) return;
         setDate(review.date ? new Date(review.date) : new Date());
@@ -69,6 +50,14 @@ const EditMovieWatch: FC = () => {
         setIncludeDate(!!review.date);
         setIncludeReview(!!review.rating || !!review.description);
         setVenue(review.venue);
+        setSelectedCompany(
+            review.company
+                ?.map(({ companyId, firstName, lastName }) => ({
+                    value: companyId,
+                    label: `${firstName} ${lastName}`,
+                }))
+                .filter(Undefined) ?? [],
+        );
     }, [review]);
 
     const handleSave = () => {
@@ -114,6 +103,7 @@ const EditMovieWatch: FC = () => {
                     includeDate={includeDate}
                     date={date}
                     company={selectedCompany}
+                    companyOptions={companyItems}
                     description={description}
                     venue={venue}
                     starCount={configuration.ratings.starCount}
@@ -123,7 +113,7 @@ const EditMovieWatch: FC = () => {
                     onIncludeReviewChange={setIncludeReview}
                     onDateChange={setDate}
                     onDescriptionChange={setDescription}
-                    onCompanyPress={openSelectionModal}
+                    onCompanyChange={setSelectedCompany}
                     onVenueChange={setVenue}
                 />
             </ScrollView>

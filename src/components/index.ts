@@ -19,6 +19,7 @@ export { ResponsiveFlatList } from "./responsiveFlatList";
 export { ScreenLayout } from "./screenLayout";
 export { Section, SectionContent } from "./section";
 export { SegmentedControl } from "./segmentedControl";
+export { SelectionPicker } from "./selectionPicker";
 export { ServiceProvider } from "./serviceProvider";
 export { StatusIndicator } from "./statusIndicator";
 export { TmdbImage } from "./tmdbImage";
