@@ -14,6 +14,7 @@
         "lint": "biome check --error-on-warnings",
         "lint:knip": "knip",
         "typecheck": "tsc --noEmit",
+        "quality": "npm run typecheck && npm run lint && npm run lint:knip",
         "format": "biome format --write .",
         "update:rnc": "npm install @reillymc/react-native-components@latest --save-prefix=\"~\"",
         "depcruise:modules": "depcruise src/modules --include-only '^src/modules' --collapse 3 --output-type dot | dot -T svg > docs/module-dependency-graph.svg",
