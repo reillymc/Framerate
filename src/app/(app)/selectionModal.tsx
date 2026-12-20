@@ -169,9 +169,6 @@ const SelectionModal: FC = () => {
 export default SelectionModal;
 
 const createStyles = defineStyles(({ palette, appTheme, theme }) => ({
-    headerAction: {
-        marginHorizontal: appTheme.header.actionHorizontal,
-    },
     list: {
         paddingBottom: appTheme.page.bottom,
     },

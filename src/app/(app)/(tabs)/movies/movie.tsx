@@ -292,11 +292,6 @@ const createStyles = defineStyles(
             height: 70,
             justifyContent: "center",
         },
-        collections: {
-            paddingTop: posterHeight * (1 / 4),
-            paddingHorizontal: appTheme.page.horizontal,
-            alignItems: "center",
-        },
         detailContent: {
             paddingHorizontal: appTheme.page.horizontal,
         },

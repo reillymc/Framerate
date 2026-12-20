@@ -151,9 +151,6 @@ const EditReview: FC = () => {
 export default EditReview;
 
 const createStyles = defineStyles(({ appTheme }) => ({
-    headerAction: {
-        marginHorizontal: appTheme.header.actionHorizontal,
-    },
     container: {
         paddingHorizontal: appTheme.page.horizontal,
         paddingTop: appTheme.page.top,

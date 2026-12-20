@@ -1,4 +1,4 @@
-export { Accordion } from "./accordion";
+export { CollapsiblePanel } from "./collapsiblePanel";
 export { CustomTabBar } from "./customTabBar";
 export { EmptyState } from "./emptyState";
 export { Fade } from "./fade";

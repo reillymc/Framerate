@@ -14,12 +14,14 @@ import { defineStyles, useStyles } from "@/theme";
 interface ListEntryProps {
     onAdd: (value: string) => void;
     placeholder: string;
+    actionAccessibilityLabel: string;
     maxLength?: number;
 }
 
 export const ListEntry: FC<ListEntryProps> = ({
     onAdd,
     placeholder,
+    actionAccessibilityLabel,
     maxLength,
 }) => {
     const styles = useStyles(createStyles);
@@ -56,9 +58,9 @@ export const ListEntry: FC<ListEntryProps> = ({
                         onSubmitEditing={handleAdd}
                     />
                     <FieldAction
+                        accessibilityLabel={actionAccessibilityLabel}
                         iconSet={Octicons}
                         iconName="check"
-                        accessibilityLabel="Add venue"
                         style={canAdd ? undefined : styles.disabledFieldAction}
                         onPress={canAdd ? handleAdd : undefined}
                     />

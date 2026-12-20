@@ -10,7 +10,7 @@ import {
 import { Text } from "@reillymc/react-native-components/typography";
 
 import {
-    Accordion,
+    CollapsiblePanel,
     HeaderCloseAction,
     ScreenLayout,
     StatusIndicator,
@@ -142,7 +142,7 @@ const Profile: FC = () => {
                                     });
                                 }}
                             />
-                            <Accordion
+                            <CollapsiblePanel
                                 collapsed={!mediaLink.enabled}
                                 style={styles.linkLinksContainer}
                             >
@@ -170,7 +170,7 @@ const Profile: FC = () => {
                                     style={styles.sectionElement}
                                     value={mediaLink.links.episode}
                                 />
-                            </Accordion>
+                            </CollapsiblePanel>
                         </View>
                     ))}
                 </View>

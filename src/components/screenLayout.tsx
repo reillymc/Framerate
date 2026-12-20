@@ -2,11 +2,7 @@ import type { FC, ReactNode } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 import { Link, useRouter, useSegments } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
-import {
-    IconButton,
-    IconButtonBase,
-} from "@reillymc/react-native-components/actions";
-import { usePalette } from "@reillymc/react-native-components/theme";
+import { IconButton } from "@reillymc/react-native-components/actions";
 
 import { NAVIGATION_BAR_HEIGHT } from "@/constants/layout";
 import { useSession } from "@/modules/auth";
@@ -44,7 +40,6 @@ export const ScreenLayout: FC<ScreenLayoutProps> = ({
     isSearching,
 }) => {
     const styles = useStyles(createStyles);
-    const palette = usePalette();
     const router = useRouter();
     const { session } = useSession();
 
@@ -97,20 +92,14 @@ export const ScreenLayout: FC<ScreenLayoutProps> = ({
                         <Logo withTitle />
                     </Link>
                     {session && (
-                        <IconButtonBase
+                        <IconButton
+                            accessibilityLabel="Profile"
                             iconSet={Octicons}
                             iconName="person"
                             onPress={() =>
                                 router.push({ pathname: "/profile" })
                             }
                             disabled={profileActive}
-                            theme={{
-                                icon: {
-                                    color: profileActive
-                                        ? palette.color.border
-                                        : palette.color.primary,
-                                },
-                            }}
                         />
                     )}
                 </View>
@@ -120,6 +109,7 @@ export const ScreenLayout: FC<ScreenLayoutProps> = ({
                     <View style={styles.modalBackdrop} />
                     <View style={styles.modalControlsContainer}>
                         <IconButton
+                            accessibilityLabel="Close"
                             iconSet={Octicons}
                             iconName="x-circle"
                             style={{ margin: 20 }}
@@ -167,8 +157,5 @@ const createStyles = defineStyles(({ palette }) => ({
         zIndex: 1,
         width: 480,
         maxWidth: "90%",
-    },
-    iconSelected: {
-        color: palette.color.primary,
     },
 }));

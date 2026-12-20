@@ -2,20 +2,17 @@ import { type FC, useCallback, useState } from "react";
 import { Alert, Pressable, ScrollView, View } from "react-native";
 import { Stack, useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
-import {
-    Action,
-    IconButton,
-    SwipeAction,
-} from "@reillymc/react-native-components/actions";
+import { Action, SwipeAction } from "@reillymc/react-native-components/actions";
 import { ListItem } from "@reillymc/react-native-components/display";
 import { TextInput } from "@reillymc/react-native-components/forms";
+import { Icon } from "@reillymc/react-native-components/icons";
 import { ContextMenu } from "@reillymc/react-native-components/overlays";
 import { usePalette } from "@reillymc/react-native-components/theme";
 import { Text } from "@reillymc/react-native-components/typography";
 import { useQueryClient } from "@tanstack/react-query";
 
 import {
-    Accordion,
+    CollapsiblePanel,
     HeaderCloseAction,
     ListDualEntry,
     ListEntry,
@@ -207,6 +204,8 @@ const Profile: FC = () => {
                                 />
                             </SectionContent>
                             <Pressable
+                                aria-expanded={!venuesCollapsed}
+                                role="button"
                                 style={[
                                     styles.collapsibleHeading,
                                     styles.padded,
@@ -221,19 +220,16 @@ const Profile: FC = () => {
                                 >
                                     Known Venues
                                 </Text>
-                                <IconButton
+                                <Icon
                                     iconSet={Octicons}
                                     iconName={
                                         venuesCollapsed
                                             ? "chevron-down"
                                             : "chevron-up"
                                     }
-                                    onPress={() =>
-                                        setVenuesCollapsed(!venuesCollapsed)
-                                    }
                                 />
                             </Pressable>
-                            <Accordion collapsed={venuesCollapsed}>
+                            <CollapsiblePanel collapsed={venuesCollapsed}>
                                 <View style={styles.padded}>
                                     <View style={styles.listGroup}>
                                         {configuration.venues.knownVenueNames.map(
@@ -296,15 +292,18 @@ const Profile: FC = () => {
                                         ]}
                                     >
                                         <ListEntry
+                                            actionAccessibilityLabel="Add venue"
                                             onAdd={addVenue}
                                             placeholder="Add venue"
                                             maxLength={80}
                                         />
                                     </View>
                                 </View>
-                            </Accordion>
+                            </CollapsiblePanel>
 
                             <Pressable
+                                aria-expanded={!friendsCollapsed}
+                                role="button"
                                 style={[
                                     styles.collapsibleHeading,
                                     styles.padded,
@@ -319,19 +318,16 @@ const Profile: FC = () => {
                                 >
                                     Saved Friends
                                 </Text>
-                                <IconButton
+                                <Icon
                                     iconSet={Octicons}
                                     iconName={
                                         friendsCollapsed
                                             ? "chevron-down"
                                             : "chevron-up"
                                     }
-                                    onPress={() =>
-                                        setFriendsCollapsed(!friendsCollapsed)
-                                    }
                                 />
                             </Pressable>
-                            <Accordion collapsed={friendsCollapsed}>
+                            <CollapsiblePanel collapsed={friendsCollapsed}>
                                 <View style={styles.padded}>
                                     <View style={styles.listGroup}>
                                         {company.map(
@@ -401,6 +397,7 @@ const Profile: FC = () => {
                                         ]}
                                     >
                                         <ListDualEntry
+                                            actionAccessibilityLabel="Add friend"
                                             firstPlaceholder="First name"
                                             secondPlaceholder="Last name"
                                             onAdd={addFriend}
@@ -408,7 +405,7 @@ const Profile: FC = () => {
                                         />
                                     </View>
                                 </View>
-                            </Accordion>
+                            </CollapsiblePanel>
                         </Section>
                     </>
                 ) : null}
@@ -486,9 +483,6 @@ const createStyles = defineStyles(({ palette, appTheme }) => ({
     inputGroupRoundedTop: {
         borderTopLeftRadius: palette.border.radius.loose,
         borderTopRightRadius: palette.border.radius.loose,
-    },
-    destructiveButton: {
-        color: palette.color.destructive,
     },
 }));
 

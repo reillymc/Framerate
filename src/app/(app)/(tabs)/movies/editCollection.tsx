@@ -80,9 +80,6 @@ const EditCollection: FC = () => {
 export default EditCollection;
 
 const createStyles = defineStyles(({ appTheme }) => ({
-    headerAction: {
-        marginHorizontal: appTheme.header.actionHorizontal,
-    },
     container: {
         paddingHorizontal: appTheme.page.horizontal,
         paddingTop: appTheme.page.top,

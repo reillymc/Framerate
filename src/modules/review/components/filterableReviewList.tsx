@@ -157,20 +157,4 @@ const createStyles = defineStyles(({ palette, appTheme }) => ({
     pageElement: {
         paddingHorizontal: appTheme.page.horizontal,
     },
-    filterList: {
-        paddingBottom: palette.spacing.medium,
-        gap: palette.spacing.small,
-    },
-    webListHeader: {
-        flexDirection: "row",
-        justifyContent: "space-between",
-        alignItems: "center",
-    },
-    webFilterButtons: {
-        flexDirection: "row",
-        justifyContent: "space-between",
-    },
-    sortIcon: {
-        transform: [{ rotateZ: "90deg" }],
-    },
 }));

@@ -159,13 +159,5 @@ const createStyles = defineStyles(
             top: 6,
             bottom: 0,
         },
-        contentItem: {
-            flexDirection: "row",
-        },
-        contextMenu: {
-            borderRadius: ["small", "tiny"].includes(size)
-                ? palette.border.radius.regular
-                : palette.border.radius.loose,
-        },
     }),
 );

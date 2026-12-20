@@ -9,10 +9,9 @@ import {
     ToggleInput,
     type ValueItem,
 } from "@reillymc/react-native-components/forms";
-import { CollapsiblePanel } from "@reillymc/react-native-components/layout";
 import { usePalette } from "@reillymc/react-native-components/theme";
 
-import { Accordion } from "@/components";
+import { CollapsiblePanel } from "@/components";
 import { defineStyles, useStyles } from "@/theme";
 
 import { AbsoluteRatingScale } from "../models";
@@ -65,7 +64,7 @@ export const ReviewForm: FC<ReviewFormProps> = ({
                     value={includeDate}
                     onChange={onIncludeDateChange}
                 />
-                <CollapsiblePanel collapsed={!includeDate}>
+                <CollapsiblePanel collapsed={!includeDate} direction="left">
                     <DateTimePicker
                         value={date}
                         mode="date"
@@ -84,7 +83,7 @@ export const ReviewForm: FC<ReviewFormProps> = ({
                 value={includeReview}
                 onChange={onIncludeReviewChange}
             />
-            <Accordion
+            <CollapsiblePanel
                 collapsed={!includeReview}
                 style={styles.reviewInputContainer}
             >
@@ -107,7 +106,7 @@ export const ReviewForm: FC<ReviewFormProps> = ({
                     }}
                     maxLength={1200}
                 />
-            </Accordion>
+            </CollapsiblePanel>
             <ComboboxInput
                 label="Venue"
                 menuMount="inline"
@@ -149,12 +148,6 @@ const createStyles = defineStyles(({ palette, theme }) => {
             justifyContent: "space-between",
             alignItems: "center",
             minHeight: 34,
-        },
-        androidDatePicker: {
-            backgroundColor: palette.color.surface,
-            paddingVertical: palette.spacing.tiny,
-            paddingHorizontal: palette.spacing.small,
-            borderRadius: palette.border.radius.regular,
         },
         input: {
             marginBottom: palette.spacing.medium,

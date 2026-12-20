@@ -325,11 +325,6 @@ const createStyles = defineStyles(
             height: 70,
             justifyContent: "center",
         },
-        collections: {
-            paddingTop: palette.spacing.large,
-            paddingHorizontal: appTheme.page.horizontal,
-            alignItems: "center",
-        },
         pageContent: {
             marginTop: palette.spacing.medium,
         },

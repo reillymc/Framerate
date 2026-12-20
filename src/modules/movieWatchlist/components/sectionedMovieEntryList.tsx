@@ -258,11 +258,5 @@ const createStyles = defineStyles(
             paddingHorizontal: appTheme.page.horizontal,
             paddingTop: palette.spacing.large,
         },
-        headerFade: {
-            position: "absolute",
-            bottom: 0,
-            left: 0,
-            right: 0,
-        },
     }),
 );

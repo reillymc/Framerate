@@ -95,9 +95,4 @@ const createStyles = defineStyles(({ palette }) => ({
         zIndex: 0,
         overflow: "hidden",
     },
-    image: {
-        width: "100%",
-        height: "100%",
-        resizeMode: "cover",
-    },
 }));

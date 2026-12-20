@@ -15,6 +15,7 @@ interface ListDualEntryProps {
     onAdd: (firstValue: string, secondValue: string) => void;
     firstPlaceholder: string;
     secondPlaceholder: string;
+    actionAccessibilityLabel: string;
     maxLength?: number;
 }
 
@@ -22,6 +23,7 @@ export const ListDualEntry: FC<ListDualEntryProps> = ({
     onAdd,
     firstPlaceholder,
     secondPlaceholder,
+    actionAccessibilityLabel,
     maxLength,
 }) => {
     const styles = useStyles(createStyles);
@@ -74,9 +76,9 @@ export const ListDualEntry: FC<ListDualEntryProps> = ({
                         onSubmitEditing={handleAdd}
                     />
                     <FieldAction
+                        accessibilityLabel={actionAccessibilityLabel}
                         iconSet={Octicons}
                         iconName="check"
-                        accessibilityLabel="Add friend"
                         style={canAdd ? undefined : styles.disabledFieldAction}
                         onPress={canAdd ? handleAdd : undefined}
                     />

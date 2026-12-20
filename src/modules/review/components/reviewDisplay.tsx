@@ -67,12 +67,7 @@ export const ReviewDisplay: FC<ReviewDisplayProps> = ({
     );
 };
 
-const createStyles = defineStyles(({ palette, appTheme }) => ({
-    container: {
-        paddingHorizontal: appTheme.page.horizontal,
-        paddingTop: appTheme.page.top,
-        paddingBottom: palette.spacing.large,
-    },
+const createStyles = defineStyles(({ palette }) => ({
     ratingDisplay: {
         justifyContent: "center",
         marginBottom: palette.spacing.large,
