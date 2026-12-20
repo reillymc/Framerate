@@ -1,13 +1,10 @@
 import { type FC, useMemo } from "react";
 import { StyleSheet, View } from "react-native";
 import Octicons from "@react-native-vector-icons/octicons/static";
-import {
-    Icon,
-    Text,
-    type ThemedStyles,
-    useTheme,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { Icon } from "@reillymc/react-native-components/icons";
+import { Text } from "@reillymc/react-native-components/typography";
+
+import { type AppStylesContext, useAppTheme, useStyles } from "@/theme";
 
 interface StatusIndicatorProps {
     success?: string;
@@ -19,8 +16,8 @@ export const StatusIndicator: FC<StatusIndicatorProps> = ({
     error,
     success,
 }) => {
-    const styles = useThemedStyles(createStyles, {});
-    const { theme } = useTheme();
+    const styles = useStyles(createStyles);
+    const theme = useAppTheme();
 
     const { icon, color } = useMemo(() => {
         if (error) {
@@ -39,7 +36,7 @@ export const StatusIndicator: FC<StatusIndicatorProps> = ({
 
     return (
         <View style={styles.errorContainer}>
-            <Icon iconSet={Octicons} iconName={icon} style={{ color }} />
+            <Icon iconSet={Octicons} iconName={icon} theme={{ color }} />
             <Text variant="body" style={{ color }}>
                 {error || success}
             </Text>
@@ -47,7 +44,7 @@ export const StatusIndicator: FC<StatusIndicatorProps> = ({
     );
 };
 
-const createStyles = ({ theme: { spacing } }: ThemedStyles) =>
+const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
     StyleSheet.create({
         errorContainer: {
             flexDirection: "row",

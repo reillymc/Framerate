@@ -6,6 +6,7 @@ import { fireEvent, render } from "@testing-library/react-native";
 
 import { MediaLinks } from "@/components/mediaLinks";
 import { MediaType } from "@/constants/mediaTypes";
+import { AppThemeProvider } from "@/theme";
 
 jest.mock("expo-web-browser", () => ({
     ...jest.requireActual("expo-web-browser"),
@@ -19,26 +20,28 @@ describe("MediaLinks", () => {
 
     it("replaces link placeholders and calls openBrowserAsync", async () => {
         const { getByRole } = await render(
-            <MediaLinks
-                mediaType={MediaType.Movie}
-                imdbId="tt001122"
-                tmdbId={12345}
-                seasonNumber={2}
-                episodeNumber={3}
-                mediaExternalLinks={[
-                    {
-                        name: "Example",
-                        enabled: true,
-                        icon: {
-                            uri: "https://example.com/icon.png",
-                            uriDark: "https://example.com/icon-dark.png",
+            <AppThemeProvider>
+                <MediaLinks
+                    mediaType={MediaType.Movie}
+                    imdbId="tt001122"
+                    tmdbId={12345}
+                    seasonNumber={2}
+                    episodeNumber={3}
+                    mediaExternalLinks={[
+                        {
+                            name: "Example",
+                            enabled: true,
+                            icon: {
+                                uri: "https://example.com/icon.png",
+                                uriDark: "https://example.com/icon-dark.png",
+                            },
+                            links: {
+                                movie: "https://example.com/{{imdbId}}/{{tmdbId}}/{{seasonNumber}}/{{episodeNumber}}",
+                            },
                         },
-                        links: {
-                            movie: "https://example.com/{{imdbId}}/{{tmdbId}}/{{seasonNumber}}/{{episodeNumber}}",
-                        },
-                    },
-                ]}
-            />,
+                    ]}
+                />
+            </AppThemeProvider>,
         );
 
         const link = getByRole("link");
@@ -53,24 +56,26 @@ describe("MediaLinks", () => {
 
     it("does not render a link when placeholders remain undefined", async () => {
         const { queryByRole } = await render(
-            <MediaLinks
-                mediaType={MediaType.Movie}
-                imdbId="tt001122"
-                tmdbId={12345}
-                mediaExternalLinks={[
-                    {
-                        name: "Example",
-                        enabled: true,
-                        icon: {
-                            uri: "https://example.com/icon.png",
-                            uriDark: "https://example.com/icon-dark.png",
+            <AppThemeProvider>
+                <MediaLinks
+                    mediaType={MediaType.Movie}
+                    imdbId="tt001122"
+                    tmdbId={12345}
+                    mediaExternalLinks={[
+                        {
+                            name: "Example",
+                            enabled: true,
+                            icon: {
+                                uri: "https://example.com/icon.png",
+                                uriDark: "https://example.com/icon-dark.png",
+                            },
+                            links: {
+                                movie: "https://example.com/{{imdbId}}/{{tmdbId}}/{{seasonNumber}}/{{episodeNumber}}",
+                            },
                         },
-                        links: {
-                            movie: "https://example.com/{{imdbId}}/{{tmdbId}}/{{seasonNumber}}/{{episodeNumber}}",
-                        },
-                    },
-                ]}
-            />,
+                    ]}
+                />
+            </AppThemeProvider>,
         );
 
         expect(queryByRole("link")).toBeNull();

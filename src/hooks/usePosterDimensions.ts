@@ -1,7 +1,8 @@
 import { useCallback, useMemo } from "react";
 import { Platform, useWindowDimensions } from "react-native";
 import { DeviceType, deviceType } from "expo-device";
-import { useTheme } from "@reillymc/react-native-components";
+
+import { useAppTheme } from "@/theme";
 
 export type PosterSize = "tiny" | "small" | "medium" | "large";
 
@@ -46,7 +47,7 @@ export const usePosterDimensions: UsePosterDimensionsParams = ({
     teaseSpacing,
 }) => {
     const { width: screenWidth } = useWindowDimensions();
-    const { theme } = useTheme();
+    const theme = useAppTheme();
 
     const gap = theme.spacing.pageHorizontal / 2;
 

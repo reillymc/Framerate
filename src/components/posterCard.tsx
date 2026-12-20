@@ -1,6 +1,8 @@
 import type { FC } from "react";
 import { Pressable, View } from "react-native";
-import { Text, useTheme } from "@reillymc/react-native-components";
+import { Text } from "@reillymc/react-native-components/typography";
+
+import { useAppTheme } from "@/theme";
 
 import { Poster, type PosterProps } from "./poster";
 
@@ -19,7 +21,7 @@ export const PosterCard: FC<PosterCardProps> = ({
     asLink,
     onPress,
 }) => {
-    const { theme } = useTheme();
+    const theme = useAppTheme();
 
     return (
         <Pressable

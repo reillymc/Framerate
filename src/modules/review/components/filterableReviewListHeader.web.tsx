@@ -1,10 +1,6 @@
 import { StyleSheet, View } from "react-native";
 import Octicons from "@react-native-vector-icons/octicons/static";
-import {
-    IconAction,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { IconAction } from "@reillymc/react-native-components/actions";
 
 import {
     DropdownButton,
@@ -15,6 +11,7 @@ import {
 } from "@/components/webDropdown";
 import { MediaType } from "@/constants/mediaTypes";
 import type { Company } from "@/modules/company";
+import { type AppStylesContext, useStyles } from "@/theme";
 
 import { getRatingLabel } from "../helpers";
 import type { ReviewOrder, ReviewSort } from "../models";
@@ -54,7 +51,7 @@ export const FilterableReviewListHeader = ({
     onChangeSort,
     onChangeVenue,
 }: FilterableReviewListHeaderProps) => {
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
 
     const SortOptions: { value: ReviewSort; label: string }[] = [
         { value: "asc", label: "Ascending" },
@@ -184,7 +181,7 @@ export const FilterableReviewListHeader = ({
                     <IconAction
                         iconSet={Octicons}
                         iconName="arrow-switch"
-                        containerStyle={[
+                        style={[
                             styles.sortIcon,
                             { borderRadius: 8, padding: 20 },
                         ]}
@@ -223,7 +220,9 @@ export const FilterableReviewListHeader = ({
     );
 };
 
-const createStyles = ({ theme: { spacing, color, border } }: ThemedStyles) =>
+const createStyles = ({
+    appTheme: { spacing, color, border },
+}: AppStylesContext) =>
     StyleSheet.create({
         pageElement: {
             paddingHorizontal: spacing.pageHorizontal,

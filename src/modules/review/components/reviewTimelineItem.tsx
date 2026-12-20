@@ -1,11 +1,9 @@
 import type { FC } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import {
-    Rating,
-    Text,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { Rating } from "@reillymc/react-native-components/display";
+import { Text } from "@reillymc/react-native-components/typography";
+
+import { type AppStylesContext, useStyles } from "@/theme";
 
 import { ratingToStars } from "../helpers";
 import { AbsoluteRatingScale, type Review } from "../models";
@@ -23,7 +21,7 @@ export const ReviewTimelineItem: FC<ReviewTimelineItemProps> = ({
     hideTimeline,
     onPress,
 }) => {
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
 
     const date = review.date ? new Date(review.date) : undefined;
 
@@ -58,7 +56,7 @@ export const ReviewTimelineItem: FC<ReviewTimelineItemProps> = ({
                             value={review.rating}
                             scale={AbsoluteRatingScale}
                             max={starCount}
-                            style={{
+                            theme={{
                                 icon: {
                                     size: Math.min(220 / starCount, 28),
                                 },
@@ -86,7 +84,9 @@ export const ReviewTimelineItem: FC<ReviewTimelineItemProps> = ({
     );
 };
 
-const createStyles = ({ theme: { spacing, color, border } }: ThemedStyles) =>
+const createStyles = ({
+    appTheme: { spacing, color, border },
+}: AppStylesContext) =>
     StyleSheet.create({
         container: {
             flex: 1,

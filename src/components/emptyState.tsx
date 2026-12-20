@@ -1,10 +1,8 @@
 import type { FC, ReactNode } from "react";
 import { type StyleProp, StyleSheet, View, type ViewStyle } from "react-native";
-import {
-    Text,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { Text } from "@reillymc/react-native-components/typography";
+
+import { type AppStylesContext, useStyles } from "@/theme";
 
 interface EmptyStateProps {
     heading?: string;
@@ -13,7 +11,7 @@ interface EmptyStateProps {
 }
 
 export const EmptyState: FC<EmptyStateProps> = ({ heading, action, style }) => {
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
 
     return (
         <View style={[styles.container, style]}>
@@ -28,7 +26,7 @@ export const EmptyState: FC<EmptyStateProps> = ({ heading, action, style }) => {
     );
 };
 
-const createStyles = ({ theme: { color } }: ThemedStyles) =>
+const createStyles = ({ appTheme: { color } }: AppStylesContext) =>
     StyleSheet.create({
         container: {
             alignItems: "center",

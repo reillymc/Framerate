@@ -3,12 +3,11 @@ import { useGlobalSearchParams, useRouter } from "expo-router";
 import type {
     SelectionInputProps,
     ValueItem,
-} from "@reillymc/react-native-components";
+} from "@reillymc/react-native-components/forms";
 
-type UseSelectionModalParams<T> = Pick<
-    SelectionInputProps<T>,
-    "selectionMode" | "items"
-> & {
+type UseSelectionModalParams<T> = {
+    selectionMode: SelectionInputProps<T>["selectionMode"];
+    items: ReadonlyArray<ValueItem<T>>;
     key: string;
     label: string;
     placeholder?: string;

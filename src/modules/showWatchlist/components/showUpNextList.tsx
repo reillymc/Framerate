@@ -7,16 +7,12 @@ import {
     type ViewInstance,
 } from "react-native";
 import { Link } from "expo-router";
-import {
-    Text,
-    type ThemedStyles,
-    useTheme,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { Text } from "@reillymc/react-native-components/typography";
 import { addDays, isBefore, isSameDay, subDays } from "date-fns";
 
 import { Poster } from "@/components/poster";
 import { ActiveStatuses, type ShowStatus } from "@/modules/show";
+import { type AppStylesContext, useAppTheme, useStyles } from "@/theme";
 
 import type { ShowWatchlist, ShowWatchlistEntry } from "../models";
 
@@ -31,8 +27,8 @@ export const ShowUpNextList: FC<ShowUpNextListProps> = ({
     onRemoveWatchlist,
     watchlist,
 }) => {
-    const styles = useThemedStyles(createStyles, {});
-    const { theme } = useTheme();
+    const styles = useStyles(createStyles);
+    const theme = useAppTheme();
     const listRef = useRef<ScrollViewInstance>(null);
     const todayRef = useRef<ViewInstance>(null);
 
@@ -156,7 +152,9 @@ export const ShowUpNextList: FC<ShowUpNextListProps> = ({
     );
 };
 
-const createStyles = ({ theme: { spacing, color, border } }: ThemedStyles) =>
+const createStyles = ({
+    appTheme: { spacing, color, border },
+}: AppStylesContext) =>
     StyleSheet.create({
         calendarContainer: {
             paddingLeft: spacing.pageHorizontal,

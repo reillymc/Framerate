@@ -1,10 +1,11 @@
 import { useMemo } from "react";
 import { Platform } from "react-native";
 import type { NativeStackNavigationOptions } from "expo-router";
-import { useTheme } from "@reillymc/react-native-components";
+
+import { useAppTheme } from "@/theme";
 
 export const useDefaultScreenOptions = (): NativeStackNavigationOptions => {
-    const { theme } = useTheme();
+    const theme = useAppTheme();
 
     return useMemo(
         () => ({

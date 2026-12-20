@@ -1,11 +1,7 @@
 import { type FC, useEffect, useState } from "react";
 import { ScrollView, StyleSheet } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import {
-    TextInput,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { TextInput } from "@reillymc/react-native-components/forms";
 
 import {
     HeaderCloseAction,
@@ -16,6 +12,7 @@ import {
     useMovieCollection,
     useSaveMovieCollection,
 } from "@/modules/movieCollection";
+import { type AppStylesContext, useStyles } from "@/theme";
 
 const EditCollection: FC = () => {
     const { collectionId } = useLocalSearchParams<{ collectionId: string }>();
@@ -25,7 +22,7 @@ const EditCollection: FC = () => {
     const { data: collection } = useMovieCollection(collectionId);
     const { mutate: saveCollection } = useSaveMovieCollection();
 
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
 
     const [name, setName] = useState<string>();
 
@@ -82,7 +79,7 @@ const EditCollection: FC = () => {
 
 export default EditCollection;
 
-const createStyles = ({ theme: { spacing } }: ThemedStyles) =>
+const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
     StyleSheet.create({
         headerAction: {
             marginHorizontal: spacing.navigationActionHorizontal,

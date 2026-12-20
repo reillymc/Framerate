@@ -2,11 +2,7 @@ import { type FC, useMemo } from "react";
 import { FlatList, StyleSheet, useWindowDimensions, View } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { Undefined } from "@reillymc/es-utils";
-import {
-    Text,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { Text } from "@reillymc/react-native-components/typography";
 
 import {
     MediaHeaderButtons,
@@ -21,6 +17,7 @@ import { useSeason } from "@/modules/season";
 import { useSeasonReviews } from "@/modules/seasonReview";
 import { useShow } from "@/modules/show";
 import { useCurrentUserConfig } from "@/modules/user";
+import { type AppStylesContext, useStyles } from "@/theme";
 
 const Season: FC = () => {
     const {
@@ -60,9 +57,7 @@ const Season: FC = () => {
           })
         : undefined;
 
-    const styles = useThemedStyles(createStyles, {
-        props: { fontScale, width },
-    });
+    const styles = useStyles(createStyles, { fontScale, width });
 
     return (
         <ScreenLayout
@@ -212,7 +207,7 @@ const Season: FC = () => {
 export default Season;
 
 const createStyles = (
-    { theme: { spacing, border, color } }: ThemedStyles,
+    { appTheme: { spacing, border, color } }: AppStylesContext,
     { fontScale, width }: { fontScale: number; width: number },
 ) => {
     const imageAspect = 5 / 7;

@@ -1,13 +1,10 @@
 import { type ListRenderItem, StyleSheet, View } from "react-native";
-import {
-    Text,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { Text } from "@reillymc/react-native-components/typography";
 
 import { EmptyState, ResponsiveFlatList } from "@/components";
 import type { MediaType } from "@/constants/mediaTypes";
 import type { Company } from "@/modules/company";
+import { type AppStylesContext, useStyles } from "@/theme";
 
 import { getRatingLabel } from "../helpers";
 import {
@@ -64,7 +61,7 @@ export const FilterableReviewList = <T extends { reviewId: string }>({
     onFetchNextPage,
     renderItem,
 }: FilterableReviewListProps<T>) => {
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
 
     const starValueList = TenStarOptions.filter(
         (x) => x % (AbsoluteRatingScale / starCount) === 0,
@@ -153,7 +150,7 @@ export const FilterableReviewList = <T extends { reviewId: string }>({
     );
 };
 
-const createStyles = ({ theme: { spacing } }: ThemedStyles) =>
+const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
     StyleSheet.create({
         list: {
             paddingTop: spacing.medium,

@@ -2,21 +2,17 @@ import { type FC, useCallback, useMemo } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 import { Stack, useGlobalSearchParams, useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
-import {
-    Action,
-    MenuItem,
-    Tag,
-    TagIcon,
-    Text,
-    type ThemedStyles,
-    useThemedStyles,
-    type ValueItem,
-} from "@reillymc/react-native-components";
+import { Action } from "@reillymc/react-native-components/actions";
+import { Tag, TagIcon } from "@reillymc/react-native-components/display";
+import type { ValueItem } from "@reillymc/react-native-components/forms";
+import { MenuItem } from "@reillymc/react-native-components/overlays";
+import { Text } from "@reillymc/react-native-components/typography";
 
 import { HeaderDoneAction } from "@/components";
+import { type AppStylesContext, useStyles } from "@/theme";
 
 const SelectionModal: FC = () => {
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
     const router = useRouter();
 
     const {
@@ -135,7 +131,7 @@ const SelectionModal: FC = () => {
                                 renderItem={({ item }) => (
                                     <Tag
                                         label={item.label}
-                                        variant="light"
+                                        tone="light"
                                         icon={
                                             <TagIcon
                                                 iconSet={Octicons}
@@ -173,9 +169,12 @@ const SelectionModal: FC = () => {
 export default SelectionModal;
 
 const createStyles = ({
-    styles: { inputBase },
-    theme: { spacing, color },
-}: ThemedStyles) => {
+    appTheme: {
+        spacing,
+        color,
+        legacyStyles: { inputBase },
+    },
+}: AppStylesContext) => {
     const styles = StyleSheet.create({
         headerAction: {
             marginHorizontal: spacing.navigationActionHorizontal,

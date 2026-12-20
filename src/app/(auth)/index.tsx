@@ -13,27 +13,24 @@ import Animated, {
 } from "react-native-reanimated";
 import { DeviceType, deviceType } from "expo-device";
 import { useRouter } from "expo-router";
+import { Action, Button } from "@reillymc/react-native-components/actions";
 import {
-    Action,
-    Button,
     FormContainer,
-    Text,
     TextInput,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+} from "@reillymc/react-native-components/forms";
+import { Text } from "@reillymc/react-native-components/typography";
 
 import { HostActions, Logo, ScreenLayout, StatusIndicator } from "@/components";
 import { WebPageLayout } from "@/constants/layout";
-import { asRncTextInputRef } from "@/helpers/rncRef";
 import { useSession } from "@/modules/auth";
+import { type AppStylesContext, useStyles } from "@/theme";
 
 const LoginScreen: FC = () => {
     const router = useRouter();
     const { signIn, error, host, clearError, isLoading, isSigningIn } =
         useSession();
 
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
 
     const passwordRef = useRef<TextInputInstance>(null);
 
@@ -117,7 +114,7 @@ const LoginScreen: FC = () => {
                             onSubmitEditing={() => passwordRef.current?.focus()}
                         />
                         <TextInput
-                            ref={asRncTextInputRef(passwordRef)}
+                            ref={passwordRef}
                             label="Password"
                             textContentType="password"
                             clearButtonMode="while-editing"
@@ -134,7 +131,7 @@ const LoginScreen: FC = () => {
                             variant="primary"
                             label="Login"
                             onPress={handleLogin}
-                            containerStyle={styles.confirmButton}
+                            style={styles.confirmButton}
                             disabled={
                                 !(email && password) || isLoading || isSigningIn
                             }
@@ -162,7 +159,7 @@ const LoginScreen: FC = () => {
 
 export default LoginScreen;
 
-const createStyles = ({ theme: { spacing } }: ThemedStyles) =>
+const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
     StyleSheet.create({
         container: {
             ...WebPageLayout,

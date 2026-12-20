@@ -8,13 +8,10 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import type { Tabs } from "expo-router";
-import {
-    Text,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { Text } from "@reillymc/react-native-components/typography";
 
 import { useColorScheme } from "@/hooks";
+import { type AppStylesContext, useStyles } from "@/theme";
 
 type CustomTabBarProps = Parameters<
     NonNullable<Parameters<typeof Tabs>[0]["tabBar"]>
@@ -31,7 +28,7 @@ export const CustomTabBar: FC<CustomTabBarProps> = ({
 }) => {
     const { bottom } = useSafeAreaInsets();
     const scheme = useColorScheme();
-    const styles = useThemedStyles(createStyles, { props: { bottom } });
+    const styles = useStyles(createStyles, { bottom });
 
     if (!show) {
         return null;
@@ -124,7 +121,7 @@ export const CustomTabBar: FC<CustomTabBarProps> = ({
 };
 
 const createStyles = (
-    { theme: { color, spacing } }: ThemedStyles,
+    { appTheme: { color, spacing } }: AppStylesContext,
     props: { bottom: number },
 ) =>
     StyleSheet.create({

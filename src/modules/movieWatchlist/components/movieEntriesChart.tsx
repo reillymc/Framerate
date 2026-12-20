@@ -8,7 +8,6 @@ import {
 import { useAnimatedReaction } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { DeviceType, deviceType } from "expo-device";
-import { useTheme } from "@reillymc/react-native-components";
 import { LinearGradient, useFont, vec } from "@shopify/react-native-skia";
 import {
     addDays,
@@ -20,6 +19,7 @@ import {
 import { Bar, CartesianChart, useChartPressState } from "victory-native";
 
 import { useColorScheme } from "@/hooks";
+import { useAppTheme } from "@/theme";
 
 import { FontResources } from "../../../../assets/fonts";
 import { MovieEntryConstants } from "../constants";
@@ -44,7 +44,7 @@ export const MovieEntriesChart: FC<MovieEntriesChartProps> = ({
     style,
     onPressDate,
 }) => {
-    const { theme } = useTheme();
+    const theme = useAppTheme();
     const font = useFont(FontResources.dosis, theme.font.size.tiny);
     const scheme = useColorScheme();
     const { width } = useWindowDimensions();

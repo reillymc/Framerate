@@ -1,10 +1,8 @@
 import type { FC, ReactNode } from "react";
 import { StyleSheet } from "react-native";
 import { type Href, Link } from "expo-router";
-import {
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+
+import { type AppStylesContext, useStyles } from "@/theme";
 
 import { SectionHeading } from "./sectionHeading";
 
@@ -19,7 +17,7 @@ export const ScreenSection: FC<ScreenSectionProps> = ({
     href,
     children,
 }) => {
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
 
     return (
         <>
@@ -31,7 +29,7 @@ export const ScreenSection: FC<ScreenSectionProps> = ({
     );
 };
 
-const createStyles = ({ theme: { spacing } }: ThemedStyles) =>
+const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
     StyleSheet.create({
         sectionHeading: {
             paddingHorizontal: spacing.pageHorizontal,
