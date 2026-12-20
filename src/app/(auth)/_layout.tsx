@@ -8,7 +8,7 @@ import { useSession } from "@/modules/auth";
 // biome-ignore lint/style/useNamingConvention: expo unstable naming
 // biome-ignore lint/style/useComponentExportOnlyModules: expo convention
 export const unstable_settings = {
-    initialRouteName: "index",
+    anchor: "index",
 };
 
 const AuthenticationStack: FC = () => {

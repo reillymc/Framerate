@@ -1,13 +1,10 @@
-import { type ListRenderItem, StyleSheet, View } from "react-native";
-import {
-    Text,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { type ListRenderItem, View } from "react-native";
+import { Text } from "@reillymc/react-native-components/typography";
 
 import { EmptyState, ResponsiveFlatList } from "@/components";
 import type { MediaType } from "@/constants/mediaTypes";
 import type { Company } from "@/modules/company";
+import { defineStyles, useStyles } from "@/theme";
 
 import { getRatingLabel } from "../helpers";
 import {
@@ -64,7 +61,7 @@ export const FilterableReviewList = <T extends { reviewId: string }>({
     onFetchNextPage,
     renderItem,
 }: FilterableReviewListProps<T>) => {
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
 
     const starValueList = TenStarOptions.filter(
         (x) => x % (AbsoluteRatingScale / starCount) === 0,
@@ -132,7 +129,7 @@ export const FilterableReviewList = <T extends { reviewId: string }>({
                         {company &&
                             ` with ${company.firstName} ${company.lastName}`}
                     </Text>
-                ) : null
+                ) : undefined
             }
             ListEmptyComponent={
                 <EmptyState
@@ -153,28 +150,11 @@ export const FilterableReviewList = <T extends { reviewId: string }>({
     );
 };
 
-const createStyles = ({ theme: { spacing } }: ThemedStyles) =>
-    StyleSheet.create({
-        list: {
-            paddingTop: spacing.medium,
-        },
-        pageElement: {
-            paddingHorizontal: spacing.pageHorizontal,
-        },
-        filterList: {
-            paddingBottom: spacing.medium,
-            gap: spacing.small,
-        },
-        webListHeader: {
-            flexDirection: "row",
-            justifyContent: "space-between",
-            alignItems: "center",
-        },
-        webFilterButtons: {
-            flexDirection: "row",
-            justifyContent: "space-between",
-        },
-        sortIcon: {
-            transform: [{ rotateZ: "90deg" }],
-        },
-    });
+const createStyles = defineStyles(({ palette, appTheme }) => ({
+    list: {
+        paddingTop: palette.spacing.medium,
+    },
+    pageElement: {
+        paddingHorizontal: appTheme.page.horizontal,
+    },
+}));

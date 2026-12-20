@@ -1,22 +1,18 @@
 import { type FC, useCallback, useMemo } from "react";
-import { FlatList, StyleSheet, View } from "react-native";
+import { FlatList, View } from "react-native";
 import { Stack, useGlobalSearchParams, useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
-import {
-    Action,
-    MenuItem,
-    Tag,
-    TagIcon,
-    Text,
-    type ThemedStyles,
-    useThemedStyles,
-    type ValueItem,
-} from "@reillymc/react-native-components";
+import { Action } from "@reillymc/react-native-components/actions";
+import { Tag, TagIcon } from "@reillymc/react-native-components/display";
+import type { ValueItem } from "@reillymc/react-native-components/forms";
+import { MenuItem } from "@reillymc/react-native-components/overlays";
+import { Text } from "@reillymc/react-native-components/typography";
 
 import { HeaderDoneAction } from "@/components";
+import { defineStyles, useStyles } from "@/theme";
 
 const SelectionModal: FC = () => {
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
     const router = useRouter();
 
     const {
@@ -135,7 +131,7 @@ const SelectionModal: FC = () => {
                                 renderItem={({ item }) => (
                                     <Tag
                                         label={item.label}
-                                        variant="light"
+                                        tone="light"
                                         icon={
                                             <TagIcon
                                                 iconSet={Octicons}
@@ -147,7 +143,7 @@ const SelectionModal: FC = () => {
                                 )}
                             />
                         </View>
-                    ) : null
+                    ) : undefined
                 }
                 renderItem={({ item }) => (
                     <View style={styles.item}>
@@ -172,44 +168,35 @@ const SelectionModal: FC = () => {
 
 export default SelectionModal;
 
-const createStyles = ({
-    styles: { inputBase },
-    theme: { spacing, color },
-}: ThemedStyles) => {
-    const styles = StyleSheet.create({
-        headerAction: {
-            marginHorizontal: spacing.navigationActionHorizontal,
-        },
-        list: {
-            paddingBottom: spacing.pageBottom,
-        },
+const createStyles = defineStyles(({ palette, appTheme, theme }) => ({
+    list: {
+        paddingBottom: appTheme.page.bottom,
+    },
 
-        item: {
-            paddingHorizontal: spacing.small,
-        },
-        selectionDisplay: {
-            flexDirection: "row",
-            marginTop: spacing.tiny,
-            marginBottom: spacing.medium,
-            overflow: "hidden",
-        },
-        previewTagContainer: {
-            paddingLeft: inputBase.container.padding,
-            paddingVertical: spacing.tiny,
-            height: 48,
-            gap: spacing.small,
-        },
-        previewPlaceholder: {
-            alignSelf: "center",
-            paddingLeft: inputBase.container.padding,
-        },
-        clearButton: {
-            paddingHorizontal: spacing.medium,
-            marginVertical: spacing.tiny + 2,
-            borderRightColor: color.border,
-            borderRightWidth: 1,
-            justifyContent: "center",
-        },
-    });
-    return styles;
-};
+    item: {
+        paddingHorizontal: palette.spacing.small,
+    },
+    selectionDisplay: {
+        flexDirection: "row",
+        marginTop: palette.spacing.tiny,
+        marginBottom: palette.spacing.medium,
+        overflow: "hidden",
+    },
+    previewTagContainer: {
+        paddingLeft: theme.field.surface.padding,
+        paddingVertical: palette.spacing.tiny,
+        height: 48,
+        gap: palette.spacing.small,
+    },
+    previewPlaceholder: {
+        alignSelf: "center",
+        paddingLeft: theme.field.surface.padding,
+    },
+    clearButton: {
+        paddingHorizontal: palette.spacing.medium,
+        marginVertical: palette.spacing.tiny + 2,
+        borderRightColor: palette.color.border,
+        borderRightWidth: 1,
+        justifyContent: "center",
+    },
+}));

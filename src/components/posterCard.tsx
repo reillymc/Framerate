@@ -1,6 +1,9 @@
 import type { FC } from "react";
 import { Pressable, View } from "react-native";
-import { Text, useTheme } from "@reillymc/react-native-components";
+import { usePalette } from "@reillymc/react-native-components/theme";
+import { Text } from "@reillymc/react-native-components/typography";
+
+import { useAppTheme } from "@/theme";
 
 import { Poster, type PosterProps } from "./poster";
 
@@ -8,27 +11,25 @@ interface PosterCardProps
     extends Pick<PosterProps, "onPress" | "heading" | "asLink"> {
     subHeading?: string;
     imageUri?: string;
-    height?: number;
 }
 
 export const PosterCard: FC<PosterCardProps> = ({
     heading,
     subHeading,
     imageUri,
-    height,
     asLink,
     onPress,
 }) => {
-    const { theme } = useTheme();
+    const palette = usePalette();
+    const appTheme = useAppTheme();
 
     return (
         <Pressable
             style={{
-                height,
-                paddingTop: theme.spacing.medium,
+                paddingTop: palette.spacing.medium,
                 flexDirection: "row",
-                paddingHorizontal: theme.spacing.pageHorizontal,
-                backgroundColor: theme.color.background,
+                paddingHorizontal: appTheme.page.horizontal,
+                backgroundColor: palette.color.background,
             }}
             onPress={onPress}
         >

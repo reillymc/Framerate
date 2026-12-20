@@ -1,13 +1,10 @@
-import { ScrollView, StyleSheet } from "react-native";
-import { Button, ContextMenu, Host } from "@expo/ui/swift-ui";
-import {
-    Tag,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { ScrollView } from "react-native";
+import { Button, Host, Menu, RNHostView } from "@expo/ui/swift-ui";
+import { Tag } from "@reillymc/react-native-components/display";
 
 import type { MediaType } from "@/constants/mediaTypes";
 import type { Company } from "@/modules/company";
+import { defineStyles, useStyles } from "@/theme";
 
 import { getRatingLabel } from "../helpers";
 import type { ReviewOrder, ReviewSort } from "../models";
@@ -42,7 +39,7 @@ export const FilterableReviewListHeader = ({
     onChangeCompany,
     starCount,
 }: FilterableReviewListHeaderProps) => {
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
 
     return (
         <ScrollView
@@ -51,132 +48,128 @@ export const FilterableReviewListHeader = ({
             contentContainerStyle={[styles.pageElement, styles.filterList]}
         >
             <Host matchContents>
-                <ContextMenu>
-                    <ContextMenu.Items>
-                        {starValueList.map((value) => (
-                            <Button
-                                key={`rating-${value}`}
-                                label={getRatingLabel(value, starCount)}
-                                onPress={() =>
-                                    onChangeRating(
-                                        rating === value ? undefined : value,
-                                    )
+                <Menu
+                    label={
+                        <RNHostView matchContents>
+                            <Tag
+                                label={
+                                    rating === undefined
+                                        ? "All Ratings"
+                                        : getRatingLabel(rating, starCount)
                                 }
-                                systemImage={
-                                    rating === value ? "checkmark" : undefined
-                                }
+                                tone="light"
                             />
-                        ))}
+                        </RNHostView>
+                    }
+                >
+                    {starValueList.map((value) => (
                         <Button
-                            key="rating-no"
-                            label="No Rating"
+                            key={`rating-${value}`}
+                            label={getRatingLabel(value, starCount)}
                             onPress={() =>
-                                onChangeRating(rating === -1 ? undefined : -1)
+                                onChangeRating(
+                                    rating === value ? undefined : value,
+                                )
                             }
                             systemImage={
-                                rating === -1 ? "checkmark" : undefined
+                                rating === value ? "checkmark" : undefined
                             }
                         />
-                    </ContextMenu.Items>
-                    <ContextMenu.Trigger>
-                        <Tag
-                            label={
-                                rating === undefined
-                                    ? "All Ratings"
-                                    : getRatingLabel(rating, starCount)
-                            }
-                            variant="light"
-                        />
-                    </ContextMenu.Trigger>
-                </ContextMenu>
+                    ))}
+                    <Button
+                        key="rating-no"
+                        label="No Rating"
+                        onPress={() =>
+                            onChangeRating(rating === -1 ? undefined : -1)
+                        }
+                        systemImage={rating === -1 ? "checkmark" : undefined}
+                    />
+                </Menu>
             </Host>
 
             {!!venueOptions.length && (
                 <Host matchContents>
-                    <ContextMenu>
-                        <ContextMenu.Items>
-                            {venueOptions
-                                .sort((a, b) => a.localeCompare(b))
-                                .map((name) => (
-                                    <Button
-                                        key={`venue-${name}`}
-                                        label={name}
-                                        onPress={() =>
-                                            onChangeVenue(
-                                                venue === name
-                                                    ? undefined
-                                                    : name,
-                                            )
-                                        }
-                                        systemImage={
-                                            venue === name
-                                                ? "checkmark"
-                                                : undefined
-                                        }
-                                    />
-                                ))}
-                        </ContextMenu.Items>
-                        <ContextMenu.Trigger>
-                            <Tag
-                                label={venue ?? "All Venues"}
-                                variant="light"
-                            />
-                        </ContextMenu.Trigger>
-                    </ContextMenu>
+                    <Menu
+                        label={
+                            <RNHostView matchContents>
+                                <Tag
+                                    label={venue ?? "All Venues"}
+                                    tone="light"
+                                />
+                            </RNHostView>
+                        }
+                    >
+                        {venueOptions
+                            .sort((a, b) => a.localeCompare(b))
+                            .map((name) => (
+                                <Button
+                                    key={`venue-${name}`}
+                                    label={name}
+                                    onPress={() =>
+                                        onChangeVenue(
+                                            venue === name ? undefined : name,
+                                        )
+                                    }
+                                    systemImage={
+                                        venue === name ? "checkmark" : undefined
+                                    }
+                                />
+                            ))}
+                    </Menu>
                 </Host>
             )}
 
             {!!companyOptions.length && (
                 <Host matchContents>
-                    <ContextMenu>
-                        <ContextMenu.Items>
-                            {companyOptions
-                                .sort((a, b) =>
-                                    a.firstName.localeCompare(b.firstName),
-                                )
-                                .map(({ companyId, firstName, lastName }) => (
-                                    <Button
-                                        key={`company-${companyId}`}
-                                        label={`${firstName} ${lastName}`}
-                                        onPress={() =>
-                                            onChangeCompany(
-                                                company?.companyId === companyId
-                                                    ? undefined
-                                                    : companyId,
-                                            )
-                                        }
-                                        systemImage={
+                    <Menu
+                        label={
+                            <RNHostView matchContents>
+                                <Tag
+                                    label={
+                                        company
+                                            ? `${company.firstName} ${company.lastName}`
+                                            : "All Company"
+                                    }
+                                    tone="light"
+                                />
+                            </RNHostView>
+                        }
+                    >
+                        {companyOptions
+                            .sort((a, b) =>
+                                a.firstName.localeCompare(b.firstName),
+                            )
+                            .map(({ companyId, firstName, lastName }) => (
+                                <Button
+                                    key={`company-${companyId}`}
+                                    label={`${firstName} ${lastName}`}
+                                    onPress={() =>
+                                        onChangeCompany(
                                             company?.companyId === companyId
-                                                ? "checkmark"
-                                                : undefined
-                                        }
-                                    />
-                                ))}
-                        </ContextMenu.Items>
-                        <ContextMenu.Trigger>
-                            <Tag
-                                label={
-                                    company
-                                        ? `${company.firstName} ${company.lastName}`
-                                        : "All Company"
-                                }
-                                variant="light"
-                            />
-                        </ContextMenu.Trigger>
-                    </ContextMenu>
+                                                ? undefined
+                                                : companyId,
+                                        )
+                                    }
+                                    systemImage={
+                                        company?.companyId === companyId
+                                            ? "checkmark"
+                                            : undefined
+                                    }
+                                />
+                            ))}
+                    </Menu>
                 </Host>
             )}
         </ScrollView>
     );
 };
 
-const createStyles = ({ theme: { spacing } }: ThemedStyles) =>
-    StyleSheet.create({
-        pageElement: {
-            paddingHorizontal: spacing.pageHorizontal,
-        },
-        filterList: {
-            paddingBottom: spacing.medium,
-            gap: spacing.small,
-        },
-    });
+const createStyles = defineStyles(({ palette, appTheme }) => ({
+    pageElement: {
+        paddingHorizontal: appTheme.page.horizontal,
+    },
+    filterList: {
+        paddingBottom: palette.spacing.medium,
+        gap: palette.spacing.small,
+    },
+}));

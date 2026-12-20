@@ -1,7 +1,8 @@
 import { useCallback, useMemo } from "react";
 import { Platform, useWindowDimensions } from "react-native";
 import { DeviceType, deviceType } from "expo-device";
-import { useTheme } from "@reillymc/react-native-components";
+
+import { useAppTheme } from "@/theme";
 
 export type PosterSize = "tiny" | "small" | "medium" | "large";
 
@@ -46,16 +47,16 @@ export const usePosterDimensions: UsePosterDimensionsParams = ({
     teaseSpacing,
 }) => {
     const { width: screenWidth } = useWindowDimensions();
-    const { theme } = useTheme();
+    const appTheme = useAppTheme();
 
-    const gap = theme.spacing.pageHorizontal / 2;
+    const gap = appTheme.page.horizontal / 2;
 
     const calcWidth = useCallback(
         (posterCount: number) => {
-            const pageSideSpacing = theme.spacing.pageHorizontal * 2;
+            const pageSideSpacing = appTheme.page.horizontal * 2;
 
             const posterInnerGaps =
-                (theme.spacing.pageHorizontal * posterCount - 1) / 2;
+                (appTheme.page.horizontal * posterCount - 1) / 2;
 
             const posterFullScreenWidth =
                 screenWidth - pageSideSpacing - posterInnerGaps + gap;
@@ -66,7 +67,7 @@ export const usePosterDimensions: UsePosterDimensionsParams = ({
 
             return scaledPosterWidth;
         },
-        [screenWidth, gap, teaseSpacing, theme.spacing.pageHorizontal],
+        [screenWidth, gap, teaseSpacing, appTheme.page.horizontal],
     );
 
     const dimensions = useMemo(() => {
@@ -96,8 +97,7 @@ export const usePosterDimensions: UsePosterDimensionsParams = ({
             gap,
             interval: width + gap,
             displayCount: Math.floor(
-                (screenWidth - theme.spacing.pageHorizontal * 2) /
-                    (width + gap),
+                (screenWidth - appTheme.page.horizontal * 2) / (width + gap),
             ),
             configuration: { size, teaseSpacing },
         };
@@ -107,7 +107,7 @@ export const usePosterDimensions: UsePosterDimensionsParams = ({
         teaseSpacing,
         screenWidth,
         gap,
-        theme.spacing.pageHorizontal,
+        appTheme.page.horizontal,
     ]);
 
     return dimensions;

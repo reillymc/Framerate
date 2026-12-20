@@ -17,21 +17,18 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { Undefined } from "@reillymc/es-utils";
-import {
-    SwipeAction,
-    SwipeableContainer,
-    Text,
-    type ThemedStyles,
-    useTheme,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { SwipeAction } from "@reillymc/react-native-components/actions";
+import { ListItem } from "@reillymc/react-native-components/display";
+import { usePalette } from "@reillymc/react-native-components/theme";
+import { Text } from "@reillymc/react-native-components/typography";
 import { addMonths, isBefore } from "date-fns";
 
-import { PosterCard } from "@/components";
+import { Poster } from "@/components";
 import { displayFull, displayWithWeek } from "@/helpers/dateHelper";
 import { getItemLayout } from "@/helpers/getItemLayout";
 import { usePosterDimensions } from "@/hooks";
 import { ActiveStatuses, type ShowStatus } from "@/modules/show";
+import { defineStyles, useStyles } from "@/theme";
 
 import { ShowEntryConstants } from "../../showWatchlist/constants";
 import { SortEntriesByLastAirDate, SortEntriesByNextAirDate } from "../helpers";
@@ -62,14 +59,14 @@ export const SectionedShowEntryList: FC<SectionedShowEntryListProps> = ({
 }) => {
     const listRef = useRef<SectionList<ShowWatchlistEntry> | null>(null);
     const { top } = useSafeAreaInsets();
-    const { theme } = useTheme();
+    const palette = usePalette();
     const { height } = usePosterDimensions({ size: "tiny" });
 
-    const styles = useThemedStyles(createStyles, { props: { top } });
+    const styles = useStyles(createStyles, { top });
 
     const itemHeight = useMemo(
-        () => height + theme.spacing.large,
-        [height, theme.spacing.large],
+        () => height + palette.spacing.medium,
+        [height, palette.spacing.medium],
     );
 
     const getItemHeight = useMemo(() => {
@@ -79,6 +76,43 @@ export const SectionedShowEntryList: FC<SectionedShowEntryListProps> = ({
             getSectionFooterHeight: SECTION_FOOTER_HEIGHT,
         });
     }, [itemHeight]);
+
+    const renderEntry = useCallback(
+        (item: ShowWatchlistEntry, subHeading: ReactNode) => (
+            <ListItem
+                heading={item.name}
+                content={<Text variant="caption">{subHeading}</Text>}
+                avatar={
+                    <Poster
+                        imageUri={item.posterPath}
+                        size="tiny"
+                        asLink
+                        removeMargin
+                    />
+                }
+                corners="square"
+                actions={[
+                    <SwipeAction
+                        label="Remove"
+                        iconSet={Octicons}
+                        key="delete"
+                        iconName="dash"
+                        onPress={() => {
+                            onDeleteEntry(item.showId);
+                        }}
+                        variant="destructive"
+                    />,
+                ]}
+                style={{ height: itemHeight }}
+                theme={{
+                    surface: {
+                        backgroundColor: palette.color.background,
+                    },
+                }}
+            />
+        ),
+        [itemHeight, onDeleteEntry, palette],
+    );
 
     const sectionData: Array<ShowEntrySection> = useMemo(() => {
         const currentlyAiringCutOff = addMonths(
@@ -123,14 +157,9 @@ export const SectionedShowEntryList: FC<SectionedShowEntryListProps> = ({
                       renderItem: ({ item }) =>
                           renderItem({
                               item,
-                              children: (
-                                  <PosterCard
-                                      asLink
-                                      heading={item.name}
-                                      imageUri={item.posterPath}
-                                      subHeading={displayFull(item.nextAirDate)}
-                                      height={itemHeight}
-                                  />
+                              children: renderEntry(
+                                  item,
+                                  displayFull(item.nextAirDate),
                               ),
                           }),
                   } satisfies ShowEntrySection)
@@ -142,16 +171,9 @@ export const SectionedShowEntryList: FC<SectionedShowEntryListProps> = ({
                       renderItem: ({ item }) =>
                           renderItem({
                               item,
-                              children: (
-                                  <PosterCard
-                                      asLink
-                                      heading={item.name}
-                                      imageUri={item.posterPath}
-                                      subHeading={displayWithWeek(
-                                          item.nextAirDate,
-                                      )}
-                                      height={itemHeight}
-                                  />
+                              children: renderEntry(
+                                  item,
+                                  displayWithWeek(item.nextAirDate),
                               ),
                           }),
                   } satisfies ShowEntrySection)
@@ -163,26 +185,27 @@ export const SectionedShowEntryList: FC<SectionedShowEntryListProps> = ({
                       renderItem: ({ item }) =>
                           renderItem({
                               item,
-                              children: (
-                                  <PosterCard
-                                      asLink
-                                      heading={item.name}
-                                      imageUri={item.posterPath}
-                                      subHeading={item.status}
-                                      height={itemHeight}
-                                  />
-                              ),
+                              children: renderEntry(item, item.status),
                           }),
                   } satisfies ShowEntrySection)
                 : undefined,
         ].filter(Undefined);
-    }, [entries, itemHeight, renderItem]);
+    }, [entries, renderEntry, renderItem]);
 
     const scrollToCurrentSection = useCallback(() => {
         if (!(listRef.current && sectionData.length)) return;
+
+        const currentSectionIndex = sectionData.findIndex(
+            ({ title }) => title === "Current",
+        );
+        const sectionIndex =
+            currentSectionIndex === -1 ? 0 : currentSectionIndex;
+
+        if (sectionIndex >= sectionData.length) return;
+
         listRef.current.scrollToLocation({
             animated: false,
-            sectionIndex: 1,
+            sectionIndex,
             itemIndex: 0,
         });
     }, [sectionData]);
@@ -202,34 +225,6 @@ export const SectionedShowEntryList: FC<SectionedShowEntryListProps> = ({
             onLayout={scrollToCurrentSection}
             refreshing={false}
             onRefresh={onRefresh}
-            CellRendererComponent={({ item, children }) => (
-                <SwipeableContainer
-                    rightActions={[
-                        <SwipeAction
-                            iconSet={Octicons}
-                            key="delete"
-                            iconName="dash"
-                            onPress={() => {
-                                onDeleteEntry(item.showId);
-                            }}
-                            variant="destructive"
-                        />,
-                    ]}
-                >
-                    {children}
-                </SwipeableContainer>
-            )}
-            onScrollToIndexFailed={(info) => {
-                const wait = new Promise((resolve) => setTimeout(resolve, 100));
-
-                wait.then(() => {
-                    listRef.current?.scrollToLocation({
-                        sectionIndex: info.index,
-                        itemIndex: 0,
-                        animated: false,
-                    });
-                });
-            }}
             renderSectionHeader={({ section }) => (
                 <BlurView
                     intensity={50}
@@ -260,43 +255,41 @@ export const SectionedShowEntryList: FC<SectionedShowEntryListProps> = ({
     );
 };
 
-const createStyles = (
-    { theme: { spacing, color, border }, styles: { text } }: ThemedStyles,
-    { top }: { top: number },
-) =>
-    StyleSheet.create({
+const createStyles = defineStyles(
+    ({ palette, appTheme, theme }, { top }: { top: number }) => ({
         container: {
-            paddingBottom: spacing.large,
-            backgroundColor: color.background,
+            paddingBottom: palette.spacing.large,
+            backgroundColor: palette.color.background,
         },
         sectionHeaderContainer: {
             flexDirection: "row",
             justifyContent: "space-between",
             alignItems: "flex-end",
             height: SECTION_HEADER_HEIGHT,
-            paddingHorizontal: spacing.pageHorizontal,
-            borderBottomWidth: border.width.thin,
-            borderBottomColor: color.border,
+            paddingHorizontal: appTheme.page.horizontal,
+            borderBottomWidth: palette.border.width.thin,
+            borderBottomColor: palette.color.border,
             backgroundColor:
-                Platform.OS === "android" ? color.foreground : undefined,
+                Platform.OS === "android" ? palette.color.surface : undefined,
         },
         sectionHeaderInnerContainer: {
             ...StyleSheet.absoluteFill,
-            backgroundColor: color.background,
+            backgroundColor: palette.color.background,
             opacity: 0.9,
         },
         yearHeading: {
-            lineHeight: text.font.display.size,
+            lineHeight: theme.text.font.display.size,
         },
         monthHeading: {
-            lineHeight: text.font.display.size,
+            lineHeight: theme.text.font.display.size,
         },
         headerContainer: {
             marginTop: -(top + HEADER_HEIGHT),
             height: top + HEADER_HEIGHT,
         },
         header: {
-            paddingHorizontal: spacing.pageHorizontal,
-            paddingTop: spacing.large,
+            paddingHorizontal: appTheme.page.horizontal,
+            paddingTop: palette.spacing.large,
         },
-    });
+    }),
+);

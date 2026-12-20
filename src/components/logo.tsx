@@ -1,10 +1,8 @@
 import { type FC, useMemo } from "react";
-import { Image, Pressable, StyleSheet } from "react-native";
-import {
-    Text,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { Image, Pressable } from "react-native";
+import { Text } from "@reillymc/react-native-components/typography";
+
+import { defineStyles, useStyles } from "@/theme";
 
 import { ImageResources } from "../../assets/images";
 
@@ -30,7 +28,7 @@ export const Logo: FC<LogoProps> = ({
         }
     }, [size]);
 
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
 
     return (
         <Pressable
@@ -46,11 +44,10 @@ export const Logo: FC<LogoProps> = ({
         </Pressable>
     );
 };
-const createStyles = ({ theme: { spacing } }: ThemedStyles) =>
-    StyleSheet.create({
-        logoContainer: {
-            flexDirection: "row",
-            alignItems: "center",
-            gap: spacing.small,
-        },
-    });
+const createStyles = defineStyles(({ palette }) => ({
+    logoContainer: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: palette.spacing.small,
+    },
+}));

@@ -1,21 +1,18 @@
-import { type FC, useRef } from "react";
-import { type TextInput as rnTextInput, StyleSheet, View } from "react-native";
+import type { FC } from "react";
+import { View } from "react-native";
 import DateTimePicker from "@expo/ui/community/datetime-picker";
-import Octicons from "@react-native-vector-icons/octicons/static";
 import {
-    CollapsibleContainer,
-    DropdownInput,
+    ComboboxInput,
     RatingInput,
     SelectionInput,
     TextInput,
-    type ThemedStyles,
     ToggleInput,
-    useTheme,
-    useThemedStyles,
     type ValueItem,
-} from "@reillymc/react-native-components";
+} from "@reillymc/react-native-components/forms";
+import { usePalette } from "@reillymc/react-native-components/theme";
 
-import { Accordion } from "@/components";
+import { CollapsiblePanel } from "@/components";
+import { defineStyles, useStyles } from "@/theme";
 
 import { AbsoluteRatingScale } from "../models";
 
@@ -28,7 +25,6 @@ interface ReviewFormProps {
     venue: string | undefined;
     starCount: number;
     company: ValueItem[];
-    companyOptions: ValueItem[];
     venueOptions: string[];
     onIncludeReviewChange: (includeReview: boolean) => void;
     onIncludeDateChange: (includeDate: boolean) => void;
@@ -47,7 +43,6 @@ export const ReviewForm: FC<ReviewFormProps> = ({
     description,
     venue,
     company,
-    companyOptions,
     venueOptions,
     starCount,
     onIncludeReviewChange,
@@ -58,10 +53,8 @@ export const ReviewForm: FC<ReviewFormProps> = ({
     onVenueChange,
     onCompanyPress,
 }) => {
-    const dropdownRef = useRef<rnTextInput>(null);
-
-    const { theme } = useTheme();
-    const styles = useThemedStyles(createStyles, {});
+    const palette = usePalette();
+    const styles = useStyles(createStyles);
 
     return (
         <>
@@ -69,15 +62,9 @@ export const ReviewForm: FC<ReviewFormProps> = ({
                 <ToggleInput
                     label="Date"
                     value={includeDate}
-                    iconSet={Octicons}
-                    iconName="check-circle-fill"
                     onChange={onIncludeDateChange}
                 />
-                <CollapsibleContainer
-                    collapsed={!includeDate}
-                    direction="right"
-                    style={{ width: "30%" }} // Workaround for odd element positioning of new date time picker
-                >
+                <CollapsiblePanel collapsed={!includeDate} direction="left">
                     <DateTimePicker
                         value={date}
                         mode="date"
@@ -87,23 +74,21 @@ export const ReviewForm: FC<ReviewFormProps> = ({
                         onValueChange={(_, newDate) =>
                             newDate && onDateChange(newDate)
                         }
-                        accentColor={theme.color.primary}
+                        accentColor={palette.color.primary as string}
                     />
-                </CollapsibleContainer>
+                </CollapsiblePanel>
             </View>
             <ToggleInput
                 label="Review"
                 value={includeReview}
-                iconSet={Octicons}
-                iconName="check-circle-fill"
                 onChange={onIncludeReviewChange}
             />
-            <Accordion
+            <CollapsiblePanel
                 collapsed={!includeReview}
                 style={styles.reviewInputContainer}
             >
                 <RatingInput
-                    containerStyle={styles.rating}
+                    style={styles.rating}
                     value={rating}
                     scale={AbsoluteRatingScale}
                     max={starCount}
@@ -113,27 +98,29 @@ export const ReviewForm: FC<ReviewFormProps> = ({
                     value={description}
                     onChangeText={onDescriptionChange}
                     multiline
-                    containerStyle={styles.input}
-                    inputStyle={styles.reviewInput}
+                    style={styles.input}
+                    theme={{
+                        surface: {
+                            minHeight: { regular: 80, compact: 80 },
+                        },
+                    }}
                     maxLength={1200}
                 />
-            </Accordion>
-            <DropdownInput
-                ref={dropdownRef}
+            </CollapsiblePanel>
+            <ComboboxInput
                 label="Venue"
+                menuMount="inline"
                 minimumSearchLength={0}
-                textValue={venue}
-                onChangeText={onVenueChange}
+                inputValue={venue}
+                onInputChange={({ inputValue }) => onVenueChange(inputValue)}
                 maxSuggestionCount={3}
-                onSelect={(e) => {
-                    onVenueChange(e?.value ?? "");
-                    if (e?.value) {
-                        dropdownRef.current?.blur();
-                    }
+                onChange={({ value }) => {
+                    onVenueChange(value ?? "");
                 }}
-                selectedValue={venue}
-                containerStyle={styles.input}
+                value={venue}
+                style={styles.input}
                 clearButtonMode="while-editing"
+                allowsCustomValue
                 items={venueOptions.map((venue) => ({
                     value: venue,
                     label: venue,
@@ -144,8 +131,7 @@ export const ReviewForm: FC<ReviewFormProps> = ({
                 label="Company"
                 selectionMode="multi"
                 selection={company}
-                items={companyOptions}
-                containerStyle={styles.input}
+                style={styles.input}
                 onAdd={onCompanyPress}
             />
         </>
@@ -154,37 +140,26 @@ export const ReviewForm: FC<ReviewFormProps> = ({
 
 ReviewForm.displayName = "ReviewForm";
 
-const createStyles = ({
-    theme: { spacing, color, border },
-    styles: { toggleInput },
-}: ThemedStyles) => {
-    return StyleSheet.create({
+const createStyles = defineStyles(({ palette, theme }) => {
+    return {
         dateRow: {
-            marginBottom: spacing.medium,
+            marginBottom: palette.spacing.medium,
             flexDirection: "row",
             justifyContent: "space-between",
             alignItems: "center",
-            height: 34,
-        },
-        androidDatePicker: {
-            backgroundColor: color.foreground,
-            paddingVertical: spacing.tiny,
-            paddingHorizontal: spacing.small,
-            borderRadius: border.radius.regular,
+            minHeight: 34,
         },
         input: {
-            marginBottom: spacing.medium,
+            marginBottom: palette.spacing.medium,
         },
         reviewInputContainer: {
             marginLeft:
-                toggleInput.label.gap + toggleInput.indicator.size.regular,
-            marginBottom: spacing.medium,
-        },
-        reviewInput: {
-            minHeight: 80,
+                theme.toggleInput.label.gap +
+                theme.toggleInput.indicator.surfaceSize.regular,
+            marginBottom: palette.spacing.medium,
         },
         rating: {
-            marginVertical: spacing.medium,
+            marginVertical: palette.spacing.medium,
         },
-    });
-};
+    };
+});

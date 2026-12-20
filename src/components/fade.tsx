@@ -1,6 +1,6 @@
 import { type FC, useMemo } from "react";
 import type { StyleProp, ViewStyle } from "react-native";
-import { useTheme } from "@reillymc/react-native-components";
+import { usePalette } from "@reillymc/react-native-components/theme";
 import { Canvas, LinearGradient, Rect, vec } from "@shopify/react-native-skia";
 
 import { useColorScheme } from "@/hooks";
@@ -23,10 +23,10 @@ export const Fade: FC<FadeProps> = ({
     color,
     style,
 }) => {
-    const { theme } = useTheme();
+    const palette = usePalette();
     const scheme = useColorScheme();
 
-    const gradientColor = color ?? theme.color.background;
+    const gradientColor = color ?? (palette.color.background as string);
 
     const start = useMemo(() => {
         switch (direction) {

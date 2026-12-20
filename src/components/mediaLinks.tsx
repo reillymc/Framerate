@@ -1,19 +1,16 @@
 import { type FC, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, View } from "react-native";
 import {
     openBrowserAsync,
     WebBrowserPresentationStyle,
 } from "expo-web-browser";
-import {
-    Text,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { Text } from "@reillymc/react-native-components/typography";
 import { SvgCssUri } from "react-native-svg/css";
 
 import type { MediaType } from "@/constants/mediaTypes";
 import { useColorScheme } from "@/hooks";
 import type { MediaExternalLink } from "@/modules/meta";
+import { defineStyles, useStyles } from "@/theme";
 
 interface MediaLinksProps
     extends Pick<
@@ -27,7 +24,7 @@ export const MediaLinks: FC<MediaLinksProps> = ({
     mediaExternalLinks,
     ...props
 }) => {
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
 
     if (!mediaExternalLinks?.length) return null;
 
@@ -42,17 +39,16 @@ export const MediaLinks: FC<MediaLinksProps> = ({
     );
 };
 
-const createStyles = ({ theme: { spacing } }: ThemedStyles) =>
-    StyleSheet.create({
-        linksContainer: {
-            marginTop: spacing.large,
-            justifyContent: "center",
-            flexDirection: "row",
-            alignItems: "center",
-            gap: spacing.medium,
-            height: 50,
-        },
-    });
+const createStyles = defineStyles(({ palette }) => ({
+    linksContainer: {
+        marginTop: palette.spacing.large,
+        justifyContent: "center",
+        flexDirection: "row",
+        alignItems: "center",
+        gap: palette.spacing.medium,
+        height: 50,
+    },
+}));
 
 interface MediaLinkProps {
     linkDetails: MediaExternalLink;

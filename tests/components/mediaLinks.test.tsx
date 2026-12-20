@@ -6,6 +6,7 @@ import { fireEvent, render } from "@testing-library/react-native";
 
 import { MediaLinks } from "@/components/mediaLinks";
 import { MediaType } from "@/constants/mediaTypes";
+import { AppThemeProvider } from "@/theme";
 
 jest.mock("expo-web-browser", () => ({
     ...jest.requireActual("expo-web-browser"),
@@ -17,32 +18,34 @@ describe("MediaLinks", () => {
         (openBrowserAsync as jest.Mock).mockClear();
     });
 
-    it("replaces link placeholders and calls openBrowserAsync", () => {
-        const { getByRole } = render(
-            <MediaLinks
-                mediaType={MediaType.Movie}
-                imdbId="tt001122"
-                tmdbId={12345}
-                seasonNumber={2}
-                episodeNumber={3}
-                mediaExternalLinks={[
-                    {
-                        name: "Example",
-                        enabled: true,
-                        icon: {
-                            uri: "https://example.com/icon.png",
-                            uriDark: "https://example.com/icon-dark.png",
+    it("replaces link placeholders and calls openBrowserAsync", async () => {
+        const { getByRole } = await render(
+            <AppThemeProvider>
+                <MediaLinks
+                    mediaType={MediaType.Movie}
+                    imdbId="tt001122"
+                    tmdbId={12345}
+                    seasonNumber={2}
+                    episodeNumber={3}
+                    mediaExternalLinks={[
+                        {
+                            name: "Example",
+                            enabled: true,
+                            icon: {
+                                uri: "https://example.com/icon.png",
+                                uriDark: "https://example.com/icon-dark.png",
+                            },
+                            links: {
+                                movie: "https://example.com/{{imdbId}}/{{tmdbId}}/{{seasonNumber}}/{{episodeNumber}}",
+                            },
                         },
-                        links: {
-                            movie: "https://example.com/{{imdbId}}/{{tmdbId}}/{{seasonNumber}}/{{episodeNumber}}",
-                        },
-                    },
-                ]}
-            />,
+                    ]}
+                />
+            </AppThemeProvider>,
         );
 
         const link = getByRole("link");
-        fireEvent.press(link);
+        await fireEvent.press(link);
 
         expect(openBrowserAsync).toHaveBeenCalledTimes(1);
         expect(openBrowserAsync).toHaveBeenCalledWith(
@@ -51,26 +54,28 @@ describe("MediaLinks", () => {
         );
     });
 
-    it("does not render a link when placeholders remain undefined", () => {
-        const { queryByRole } = render(
-            <MediaLinks
-                mediaType={MediaType.Movie}
-                imdbId="tt001122"
-                tmdbId={12345}
-                mediaExternalLinks={[
-                    {
-                        name: "Example",
-                        enabled: true,
-                        icon: {
-                            uri: "https://example.com/icon.png",
-                            uriDark: "https://example.com/icon-dark.png",
+    it("does not render a link when placeholders remain undefined", async () => {
+        const { queryByRole } = await render(
+            <AppThemeProvider>
+                <MediaLinks
+                    mediaType={MediaType.Movie}
+                    imdbId="tt001122"
+                    tmdbId={12345}
+                    mediaExternalLinks={[
+                        {
+                            name: "Example",
+                            enabled: true,
+                            icon: {
+                                uri: "https://example.com/icon.png",
+                                uriDark: "https://example.com/icon-dark.png",
+                            },
+                            links: {
+                                movie: "https://example.com/{{imdbId}}/{{tmdbId}}/{{seasonNumber}}/{{episodeNumber}}",
+                            },
                         },
-                        links: {
-                            movie: "https://example.com/{{imdbId}}/{{tmdbId}}/{{seasonNumber}}/{{episodeNumber}}",
-                        },
-                    },
-                ]}
-            />,
+                    ]}
+                />
+            </AppThemeProvider>,
         );
 
         expect(queryByRole("link")).toBeNull();

@@ -4,11 +4,17 @@ import { Stack } from "expo-router";
 
 import { useDefaultScreenOptions } from "@/hooks";
 
+// biome-ignore lint/style/useNamingConvention: expo unstable naming
+// biome-ignore lint/style/useComponentExportOnlyModules: expo convention
+export const unstable_settings = {
+    anchor: "index",
+};
+
 const MoviesStack: FC = () => {
     const screenOptions = useDefaultScreenOptions();
 
     return (
-        <Stack screenOptions={screenOptions} initialRouteName="index">
+        <Stack screenOptions={screenOptions}>
             <Stack.Screen name="index" />
             <Stack.Screen name="movie" />
             <Stack.Screen name="watches" />

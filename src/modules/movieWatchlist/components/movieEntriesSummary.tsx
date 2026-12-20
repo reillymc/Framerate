@@ -7,11 +7,9 @@ import {
     useRef,
 } from "react";
 import {
-    type CellRendererProps,
     type FlatList,
     type ListRenderItem,
     Pressable,
-    StyleSheet,
     useWindowDimensions,
 } from "react-native";
 import Animated, {
@@ -21,12 +19,8 @@ import Animated, {
 } from "react-native-reanimated";
 import { DeviceType, deviceType } from "expo-device";
 import Octicons from "@react-native-vector-icons/octicons/static";
-import {
-    Icon,
-    Text,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { Icon } from "@reillymc/react-native-components/icons";
+import { Text } from "@reillymc/react-native-components/typography";
 import {
     addMonths,
     endOfMonth,
@@ -40,8 +34,11 @@ import { Fade } from "@/components";
 import {
     AnimatedFlatList,
     type AnimatedFlatListProps,
+    type CellRendererProps,
 } from "@/components/animatedFlatList";
+import { POSTER_CONTEXT_MENU_CLEARANCE } from "@/constants/layout";
 import type { PosterProperties } from "@/hooks";
+import { defineStyles, useStyles } from "@/theme";
 
 import { MovieEntryConstants } from "../constants";
 import type { MovieWatchlistEntry } from "../models";
@@ -70,7 +67,7 @@ export const MovieEntriesSummary: FC<MovieEntriesSummaryProps> = ({
     renderItem: renderItemShell,
 }) => {
     const scrollValue = useSharedValue(0);
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
     const listRef = useRef<FlatList | null>(null);
     const { width } = useWindowDimensions();
 
@@ -163,6 +160,7 @@ export const MovieEntriesSummary: FC<MovieEntriesSummaryProps> = ({
                 ref={listRef}
                 data={filteredItems}
                 horizontal
+                pointerEvents="box-none"
                 onLayout={scrollToCurrentSection}
                 onScrollToIndexFailed={onScrollToIndexFailed}
                 getItemLayout={getItemLayout}
@@ -237,26 +235,26 @@ export const MovieEntriesSummary: FC<MovieEntriesSummaryProps> = ({
     );
 };
 
-const createStyles = ({ theme: { spacing } }: ThemedStyles) =>
-    StyleSheet.create({
-        list: {
-            paddingBottom: spacing.large,
-            paddingTop: spacing.tiny,
-        },
-        listContent: {
-            paddingLeft: spacing.pageHorizontal,
-        },
-        placeholderContainer: {
-            flex: 1,
-            justifyContent: "center",
-            alignItems: "center",
-            padding: spacing.large,
-            gap: spacing.medium,
-        },
-        footerContainer: {
-            flex: 1,
-            paddingRight: spacing.small,
-            justifyContent: "center",
-            alignItems: "center",
-        },
-    });
+const createStyles = defineStyles(({ palette, appTheme }) => ({
+    list: {
+        marginTop: -POSTER_CONTEXT_MENU_CLEARANCE,
+        paddingBottom: palette.spacing.large,
+    },
+    listContent: {
+        paddingLeft: appTheme.page.horizontal,
+        paddingTop: palette.spacing.tiny + POSTER_CONTEXT_MENU_CLEARANCE,
+    },
+    placeholderContainer: {
+        flex: 1,
+        justifyContent: "center",
+        alignItems: "center",
+        padding: palette.spacing.large,
+        gap: palette.spacing.medium,
+    },
+    footerContainer: {
+        flex: 1,
+        paddingRight: palette.spacing.small,
+        justifyContent: "center",
+        alignItems: "center",
+    },
+}));

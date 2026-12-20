@@ -1,23 +1,13 @@
 import { type FC, useRef, useState } from "react";
-import {
-    FlatList,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    View,
-} from "react-native";
+import { FlatList, Pressable, ScrollView, View } from "react-native";
 import type { SearchBarCommands } from "react-native-screens";
 import { Link, Stack, useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { Undefined } from "@reillymc/es-utils";
-import {
-    IconAction,
-    Tag,
-    Text,
-    type ThemedStyles,
-    useTheme,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { IconAction } from "@reillymc/react-native-components/actions";
+import { Tag } from "@reillymc/react-native-components/display";
+import { usePalette } from "@reillymc/react-native-components/theme";
+import { Text } from "@reillymc/react-native-components/typography";
 
 import {
     HeaderIconAction,
@@ -26,7 +16,7 @@ import {
     RecentSearchList,
     ResponsiveFlatList,
     ScreenLayout,
-    ScreenSection,
+    Section,
 } from "@/components";
 import { displayYear } from "@/helpers/dateHelper";
 import { usePosterDimensions } from "@/hooks";
@@ -45,12 +35,13 @@ import {
     useShowWatchlist,
 } from "@/modules/showWatchlist";
 import { useCurrentUserConfig } from "@/modules/user";
+import { defineStyles, useStyles } from "@/theme";
 
 const Shows: FC = () => {
     const { data: reviews } = useShowReviews();
 
-    const styles = useThemedStyles(createStyles, {});
-    const { theme } = useTheme();
+    const styles = useStyles(createStyles);
+    const palette = usePalette();
     const browsePoster = usePosterDimensions({
         size: "medium",
         teaseSpacing: true,
@@ -93,8 +84,8 @@ const Shows: FC = () => {
                             ref: searchRef,
                             placeholder: "Search shows",
                             hideWhenScrolling: false,
-                            barTintColor: theme.color.inputBackground,
-                            tintColor: theme.color.secondary,
+                            barTintColor: palette.color.inset,
+                            tintColor: palette.color.secondary,
                             onChangeText: ({ nativeEvent }) =>
                                 setSearchValue(nativeEvent.text),
                             onFocus: () => setIsSearching(true),
@@ -118,7 +109,6 @@ const Shows: FC = () => {
                 searchValue ? (
                     <FlatList
                         data={results}
-                        contentContainerStyle={styles.searchList}
                         keyboardDismissMode="on-drag"
                         renderItem={({ item }) => {
                             const onWatchlist = watchlist?.entries?.some(
@@ -212,128 +202,134 @@ const Shows: FC = () => {
                 minColumnWidth={380}
                 ListHeaderComponent={
                     <>
-                        <ScreenSection
+                        <Section
                             title="Watchlist"
                             href={{ pathname: "/shows/watchlist" }}
-                        />
-                        <ShowUpNextList
-                            watchlist={watchlist}
-                            onAddWatch={(entry) =>
-                                router.navigate({
-                                    pathname: "/shows/editWatch",
-                                    params: {
-                                        showId: entry.showId,
-                                    },
-                                })
-                            }
-                            onRemoveWatchlist={deleteWatchlistEntry}
-                        />
-                        <ScreenSection
+                        >
+                            <ShowUpNextList
+                                watchlist={watchlist}
+                                onAddWatch={(entry) =>
+                                    router.navigate({
+                                        pathname: "/shows/editWatch",
+                                        params: {
+                                            showId: entry.showId,
+                                        },
+                                    })
+                                }
+                                onRemoveWatchlist={deleteWatchlistEntry}
+                            />
+                        </Section>
+                        <Section
                             title="Popular"
                             href={{ pathname: "/shows/browse" }}
-                        />
-                        <FlatList
-                            data={filteredPopularShows}
-                            horizontal
-                            contentContainerStyle={[
-                                styles.pageElement,
-                                styles.showsList,
-                            ]}
-                            snapToAlignment="start"
-                            showsHorizontalScrollIndicator={false}
-                            decelerationRate="fast"
-                            snapToInterval={browsePoster.interval}
-                            renderItem={({ item }) => {
-                                const onWatchlist = watchlist?.entries?.some(
-                                    ({ showId }) => showId === item.id,
-                                );
+                        >
+                            <FlatList
+                                data={filteredPopularShows}
+                                horizontal
+                                style={styles.posterList}
+                                contentContainerStyle={styles.pageElement}
+                                snapToAlignment="start"
+                                showsHorizontalScrollIndicator={false}
+                                decelerationRate="fast"
+                                snapToInterval={browsePoster.interval}
+                                renderItem={({ item }) => {
+                                    const onWatchlist =
+                                        watchlist?.entries?.some(
+                                            ({ showId }) => showId === item.id,
+                                        );
 
-                                return (
-                                    <Link
-                                        href={{
-                                            pathname: "/shows/show",
-                                            params: {
-                                                id: item.id,
-                                                name: item.name,
-                                                posterPath: item.posterPath,
-                                            },
-                                        }}
-                                        asChild
-                                    >
-                                        <Link.Menu title={item.name}>
-                                            <Link.MenuAction
-                                                title="Add Watch"
-                                                onPress={() =>
-                                                    router.push({
-                                                        pathname:
-                                                            "/shows/editWatch",
-                                                        params: {
-                                                            showId: item.id,
-                                                        },
-                                                    })
-                                                }
-                                                icon="plus"
-                                            />
-                                            <Link.MenuAction
-                                                title={
-                                                    onWatchlist
-                                                        ? "Remove from Watchlist"
-                                                        : "Add to Watchlist"
-                                                }
-                                                onPress={() =>
-                                                    onWatchlist
-                                                        ? deleteWatchlistEntry({
-                                                              showId: item.id,
-                                                          })
-                                                        : saveWatchlistEntry({
-                                                              showId: item.id,
-                                                          })
-                                                }
-                                                icon={
-                                                    onWatchlist
-                                                        ? "eye.slash"
-                                                        : "eye"
-                                                }
-                                            />
-                                        </Link.Menu>
-                                        <Link.Trigger>
-                                            <Poster
-                                                key={item.id}
-                                                heading={item.name}
-                                                imageUri={item.posterPath}
-                                                {...browsePoster.configuration}
-                                                asLink
-                                            />
-                                        </Link.Trigger>
-                                        <Link.Preview />
-                                    </Link>
-                                );
-                            }}
-                        />
-                        <ScreenSection
+                                    return (
+                                        <Link
+                                            href={{
+                                                pathname: "/shows/show",
+                                                params: {
+                                                    id: item.id,
+                                                    name: item.name,
+                                                    posterPath: item.posterPath,
+                                                },
+                                            }}
+                                            asChild
+                                        >
+                                            <Link.Menu title={item.name}>
+                                                <Link.MenuAction
+                                                    title="Add Watch"
+                                                    onPress={() =>
+                                                        router.push({
+                                                            pathname:
+                                                                "/shows/editWatch",
+                                                            params: {
+                                                                showId: item.id,
+                                                            },
+                                                        })
+                                                    }
+                                                    icon="plus"
+                                                />
+                                                <Link.MenuAction
+                                                    title={
+                                                        onWatchlist
+                                                            ? "Remove from Watchlist"
+                                                            : "Add to Watchlist"
+                                                    }
+                                                    onPress={() =>
+                                                        onWatchlist
+                                                            ? deleteWatchlistEntry(
+                                                                  {
+                                                                      showId: item.id,
+                                                                  },
+                                                              )
+                                                            : saveWatchlistEntry(
+                                                                  {
+                                                                      showId: item.id,
+                                                                  },
+                                                              )
+                                                    }
+                                                    icon={
+                                                        onWatchlist
+                                                            ? "eye.slash"
+                                                            : "eye"
+                                                    }
+                                                />
+                                            </Link.Menu>
+                                            <Link.Trigger>
+                                                <Poster
+                                                    key={item.id}
+                                                    heading={item.name}
+                                                    imageUri={item.posterPath}
+                                                    {...browsePoster.configuration}
+                                                    asLink
+                                                />
+                                            </Link.Trigger>
+                                            <Link.Preview />
+                                        </Link>
+                                    );
+                                }}
+                            />
+                        </Section>
+                        <Section
                             title="Collections"
                             href={{ pathname: "/shows/collections" }}
-                        />
-                        <ScrollView
-                            horizontal
-                            showsHorizontalScrollIndicator={false}
-                            contentContainerStyle={styles.collectionsList}
                         >
-                            {collections?.map(({ collectionId, name }) => (
-                                <Pressable
-                                    key={collectionId}
-                                    onPress={() =>
-                                        router.navigate({
-                                            pathname: "/shows/collection",
-                                            params: { collectionId },
-                                        })
-                                    }
-                                >
-                                    <Tag label={name} variant="light" />
-                                </Pressable>
-                            ))}
-                        </ScrollView>
-                        <ScreenSection
+                            <ScrollView
+                                horizontal
+                                showsHorizontalScrollIndicator={false}
+                                contentContainerStyle={styles.collectionsList}
+                            >
+                                {collections?.map(({ collectionId, name }) => (
+                                    <Pressable
+                                        key={collectionId}
+                                        onPress={() =>
+                                            router.navigate({
+                                                pathname: "/shows/collection",
+                                                params: { collectionId },
+                                            })
+                                        }
+                                    >
+                                        <Tag label={name} tone="light" />
+                                    </Pressable>
+                                ))}
+                            </ScrollView>
+                        </Section>
+                        <Section
                             title="My Watches"
                             href={{ pathname: "/shows/watches" }}
                         />
@@ -397,13 +393,13 @@ const Shows: FC = () => {
                         <Link href={{ pathname: "/shows/watches" }} asChild>
                             <IconAction
                                 iconSet={Octicons}
-                                containerStyle={styles.reviewFooter}
+                                style={styles.reviewFooter}
                                 iconName="chevron-right"
-                                iconPosition="right"
+                                iconPosition="end"
                                 label="All"
                             />
                         </Link>
-                    ) : null
+                    ) : undefined
                 }
             />
         </ScreenLayout>
@@ -412,30 +408,24 @@ const Shows: FC = () => {
 
 export default Shows;
 
-const createStyles = ({ theme: { spacing } }: ThemedStyles) =>
-    StyleSheet.create({
-        pageElement: {
-            paddingHorizontal: spacing.pageHorizontal,
-        },
-        showsList: {
-            marginBottom: spacing.small,
-            paddingTop: spacing.tiny,
-        },
-        reviewFooter: {
-            alignSelf: "flex-end",
-            paddingHorizontal: spacing.pageHorizontal,
-            marginBottom: spacing.pageBottom,
-        },
-        reviewsEmptyMessage: {
-            paddingHorizontal: spacing.pageHorizontal,
-            marginBottom: spacing.pageBottom,
-        },
-        searchList: {
-            paddingTop: spacing.small,
-            paddingBottom: spacing.pageBottom,
-        },
-        collectionsList: {
-            paddingHorizontal: spacing.pageHorizontal,
-            marginBottom: spacing.medium,
-        },
-    });
+const createStyles = defineStyles(({ palette, appTheme }) => ({
+    pageElement: {
+        paddingHorizontal: appTheme.page.horizontal,
+    },
+    posterList: {
+        overflow: "visible",
+    },
+    reviewFooter: {
+        alignSelf: "flex-end",
+        paddingHorizontal: appTheme.page.horizontal,
+        marginBottom: appTheme.page.bottom,
+    },
+    reviewsEmptyMessage: {
+        paddingHorizontal: appTheme.page.horizontal,
+        marginBottom: appTheme.page.bottom,
+    },
+    collectionsList: {
+        paddingHorizontal: appTheme.page.horizontal,
+        gap: palette.spacing.small,
+    },
+}));

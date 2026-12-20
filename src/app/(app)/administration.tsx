@@ -1,31 +1,29 @@
 import { type FC, useCallback, useState } from "react";
-import { Platform, ScrollView, StyleSheet, View } from "react-native";
+import { Platform, ScrollView, View } from "react-native";
 import { setStringAsync, setUrlAsync } from "expo-clipboard";
 import { Stack, useRouter } from "expo-router";
-import Octicons from "@react-native-vector-icons/octicons/static";
+import { Button } from "@reillymc/react-native-components/actions";
 import {
-    Button,
-    Text,
     TextInput,
-    type ThemedStyles,
     ToggleInput,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+} from "@reillymc/react-native-components/forms";
+import { Text } from "@reillymc/react-native-components/typography";
 
 import {
-    Accordion,
+    CollapsiblePanel,
     HeaderCloseAction,
     ScreenLayout,
     StatusIndicator,
 } from "@/components";
 import { useFramerateServices } from "@/hooks";
 import { useClientConfig, useSaveClientConfig } from "@/modules/meta";
+import { defineStyles, useStyles } from "@/theme";
 
 import app from "../../../app.json" with { type: "json" };
 
 const Profile: FC = () => {
     const router = useRouter();
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
     const { administration } = useFramerateServices();
     const { data: clientConfig } = useClientConfig();
     const { mutate: updateClientConfig } = useSaveClientConfig();
@@ -85,13 +83,13 @@ const Profile: FC = () => {
                         onChangeText={setEmail}
                         onFocus={() => setStatus("pending")}
                         onSubmitEditing={onGenerateLink}
-                        containerStyle={styles.sectionElement}
+                        style={styles.sectionElement}
                     />
                     <Button
                         label="Submit"
                         onPress={onGenerateLink}
                         disabled={!email || status === "loading"}
-                        containerStyle={styles.submitButton}
+                        style={styles.submitButton}
                     />
                     <StatusIndicator
                         error={
@@ -124,8 +122,6 @@ const Profile: FC = () => {
                         <View key={mediaLink.name} style={styles.linkContainer}>
                             <ToggleInput
                                 label={mediaLink.name}
-                                iconSet={Octicons}
-                                iconName="check-circle-fill"
                                 value={mediaLink.enabled}
                                 onChange={(value) => {
                                     const newLinks = [
@@ -146,35 +142,35 @@ const Profile: FC = () => {
                                     });
                                 }}
                             />
-                            <Accordion
+                            <CollapsiblePanel
                                 collapsed={!mediaLink.enabled}
                                 style={styles.linkLinksContainer}
                             >
                                 <TextInput
                                     label="Movie"
                                     disabled
-                                    containerStyle={styles.sectionElement}
+                                    style={styles.sectionElement}
                                     value={mediaLink.links.movie}
                                 />
                                 <TextInput
                                     label="Show"
                                     disabled
-                                    containerStyle={styles.sectionElement}
+                                    style={styles.sectionElement}
                                     value={mediaLink.links.show}
                                 />
                                 <TextInput
                                     label="Season"
                                     disabled
-                                    containerStyle={styles.sectionElement}
+                                    style={styles.sectionElement}
                                     value={mediaLink.links.season}
                                 />
                                 <TextInput
                                     label="Episode"
                                     disabled
-                                    containerStyle={styles.sectionElement}
+                                    style={styles.sectionElement}
                                     value={mediaLink.links.episode}
                                 />
-                            </Accordion>
+                            </CollapsiblePanel>
                         </View>
                     ))}
                 </View>
@@ -183,30 +179,29 @@ const Profile: FC = () => {
     );
 };
 
-const createStyles = ({ theme: { spacing } }: ThemedStyles) =>
-    StyleSheet.create({
-        container: {
-            paddingHorizontal: spacing.pageHorizontal,
-            paddingTop: spacing.pageTop,
-            paddingBottom: spacing.pageBottom,
-        },
-        section: {
-            marginLeft: spacing.medium,
-        },
-        sectionElement: {
-            marginTop: spacing.medium,
-        },
-        submitButton: {
-            marginTop: spacing.large,
-            marginBottom: spacing.large * 2,
-        },
-        linkContainer: {
-            marginTop: spacing.medium,
-        },
-        linkLinksContainer: {
-            marginBottom: spacing.large,
-            marginLeft: spacing.large,
-        },
-    });
+const createStyles = defineStyles(({ palette, appTheme }) => ({
+    container: {
+        paddingHorizontal: appTheme.page.horizontal,
+        paddingTop: appTheme.page.top,
+        paddingBottom: appTheme.page.bottom,
+    },
+    section: {
+        marginLeft: palette.spacing.medium,
+    },
+    sectionElement: {
+        marginTop: palette.spacing.medium,
+    },
+    submitButton: {
+        marginTop: palette.spacing.large,
+        marginBottom: palette.spacing.large * 2,
+    },
+    linkContainer: {
+        marginTop: palette.spacing.medium,
+    },
+    linkLinksContainer: {
+        marginBottom: palette.spacing.large,
+        marginLeft: palette.spacing.large,
+    },
+}));
 
 export default Profile;

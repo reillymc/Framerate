@@ -1,10 +1,13 @@
 import { useMemo } from "react";
 import { Platform } from "react-native";
 import type { NativeStackNavigationOptions } from "expo-router";
-import { useTheme } from "@reillymc/react-native-components";
+import { usePalette } from "@reillymc/react-native-components/theme";
+
+import { useAppTheme } from "@/theme";
 
 export const useDefaultScreenOptions = (): NativeStackNavigationOptions => {
-    const { theme } = useTheme();
+    const palette = usePalette();
+    const appTheme = useAppTheme();
 
     return useMemo(
         () => ({
@@ -13,22 +16,24 @@ export const useDefaultScreenOptions = (): NativeStackNavigationOptions => {
             headerTransparent: Platform.OS !== "android",
             headerShown: Platform.OS !== "web",
             headerLargeTitleStyle: {
-                fontFamily: theme.font.family.sans,
+                fontFamily: palette.font.family.sans,
             },
             headerBackTitleStyle: {
-                fontFamily: theme.font.family.sans,
+                fontFamily: palette.font.family.sans,
                 fontWeight: "800",
-                fontSize: theme.font.size.regular,
+                fontSize: palette.font.size.regular,
             },
             headerTitleStyle: {
-                fontFamily: theme.font.family.sans,
+                fontFamily: palette.font.family.sans,
                 fontWeight: "800",
             },
             contentStyle: {
                 paddingTop:
-                    Platform.OS === "web" ? 0 : theme.spacing.screenContentTop,
+                    Platform.OS === "web"
+                        ? 0
+                        : appTheme.header.screenContentTop,
             },
         }),
-        [theme],
+        [palette, appTheme],
     );
 };

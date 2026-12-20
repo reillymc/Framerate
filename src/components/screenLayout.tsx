@@ -2,16 +2,11 @@ import type { FC, ReactNode } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 import { Link, useRouter, useSegments } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
-import {
-    IconButton,
-    IconButtonBase,
-    type ThemedStyles,
-    useTheme,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { IconButton } from "@reillymc/react-native-components/actions";
 
 import { NAVIGATION_BAR_HEIGHT } from "@/constants/layout";
 import { useSession } from "@/modules/auth";
+import { defineStyles, useStyles } from "@/theme";
 
 import { Logo } from "./logo";
 
@@ -44,8 +39,7 @@ export const ScreenLayout: FC<ScreenLayoutProps> = ({
     options,
     isSearching,
 }) => {
-    const styles = useThemedStyles(createStyles, {});
-    const { theme } = useTheme();
+    const styles = useStyles(createStyles);
     const router = useRouter();
     const { session } = useSession();
 
@@ -98,27 +92,14 @@ export const ScreenLayout: FC<ScreenLayoutProps> = ({
                         <Logo withTitle />
                     </Link>
                     {session && (
-                        <IconButtonBase
+                        <IconButton
+                            accessibilityLabel="Profile"
                             iconSet={Octicons}
                             iconName="person"
                             onPress={() =>
                                 router.push({ pathname: "/profile" })
                             }
                             disabled={profileActive}
-                            style={
-                                profileActive
-                                    ? {
-                                          icon: {
-                                              color: {
-                                                  disabled: theme.color.border,
-                                                  enabled: theme.color.primary,
-                                                  pressed:
-                                                      theme.color.primaryLight,
-                                              },
-                                          },
-                                      }
-                                    : undefined
-                            }
                         />
                     )}
                 </View>
@@ -128,9 +109,10 @@ export const ScreenLayout: FC<ScreenLayoutProps> = ({
                     <View style={styles.modalBackdrop} />
                     <View style={styles.modalControlsContainer}>
                         <IconButton
+                            accessibilityLabel="Close"
                             iconSet={Octicons}
                             iconName="x-circle"
-                            containerStyle={{ margin: 20 }}
+                            style={{ margin: 20 }}
                             onPress={router.back}
                         />
                     </View>
@@ -146,38 +128,34 @@ export const ScreenLayout: FC<ScreenLayoutProps> = ({
     );
 };
 
-const createStyles = ({ theme: { color, spacing, border } }: ThemedStyles) =>
-    StyleSheet.create({
-        navigationBar: {
-            height: NAVIGATION_BAR_HEIGHT,
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
-            paddingHorizontal: spacing.large,
-            gap: spacing.medium,
-            borderBottomColor: color.border,
-            borderBottomWidth: border.width.regular,
-            backgroundColor: color.foreground,
-        },
-        body: {
-            flex: 1,
-            flexDirection: "row",
-            justifyContent: "center",
-        },
-        modalBackdrop: {
-            ...StyleSheet.absoluteFill,
-            backgroundColor: "#00000055",
-        },
-        modalControlsContainer: {
-            position: "absolute",
-            alignSelf: "center",
-            alignItems: "flex-end",
-            top: 140,
-            zIndex: 1,
-            width: 480,
-            maxWidth: "90%",
-        },
-        iconSelected: {
-            color: color.primary,
-        },
-    });
+const createStyles = defineStyles(({ palette }) => ({
+    navigationBar: {
+        height: NAVIGATION_BAR_HEIGHT,
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        paddingHorizontal: palette.spacing.large,
+        gap: palette.spacing.medium,
+        borderBottomColor: palette.color.border,
+        borderBottomWidth: palette.border.width.regular,
+        backgroundColor: palette.color.surface,
+    },
+    body: {
+        flex: 1,
+        flexDirection: "row",
+        justifyContent: "center",
+    },
+    modalBackdrop: {
+        ...StyleSheet.absoluteFill,
+        backgroundColor: "#00000055",
+    },
+    modalControlsContainer: {
+        position: "absolute",
+        alignSelf: "center",
+        alignItems: "flex-end",
+        top: 140,
+        zIndex: 1,
+        width: 480,
+        maxWidth: "90%",
+    },
+}));

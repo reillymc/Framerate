@@ -1,11 +1,7 @@
 import { type FC, useEffect, useState } from "react";
-import { ScrollView, StyleSheet } from "react-native";
+import { ScrollView } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import {
-    TextInput,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { TextInput } from "@reillymc/react-native-components/forms";
 
 import {
     HeaderCloseAction,
@@ -16,6 +12,7 @@ import {
     useSaveShowCollection,
     useShowCollection,
 } from "@/modules/showCollection";
+import { defineStyles, useStyles } from "@/theme";
 
 const EditCollection: FC = () => {
     const { collectionId } = useLocalSearchParams<{ collectionId: string }>();
@@ -25,7 +22,7 @@ const EditCollection: FC = () => {
     const { data: collection } = useShowCollection(collectionId);
     const { mutate: saveCollection } = useSaveShowCollection();
 
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
 
     const [name, setName] = useState<string>();
 
@@ -82,11 +79,10 @@ const EditCollection: FC = () => {
 
 export default EditCollection;
 
-const createStyles = ({ theme: { spacing } }: ThemedStyles) =>
-    StyleSheet.create({
-        container: {
-            paddingHorizontal: spacing.pageHorizontal,
-            paddingTop: spacing.pageTop,
-            paddingBottom: spacing.pageBottom * 2,
-        },
-    });
+const createStyles = defineStyles(({ appTheme }) => ({
+    container: {
+        paddingHorizontal: appTheme.page.horizontal,
+        paddingTop: appTheme.page.top,
+        paddingBottom: appTheme.page.bottom * 2,
+    },
+}));

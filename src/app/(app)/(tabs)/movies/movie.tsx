@@ -1,12 +1,8 @@
 import { type FC, useMemo } from "react";
-import { FlatList, StyleSheet, View } from "react-native";
+import { FlatList, View } from "react-native";
 import { Link, Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { Undefined } from "@reillymc/es-utils";
-import {
-    Text,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { Text } from "@reillymc/react-native-components/typography";
 
 import {
     MediaHeaderButtons,
@@ -34,6 +30,7 @@ import {
 } from "@/modules/movieWatchlist";
 import { RatingHistoryChart, ReviewTimelineItem } from "@/modules/review";
 import { useCurrentUserConfig } from "@/modules/user";
+import { defineStyles, useStyles } from "@/theme";
 
 const Movie: FC = () => {
     const { id: idParam, posterPath } = useLocalSearchParams<{
@@ -86,11 +83,9 @@ const Movie: FC = () => {
         .map((crew) => crew.name)
         .join(", ");
 
-    const styles = useThemedStyles(createStyles, {
-        props: {
-            posterWidth: heroPoster.interval,
-            posterHeight: heroPoster.height,
-        },
+    const styles = useStyles(createStyles, {
+        posterWidth: heroPoster.interval,
+        posterHeight: heroPoster.height,
     });
 
     return (
@@ -176,6 +171,10 @@ const Movie: FC = () => {
                 <CollectionAssociationList
                     associatedCollections={collectionsContainingMovie}
                     unassociatedCollections={collectionsNotContainingMovie}
+                    getCollectionHref={(collectionId) => ({
+                        pathname: "/movies/collection",
+                        params: { collectionId },
+                    })}
                     onSaveToCollection={(collectionId) => {
                         if (!movieId) return;
                         saveCollectionEntry({ collectionId, movieId });
@@ -228,6 +227,7 @@ const Movie: FC = () => {
                         <FlatList
                             horizontal
                             data={movie.credits.cast}
+                            style={styles.posterList}
                             contentContainerStyle={styles.castList}
                             snapToAlignment="start"
                             decelerationRate="fast"
@@ -258,25 +258,25 @@ const Movie: FC = () => {
 
 export default Movie;
 
-const createStyles = (
-    { theme: { color, spacing, border } }: ThemedStyles,
-    {
-        posterWidth,
-        posterHeight,
-    }: { posterWidth: number; posterHeight: number },
-) =>
-    StyleSheet.create({
+const createStyles = defineStyles(
+    (
+        { palette, appTheme, systems },
+        {
+            posterWidth,
+            posterHeight,
+        }: { posterWidth: number; posterHeight: number },
+    ) => ({
         container: {
-            paddingTop: spacing.pageTop,
-            paddingBottom: spacing.pageBottom,
-            backgroundColor: color.background,
-            borderRadius: border.radius.loose,
+            paddingTop: appTheme.page.top,
+            paddingBottom: appTheme.page.bottom,
+            backgroundColor: palette.color.background,
+            borderRadius: palette.border.radius.loose,
         },
         floatingPoster: {
             position: "absolute",
             top: -(posterHeight / (7 / 4)),
-            left: spacing.pageHorizontal + spacing.small,
-            shadowColor: color.shadow,
+            left: appTheme.page.horizontal + palette.spacing.small,
+            shadowColor: systems.shadow.color,
             shadowOffset: {
                 width: 0,
                 height: 2,
@@ -285,35 +285,35 @@ const createStyles = (
             shadowRadius: 5,
         },
         floatingTagline: {
-            left: spacing.pageHorizontal + posterWidth + spacing.medium,
-            top: -spacing.small,
+            left:
+                appTheme.page.horizontal + posterWidth + palette.spacing.medium,
+            top: -palette.spacing.small,
             width: "60%",
             height: 70,
             justifyContent: "center",
         },
-        collections: {
-            paddingTop: posterHeight * (1 / 4),
-            paddingHorizontal: spacing.pageHorizontal,
-            alignItems: "center",
-        },
         detailContent: {
-            paddingHorizontal: spacing.pageHorizontal,
+            paddingHorizontal: appTheme.page.horizontal,
         },
         list: {
-            marginTop: spacing.large,
+            marginTop: palette.spacing.large,
         },
         section: {
-            marginTop: spacing.large,
+            marginTop: palette.spacing.large,
+        },
+        posterList: {
+            overflow: "visible",
         },
         castList: {
-            marginTop: spacing.medium,
-            paddingHorizontal: spacing.pageHorizontal,
+            marginTop: palette.spacing.medium,
+            paddingHorizontal: appTheme.page.horizontal,
         },
         sectionHeading: {
-            marginTop: spacing.medium,
-            paddingHorizontal: spacing.pageHorizontal,
+            marginTop: palette.spacing.medium,
+            paddingHorizontal: appTheme.page.horizontal,
         },
         emphasis: {
             fontWeight: "600",
         },
-    });
+    }),
+);

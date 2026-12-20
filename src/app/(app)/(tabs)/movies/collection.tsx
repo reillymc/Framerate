@@ -1,14 +1,9 @@
 import type { FC } from "react";
-import { StyleSheet } from "react-native";
 import { FlatList, RefreshControl } from "react-native-gesture-handler";
 import { Link, Stack, useLocalSearchParams, useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
-import {
-    SwipeAction,
-    SwipeableContainer,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { SwipeAction } from "@reillymc/react-native-components/actions";
+import { SwipeActionContainer } from "@reillymc/react-native-components/layout";
 
 import {
     EmptyState,
@@ -21,10 +16,11 @@ import {
     useDeleteMovieCollectionEntry,
     useMovieCollection,
 } from "@/modules/movieCollection";
+import { defineStyles, useStyles } from "@/theme";
 
 const Collection: FC = () => {
     const { collectionId } = useLocalSearchParams<{ collectionId: string }>();
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
 
     const router = useRouter();
     const {
@@ -68,12 +64,18 @@ const Collection: FC = () => {
                 keyExtractor={(movie) => movie.movieId.toString()}
                 style={styles.list}
                 refreshControl={
-                    <RefreshControl refreshing={false} onRefresh={refetch} />
+                    <RefreshControl
+                        refreshing={false}
+                        onRefresh={() => {
+                            void refetch();
+                        }}
+                    />
                 }
                 renderItem={({ item }) => (
-                    <SwipeableContainer
-                        rightActions={[
+                    <SwipeActionContainer
+                        actions={[
                             <SwipeAction
+                                label="Delete"
                                 iconSet={Octicons}
                                 key="delete"
                                 iconName="dash"
@@ -142,7 +144,7 @@ const Collection: FC = () => {
                             </Link.Trigger>
                             <Link.Preview />
                         </Link>
-                    </SwipeableContainer>
+                    </SwipeActionContainer>
                 )}
             />
         </ScreenLayout>
@@ -151,9 +153,8 @@ const Collection: FC = () => {
 
 export default Collection;
 
-const createStyles = ({ theme: { color } }: ThemedStyles) =>
-    StyleSheet.create({
-        list: {
-            backgroundColor: color.background,
-        },
-    });
+const createStyles = defineStyles(({ palette }) => ({
+    list: {
+        backgroundColor: palette.color.background,
+    },
+}));

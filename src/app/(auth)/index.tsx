@@ -1,9 +1,8 @@
 import { type FC, useCallback, useEffect, useRef, useState } from "react";
 import {
     Platform,
-    type TextInput as rnTextInput,
     ScrollView,
-    StyleSheet,
+    type TextInputInstance,
     View,
 } from "react-native";
 import Animated, {
@@ -13,28 +12,26 @@ import Animated, {
 } from "react-native-reanimated";
 import { DeviceType, deviceType } from "expo-device";
 import { useRouter } from "expo-router";
+import { Action, Button } from "@reillymc/react-native-components/actions";
 import {
-    Action,
-    Button,
     FormContainer,
-    Text,
     TextInput,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+} from "@reillymc/react-native-components/forms";
+import { Text } from "@reillymc/react-native-components/typography";
 
 import { HostActions, Logo, ScreenLayout, StatusIndicator } from "@/components";
 import { WebPageLayout } from "@/constants/layout";
 import { useSession } from "@/modules/auth";
+import { defineStyles, useStyles } from "@/theme";
 
 const LoginScreen: FC = () => {
     const router = useRouter();
     const { signIn, error, host, clearError, isLoading, isSigningIn } =
         useSession();
 
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
 
-    const passwordRef = useRef<rnTextInput>(null);
+    const passwordRef = useRef<TextInputInstance>(null);
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -133,7 +130,7 @@ const LoginScreen: FC = () => {
                             variant="primary"
                             label="Login"
                             onPress={handleLogin}
-                            containerStyle={styles.confirmButton}
+                            style={styles.confirmButton}
                             disabled={
                                 !(email && password) || isLoading || isSigningIn
                             }
@@ -161,30 +158,29 @@ const LoginScreen: FC = () => {
 
 export default LoginScreen;
 
-const createStyles = ({ theme: { spacing } }: ThemedStyles) =>
-    StyleSheet.create({
-        container: {
-            ...WebPageLayout,
-            justifyContent: "flex-start",
-            paddingHorizontal: spacing.large,
-        },
-        logoContainer: {
-            paddingTop: "15%",
-        },
-        titleContainer: {
-            marginBottom: spacing.medium,
-            alignItems: "center",
-        },
-        signUpContainer: {
-            flexDirection: "row",
-            gap: spacing.tiny,
-            marginTop: spacing.large,
-            alignSelf: "center",
-        },
-        form: {
-            gap: spacing.medium,
-        },
-        confirmButton: {
-            marginTop: spacing.large,
-        },
-    });
+const createStyles = defineStyles(({ palette }) => ({
+    container: {
+        ...WebPageLayout,
+        justifyContent: "flex-start",
+        paddingHorizontal: palette.spacing.large,
+    },
+    logoContainer: {
+        paddingTop: "15%",
+    },
+    titleContainer: {
+        marginBottom: palette.spacing.medium,
+        alignItems: "center",
+    },
+    signUpContainer: {
+        flexDirection: "row",
+        gap: palette.spacing.tiny,
+        marginTop: palette.spacing.large,
+        alignSelf: "center",
+    },
+    form: {
+        gap: palette.spacing.medium,
+    },
+    confirmButton: {
+        marginTop: palette.spacing.large,
+    },
+}));

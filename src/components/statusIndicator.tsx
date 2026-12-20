@@ -1,13 +1,10 @@
 import { type FC, useMemo } from "react";
-import { StyleSheet, View } from "react-native";
+import { View } from "react-native";
 import Octicons from "@react-native-vector-icons/octicons/static";
-import {
-    Icon,
-    Text,
-    type ThemedStyles,
-    useTheme,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { Icon } from "@reillymc/react-native-components/icons";
+import { Text } from "@reillymc/react-native-components/typography";
+
+import { defineStyles, useAppTheme, useStyles } from "@/theme";
 
 interface StatusIndicatorProps {
     success?: string;
@@ -19,27 +16,30 @@ export const StatusIndicator: FC<StatusIndicatorProps> = ({
     error,
     success,
 }) => {
-    const styles = useThemedStyles(createStyles, {});
-    const { theme } = useTheme();
+    const styles = useStyles(createStyles);
+    const appTheme = useAppTheme();
 
     const { icon, color } = useMemo(() => {
         if (error) {
-            return { icon: "x-circle-fill" as const, color: theme.color.error };
+            return {
+                icon: "x-circle-fill" as const,
+                color: appTheme.status.error,
+            };
         }
         if (success) {
             return {
                 icon: "check-circle-fill" as const,
-                color: theme.color.success,
+                color: appTheme.status.success,
             };
         }
-        return { icon: "info" as const, color: theme.color.warning };
-    }, [error, success, theme.color]);
+        return { icon: "info" as const, color: appTheme.status.warning };
+    }, [error, success, appTheme.status]);
 
     if (!(error || success)) return null;
 
     return (
         <View style={styles.errorContainer}>
-            <Icon iconSet={Octicons} iconName={icon} style={{ color }} />
+            <Icon iconSet={Octicons} iconName={icon} theme={{ color }} />
             <Text variant="body" style={{ color }}>
                 {error || success}
             </Text>
@@ -47,11 +47,10 @@ export const StatusIndicator: FC<StatusIndicatorProps> = ({
     );
 };
 
-const createStyles = ({ theme: { spacing } }: ThemedStyles) =>
-    StyleSheet.create({
-        errorContainer: {
-            flexDirection: "row",
-            alignItems: "center",
-            gap: spacing.small,
-        },
-    });
+const createStyles = defineStyles(({ palette }) => ({
+    errorContainer: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: palette.spacing.small,
+    },
+}));

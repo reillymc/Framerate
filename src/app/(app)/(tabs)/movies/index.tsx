@@ -1,5 +1,5 @@
 import { type FC, useCallback, useRef, useState } from "react";
-import { FlatList, Platform, ScrollView, StyleSheet, View } from "react-native";
+import { FlatList, Platform, ScrollView, View } from "react-native";
 import Animated, {
     LinearTransition,
     ZoomInLeft,
@@ -9,14 +9,10 @@ import type { SearchBarCommands } from "react-native-screens";
 import { Link, Stack, useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { Undefined } from "@reillymc/es-utils";
-import {
-    IconAction,
-    Tag,
-    Text,
-    type ThemedStyles,
-    useTheme,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { IconAction } from "@reillymc/react-native-components/actions";
+import { Tag } from "@reillymc/react-native-components/display";
+import { usePalette } from "@reillymc/react-native-components/theme";
+import { Text } from "@reillymc/react-native-components/typography";
 
 import {
     HeaderIconAction,
@@ -25,7 +21,7 @@ import {
     RecentSearchList,
     ResponsiveFlatList,
     ScreenLayout,
-    ScreenSection,
+    Section,
 } from "@/components";
 import { displayYear } from "@/helpers/dateHelper";
 import { usePosterDimensions } from "@/hooks";
@@ -45,13 +41,14 @@ import {
 } from "@/modules/movieWatchlist";
 import { ReviewSummaryCard } from "@/modules/review";
 import { useCurrentUserConfig } from "@/modules/user";
+import { defineStyles, useStyles } from "@/theme";
 
 const Movies: FC = () => {
     const router = useRouter();
     const { data: reviews } = useMovieReviews();
 
-    const styles = useThemedStyles(createStyles, {});
-    const { theme } = useTheme();
+    const styles = useStyles(createStyles);
+    const palette = usePalette();
     const browsePoster = usePosterDimensions({
         size: "large",
         teaseSpacing: true,
@@ -103,8 +100,8 @@ const Movies: FC = () => {
                             ref: searchRef,
                             placeholder: "Search movies",
                             hideWhenScrolling: false,
-                            barTintColor: theme.color.inputBackground,
-                            tintColor: theme.color.secondary,
+                            barTintColor: palette.color.inset,
+                            tintColor: palette.color.secondary,
                             onChangeText: ({ nativeEvent }) =>
                                 setSearchValue(nativeEvent.text),
                             onFocus: () => setIsSearching(true),
@@ -128,7 +125,6 @@ const Movies: FC = () => {
                 searchValue ? (
                     <FlatList
                         data={results}
-                        contentContainerStyle={styles.searchList}
                         keyboardDismissMode="on-drag"
                         renderItem={({ item }) => {
                             const onWatchlist = watchlist?.entries?.some(
@@ -224,7 +220,7 @@ const Movies: FC = () => {
                 minColumnWidth={380}
                 ListHeaderComponent={
                     <>
-                        <ScreenSection
+                        <Section
                             title="Watchlist"
                             href={{ pathname: "/movies/watchlist" }}
                         >
@@ -309,18 +305,16 @@ const Movies: FC = () => {
                                     onPressDate={handlePressDate}
                                 />
                             </View>
-                        </ScreenSection>
-                        <ScreenSection
+                        </Section>
+                        <Section
                             title="Popular"
                             href={{ pathname: "/movies/browse" }}
                         >
                             <FlatList
                                 data={filteredPopularMovies}
                                 horizontal
-                                contentContainerStyle={[
-                                    styles.pageElement,
-                                    styles.moviesList,
-                                ]}
+                                style={styles.posterList}
+                                contentContainerStyle={styles.pageElement}
                                 snapToAlignment="start"
                                 showsHorizontalScrollIndicator={
                                     Platform.OS === "web"
@@ -405,8 +399,8 @@ const Movies: FC = () => {
                                     );
                                 }}
                             />
-                        </ScreenSection>
-                        <ScreenSection
+                        </Section>
+                        <Section
                             title="Collections"
                             href={{ pathname: "/movies/collections" }}
                         >
@@ -422,16 +416,17 @@ const Movies: FC = () => {
                                             pathname: "/movies/collection",
                                             params: { collectionId },
                                         }}
+                                        asChild
                                     >
                                         <Link.Trigger>
-                                            <Tag label={name} variant="light" />
+                                            <Tag label={name} tone="light" />
                                         </Link.Trigger>
                                         <Link.Preview />
                                     </Link>
                                 ))}
                             </ScrollView>
-                        </ScreenSection>
-                        <ScreenSection
+                        </Section>
+                        <Section
                             title="My Watches"
                             href={{ pathname: "/movies/watches" }}
                         />
@@ -497,13 +492,13 @@ const Movies: FC = () => {
                         <Link href={{ pathname: "/movies/watches" }} asChild>
                             <IconAction
                                 iconSet={Octicons}
-                                containerStyle={styles.reviewFooter}
+                                style={styles.reviewFooter}
                                 iconName="chevron-right"
-                                iconPosition="right"
+                                iconPosition="end"
                                 label="All"
                             />
                         </Link>
-                    ) : null
+                    ) : undefined
                 }
             />
         </ScreenLayout>
@@ -512,43 +507,36 @@ const Movies: FC = () => {
 
 export default Movies;
 
-const createStyles = ({ theme: { spacing } }: ThemedStyles) =>
-    StyleSheet.create({
-        pageElement: {
-            paddingHorizontal: spacing.pageHorizontal,
-        },
-        watchlistSectionContainer: {
-            flexDirection: "row",
-            marginRight: spacing.pageHorizontal,
-        },
-        watchlistSectionItem: {
-            width: "50%",
-        },
-        watchlistChart: {
-            flex: 1,
-            paddingTop: spacing.tiny,
-            paddingBottom: spacing.large - spacing.tiny,
-        },
-        moviesList: {
-            marginBottom: spacing.small,
-            paddingTop: spacing.tiny,
-        },
-        reviewFooter: {
-            alignSelf: "flex-end",
-            paddingHorizontal: spacing.pageHorizontal,
-            marginBottom: spacing.pageBottom,
-        },
-        reviewsEmptyMessage: {
-            paddingHorizontal: spacing.pageHorizontal,
-            marginBottom: spacing.pageBottom,
-        },
-        searchList: {
-            paddingTop: spacing.small,
-            paddingBottom: spacing.pageBottom,
-        },
-        collectionsList: {
-            paddingHorizontal: spacing.pageHorizontal,
-            marginBottom: spacing.medium,
-            gap: spacing.small,
-        },
-    });
+const createStyles = defineStyles(({ palette, appTheme }) => ({
+    pageElement: {
+        paddingHorizontal: appTheme.page.horizontal,
+    },
+    watchlistSectionContainer: {
+        flexDirection: "row",
+        marginRight: appTheme.page.horizontal,
+    },
+    watchlistSectionItem: {
+        width: "50%",
+    },
+    watchlistChart: {
+        flex: 1,
+        paddingTop: palette.spacing.tiny,
+        paddingBottom: palette.spacing.large - palette.spacing.tiny,
+    },
+    posterList: {
+        overflow: "visible",
+    },
+    reviewFooter: {
+        alignSelf: "flex-end",
+        paddingHorizontal: appTheme.page.horizontal,
+        marginBottom: appTheme.page.bottom,
+    },
+    reviewsEmptyMessage: {
+        paddingHorizontal: appTheme.page.horizontal,
+        marginBottom: appTheme.page.bottom,
+    },
+    collectionsList: {
+        paddingHorizontal: appTheme.page.horizontal,
+        gap: palette.spacing.small,
+    },
+}));

@@ -1,13 +1,10 @@
 import type { FC } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, View } from "react-native";
 import type { Tabs } from "expo-router";
-import {
-    Text,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { Text } from "@reillymc/react-native-components/typography";
 
 import { NAVIGATION_BAR_HEIGHT } from "@/constants/layout";
+import { defineStyles, useStyles } from "@/theme";
 
 type CustomTabBarProps = Parameters<
     NonNullable<Parameters<typeof Tabs>[0]["tabBar"]>
@@ -16,9 +13,10 @@ type CustomTabBarProps = Parameters<
 export const CustomTabBar: FC<CustomTabBarProps> = ({
     state,
     descriptors,
-    navigation,
+    emitter,
+    navigateToTab,
 }) => {
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
 
     return (
         <View style={styles.tabBar}>
@@ -34,19 +32,19 @@ export const CustomTabBar: FC<CustomTabBarProps> = ({
                 const isFocused = state.index === index;
 
                 const onPress = () => {
-                    const event = navigation.emit({
+                    const event = emitter.emit({
                         type: "tabPress",
                         target: route.key,
                         canPreventDefault: true,
                     });
 
                     if (!(isFocused || event.defaultPrevented)) {
-                        navigation.navigate(route.name, route.params);
+                        navigateToTab(route.key);
                     }
                 };
 
                 const onLongPress = () => {
-                    navigation.emit({
+                    emitter.emit({
                         type: "tabLongPress",
                         target: route.key,
                     });
@@ -81,21 +79,20 @@ export const CustomTabBar: FC<CustomTabBarProps> = ({
     );
 };
 
-const createStyles = ({ theme: { color, spacing } }: ThemedStyles) =>
-    StyleSheet.create({
-        tabBar: {
-            position: "absolute",
-            left: 290,
-            height: NAVIGATION_BAR_HEIGHT,
-            paddingTop: spacing.tiny,
-            flexDirection: "row",
-            justifyContent: "space-around",
-            alignItems: "center",
-            gap: spacing.medium,
-        },
-        tabLabelFocussed: {
-            color: color.primary,
-            textDecorationLine: "underline",
-            textDecorationStyle: "double",
-        },
-    });
+const createStyles = defineStyles(({ palette }) => ({
+    tabBar: {
+        position: "absolute",
+        left: 290,
+        height: NAVIGATION_BAR_HEIGHT,
+        paddingTop: palette.spacing.tiny,
+        flexDirection: "row",
+        justifyContent: "space-around",
+        alignItems: "center",
+        gap: palette.spacing.medium,
+    },
+    tabLabelFocussed: {
+        color: palette.color.primary,
+        textDecorationLine: "underline",
+        textDecorationStyle: "double",
+    },
+}));

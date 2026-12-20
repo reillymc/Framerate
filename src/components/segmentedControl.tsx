@@ -1,26 +1,33 @@
-import { useMemo } from "react";
-import RnSegmentedControl from "@react-native-segmented-control/segmented-control";
-import {
-    InputScaffold,
-    type InputScaffoldProps,
-    useTheme,
-    type ValueItem,
-} from "@reillymc/react-native-components";
+import { type ComponentType, useMemo } from "react";
+import RnSegmentedControl, {
+    type SegmentedControlProps,
+} from "@react-native-segmented-control/segmented-control";
+import type {
+    FieldComponentProps,
+    ValueItem,
+} from "@reillymc/react-native-components/forms";
+import { Field } from "@reillymc/react-native-components/forms";
+import { usePalette } from "@reillymc/react-native-components/theme";
 
-interface SegmentedControlProps<T extends string | number>
-    extends Pick<InputScaffoldProps, "label" | "containerStyle"> {
+interface SegmentedControlComponentProps<T extends string | number>
+    extends FieldComponentProps {
     options: ValueItem<T>[];
     value: T;
     onChange: (e: ValueItem<T>) => void;
 }
 
+// Workaround for the package's legacy typings which reference the removed
+// NativeMethods type from react-native.
+const TypedSegmentedControl =
+    RnSegmentedControl as unknown as ComponentType<SegmentedControlProps>;
+
 export const SegmentedControl = <T extends string | number>({
     options,
     value,
     onChange,
-    ...props
-}: SegmentedControlProps<T>) => {
-    const { theme, styles } = useTheme();
+    ...fieldProps
+}: SegmentedControlComponentProps<T>) => {
+    const palette = usePalette();
 
     const selectedIndex = useMemo(
         () => options.findIndex((option) => option.value === value),
@@ -28,22 +35,23 @@ export const SegmentedControl = <T extends string | number>({
     );
 
     return (
-        <InputScaffold {...props}>
-            <RnSegmentedControl
+        <Field {...fieldProps}>
+            <TypedSegmentedControl
+                enabled={!fieldProps.disabled}
                 values={options.map((option) => option.label)}
                 selectedIndex={selectedIndex}
                 fontStyle={{
-                    fontFamily: theme.font.family.sans,
-                    color: styles.inputBase.text.color.enabled as string,
+                    fontFamily: palette.font.family.sans,
+                    color: palette.color.foreground as string,
                 }}
-                tintColor={theme.color.background}
+                tintColor={palette.color.background as string}
                 activeFontStyle={{
-                    fontFamily: theme.font.family.sans,
+                    fontFamily: palette.font.family.sans,
                     fontWeight: "600",
-                    color: styles.inputBase.text.color.enabled as string,
+                    color: palette.color.foreground as string,
                 }}
                 style={{
-                    height: styles.inputBase.container.height.regular,
+                    height: fieldProps.variant === "compact" ? 36 : 48,
                 }}
                 onChange={({ nativeEvent }) => {
                     const value = options[nativeEvent.selectedSegmentIndex];
@@ -52,6 +60,6 @@ export const SegmentedControl = <T extends string | number>({
                     }
                 }}
             />
-        </InputScaffold>
+        </Field>
     );
 };

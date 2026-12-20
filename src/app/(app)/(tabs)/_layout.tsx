@@ -1,16 +1,22 @@
 import type { FC } from "react";
 import { Platform } from "react-native";
 import { Tabs, useSegments } from "expo-router";
-import { useTheme } from "@reillymc/react-native-components";
-import { NativeTabs } from "expo-router/unstable-native-tabs";
+import { usePalette } from "@reillymc/react-native-components/theme";
+import { NativeTabs } from "expo-router/native-tabs";
 
 import { CustomTabBar } from "@/components";
+
+// biome-ignore lint/style/useNamingConvention: expo unstable naming
+// biome-ignore lint/style/useComponentExportOnlyModules: expo convention
+export const unstable_settings = {
+    anchor: "movies",
+};
 
 const MAIN_TABS = ["movies", "shows", "browse"];
 
 const TabLayout: FC = () => {
     const segments = useSegments();
-    const { theme } = useTheme();
+    const palette = usePalette();
 
     const lastSegment = segments.at(-1);
 
@@ -21,7 +27,6 @@ const TabLayout: FC = () => {
             <Tabs
                 screenOptions={{ headerShown: false }}
                 tabBar={(props) => <CustomTabBar {...props} show={show} />}
-                initialRouteName="movies"
             >
                 <Tabs.Screen
                     name="movies"
@@ -40,7 +45,7 @@ const TabLayout: FC = () => {
     }
 
     return (
-        <NativeTabs iconColor={theme.color.primary}>
+        <NativeTabs iconColor={palette.color.primary}>
             <NativeTabs.Trigger name="movies">
                 <NativeTabs.Trigger.Icon sf="film" />
                 <NativeTabs.Trigger.Label>Movies</NativeTabs.Trigger.Label>

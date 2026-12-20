@@ -1,26 +1,23 @@
 import type { FC } from "react";
-import { Alert, RefreshControl, StyleSheet } from "react-native";
+import { Alert, RefreshControl } from "react-native";
 import { FlatList } from "react-native-gesture-handler";
 import { Link, Stack, useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
-import {
-    ListItem,
-    SwipeAction,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { SwipeAction } from "@reillymc/react-native-components/actions";
+import { ListItem } from "@reillymc/react-native-components/display";
 
 import { EmptyState, HeaderIconAction, ScreenLayout } from "@/components";
 import {
     useDeleteMovieCollection,
     useMovieCollections,
 } from "@/modules/movieCollection";
+import { defineStyles, useStyles } from "@/theme";
 
 const Collections: FC = () => {
     const router = useRouter();
     const { data: collections, isLoading, refetch } = useMovieCollections();
     const { mutate: deleteCollection } = useDeleteMovieCollection();
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
 
     const handleDeleteCollection = (collectionId: string) => {
         Alert.alert(
@@ -82,8 +79,9 @@ const Collections: FC = () => {
                         <Link.Trigger>
                             <ListItem
                                 heading={item.name}
-                                swipeActions={[
+                                actions={[
                                     <SwipeAction
+                                        label="Delete"
                                         iconSet={Octicons}
                                         key="delete"
                                         iconName="dash"
@@ -101,7 +99,12 @@ const Collections: FC = () => {
                     </Link>
                 )}
                 refreshControl={
-                    <RefreshControl refreshing={false} onRefresh={refetch} />
+                    <RefreshControl
+                        refreshing={false}
+                        onRefresh={() => {
+                            void refetch();
+                        }}
+                    />
                 }
             />
         </ScreenLayout>
@@ -110,10 +113,9 @@ const Collections: FC = () => {
 
 export default Collections;
 
-const createStyles = ({ theme: { spacing } }: ThemedStyles) =>
-    StyleSheet.create({
-        list: {
-            paddingTop: spacing.small,
-            paddingHorizontal: spacing.pageHorizontal,
-        },
-    });
+const createStyles = defineStyles(({ palette, appTheme }) => ({
+    list: {
+        paddingTop: palette.spacing.small,
+        paddingHorizontal: appTheme.page.horizontal,
+    },
+}));

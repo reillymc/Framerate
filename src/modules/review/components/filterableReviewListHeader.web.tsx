@@ -1,20 +1,15 @@
-import { StyleSheet, View } from "react-native";
+import { View } from "react-native";
 import Octicons from "@react-native-vector-icons/octicons/static";
-import {
-    IconAction,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { IconAction } from "@reillymc/react-native-components/actions";
 
 import {
     DropdownButton,
-    MenuDecorator,
-    MenuOption,
-    MenuOptionContentToggle,
+    type WebDropdownItem,
     WebDropdownMenu,
 } from "@/components/webDropdown";
 import { MediaType } from "@/constants/mediaTypes";
 import type { Company } from "@/modules/company";
+import { defineStyles, useStyles } from "@/theme";
 
 import { getRatingLabel } from "../helpers";
 import type { ReviewOrder, ReviewSort } from "../models";
@@ -54,7 +49,7 @@ export const FilterableReviewListHeader = ({
     onChangeSort,
     onChangeVenue,
 }: FilterableReviewListHeaderProps) => {
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
 
     const SortOptions: { value: ReviewSort; label: string }[] = [
         { value: "asc", label: "Ascending" },
@@ -77,6 +72,68 @@ export const FilterableReviewListHeader = ({
         },
     ];
 
+    const ratingLabel =
+        rating === undefined
+            ? "All Ratings"
+            : getRatingLabel(rating, starCount);
+    const venueLabel = venue ?? "All Venues";
+    const companyLabel = company
+        ? `${company.firstName} ${company.lastName}`
+        : "All Company";
+
+    const ratingItems: WebDropdownItem[] = [
+        ...starValueList.map((value) => ({
+            key: String(value),
+            label: getRatingLabel(value, starCount),
+            selected: rating === value,
+            onSelect: () =>
+                onChangeRating(rating === value ? undefined : value),
+        })),
+        {
+            key: "-1",
+            label: "No Rating",
+            selected: rating === -1,
+            onSelect: () => onChangeRating(rating === -1 ? undefined : -1),
+        },
+    ];
+
+    const venueItems: WebDropdownItem[] = [...venueOptions]
+        .sort((a, b) => a.localeCompare(b))
+        .map((value) => ({
+            key: value,
+            label: value,
+            selected: venue === value,
+            onSelect: () => onChangeVenue(venue === value ? undefined : value),
+        }));
+
+    const companyItems: WebDropdownItem[] = [...companyOptions]
+        .sort((a, b) => a.firstName.localeCompare(b.firstName))
+        .map(({ companyId, firstName, lastName }) => ({
+            key: companyId,
+            label: `${firstName} ${lastName}`,
+            selected: company?.companyId === companyId,
+            onSelect: () =>
+                onChangeCompany(
+                    company?.companyId === companyId ? undefined : companyId,
+                ),
+        }));
+
+    const sortItems: WebDropdownItem[] = [
+        ...OrderOptions.map(({ value, label }) => ({
+            key: `order-${value}`,
+            label,
+            selected: order === value,
+            onSelect: () => onChangeOrder(value),
+        })),
+        { key: "separator", type: "separator" },
+        ...SortOptions.map(({ value, label }) => ({
+            key: `sort-${value}`,
+            label,
+            selected: sort === value,
+            onSelect: () => onChangeSort(value),
+        })),
+    ];
+
     return (
         <View
             style={[
@@ -87,167 +144,62 @@ export const FilterableReviewListHeader = ({
         >
             <View style={styles.webFilterButtons}>
                 <WebDropdownMenu
-                    trigger={
-                        <DropdownButton
-                            label={
-                                rating === undefined
-                                    ? "All Ratings"
-                                    : getRatingLabel(rating, starCount)
-                            }
-                        />
-                    }
-                >
-                    {[
-                        ...starValueList.map((value) => (
-                            <MenuOption
-                                key={value}
-                                onSelect={() =>
-                                    onChangeRating(
-                                        rating === value ? undefined : value,
-                                    )
-                                }
-                            >
-                                <MenuOptionContentToggle
-                                    title={getRatingLabel(value, starCount)}
-                                    selected={rating === value}
-                                />
-                            </MenuOption>
-                        )),
-                        <MenuOption
-                            key="-1"
-                            onSelect={() =>
-                                onChangeRating(rating === -1 ? undefined : -1)
-                            }
-                        >
-                            <MenuOptionContentToggle
-                                title="No Rating"
-                                selected={rating === -1}
-                            />
-                        </MenuOption>,
-                    ]}
-                </WebDropdownMenu>
-                <WebDropdownMenu
-                    trigger={<DropdownButton label={venue ?? "All Venues"} />}
-                >
-                    {venueOptions
-                        .sort((a, b) => a.localeCompare(b))
-                        .map((value) => (
-                            <MenuOption
-                                key={value}
-                                onSelect={() =>
-                                    onChangeVenue(
-                                        venue === value ? undefined : value,
-                                    )
-                                }
-                            >
-                                <MenuOptionContentToggle
-                                    title={value}
-                                    selected={venue === value}
-                                />
-                            </MenuOption>
-                        ))}
-                </WebDropdownMenu>
-                <WebDropdownMenu
-                    trigger={
-                        <DropdownButton
-                            label={
-                                company
-                                    ? `${company.firstName} ${company.lastName}`
-                                    : "All Company"
-                            }
-                        />
-                    }
-                >
-                    {companyOptions
-                        .sort((a, b) => a.firstName.localeCompare(b.firstName))
-                        .map(({ companyId, firstName, lastName }) => (
-                            <MenuOption
-                                key={companyId}
-                                onSelect={() =>
-                                    onChangeCompany(
-                                        company?.companyId === companyId
-                                            ? undefined
-                                            : companyId,
-                                    )
-                                }
-                            >
-                                <MenuOptionContentToggle
-                                    title={`${firstName} ${lastName}`}
-                                    selected={company?.companyId === companyId}
-                                />
-                            </MenuOption>
-                        ))}
-                </WebDropdownMenu>
+                    accessibilityLabel={`Rating filter: ${ratingLabel}`}
+                    trigger={<DropdownButton label={ratingLabel} />}
+                    items={ratingItems}
+                />
+                {!!venueOptions.length && (
+                    <WebDropdownMenu
+                        accessibilityLabel={`Venue filter: ${venueLabel}`}
+                        trigger={<DropdownButton label={venueLabel} />}
+                        items={venueItems}
+                    />
+                )}
+                {!!companyOptions.length && (
+                    <WebDropdownMenu
+                        accessibilityLabel={`Company filter: ${companyLabel}`}
+                        trigger={<DropdownButton label={companyLabel} />}
+                        items={companyItems}
+                    />
+                )}
             </View>
             <WebDropdownMenu
+                accessibilityLabel="Sort and order reviews"
                 trigger={
                     <IconAction
                         iconSet={Octicons}
                         iconName="arrow-switch"
-                        containerStyle={[
-                            styles.sortIcon,
-                            { borderRadius: 8, padding: 20 },
-                        ]}
+                        style={[styles.sortIcon, styles.sortTrigger]}
                     />
                 }
-            >
-                {[
-                    ...OrderOptions.map(({ value, label }) => (
-                        <MenuOption
-                            key={value}
-                            onSelect={() => onChangeOrder(value)}
-                        >
-                            <MenuOptionContentToggle
-                                title={label}
-                                selected={order === value}
-                            />
-                        </MenuOption>
-                    )),
-                    <MenuDecorator key="separator">
-                        <View style={styles.separator} />
-                    </MenuDecorator>,
-                    ...SortOptions.map(({ value, label }) => (
-                        <MenuOption
-                            key={value}
-                            onSelect={() => onChangeSort(value)}
-                        >
-                            <MenuOptionContentToggle
-                                title={label}
-                                selected={sort === value}
-                            />
-                        </MenuOption>
-                    )),
-                ]}
-            </WebDropdownMenu>
+                items={sortItems}
+            />
         </View>
     );
 };
 
-const createStyles = ({ theme: { spacing, color, border } }: ThemedStyles) =>
-    StyleSheet.create({
-        pageElement: {
-            paddingHorizontal: spacing.pageHorizontal,
-        },
-        filterList: {
-            paddingBottom: spacing.medium,
-            gap: spacing.small,
-        },
-        webListHeader: {
-            flexDirection: "row",
-            justifyContent: "space-between",
-            alignItems: "center",
-        },
-        webFilterButtons: {
-            flexDirection: "row",
-            justifyContent: "space-between",
-        },
-        sortIcon: {
-            transform: [{ rotateZ: "90deg" }],
-        },
-        separator: {
-            height: 2,
-            width: "100%",
-            borderRadius: border.radius.tight,
-            backgroundColor: color.border,
-        },
-    });
+const createStyles = defineStyles(({ palette, appTheme }) => ({
+    pageElement: {
+        paddingHorizontal: appTheme.page.horizontal,
+    },
+    filterList: {
+        paddingBottom: palette.spacing.medium,
+        gap: palette.spacing.small,
+    },
+    webListHeader: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+    },
+    webFilterButtons: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+    },
+    sortIcon: {
+        transform: [{ rotateZ: "90deg" }],
+    },
+    sortTrigger: {
+        borderRadius: palette.border.radius.regular,
+        padding: palette.spacing.medium + palette.spacing.tiny,
+    },
+}));

@@ -6,23 +6,15 @@ import {
     useRef,
     useState,
 } from "react";
-import {
-    Platform,
-    type TextInput as rnTextInput,
-    StyleSheet,
-    View,
-} from "react-native";
+import { Platform, type TextInputInstance, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { Action, Button } from "@reillymc/react-native-components/actions";
 import {
-    Action,
-    Button,
     FormContainer,
-    Text,
     TextInput,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+} from "@reillymc/react-native-components/forms";
+import { Text } from "@reillymc/react-native-components/typography";
 
 import {
     HeaderCloseAction,
@@ -32,6 +24,7 @@ import {
 } from "@/components";
 import { WebPageLayout } from "@/constants/layout";
 import { useSession } from "@/modules/auth";
+import { defineStyles, useStyles } from "@/theme";
 
 const emailValidator = /^\S+@\S+\.\S+$/;
 
@@ -44,11 +37,11 @@ const RegisterScreen: FC = () => {
 
     const { register, error, isSigningIn, clearError, host } = useSession();
 
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
 
-    const firstNameRef = useRef<rnTextInput>(null);
-    const lastNameRef = useRef<rnTextInput>(null);
-    const passwordRef = useRef<rnTextInput>(null);
+    const firstNameRef = useRef<TextInputInstance>(null);
+    const lastNameRef = useRef<TextInputInstance>(null);
+    const passwordRef = useRef<TextInputInstance>(null);
 
     const [email, setEmail] = useState(emailParam ?? "");
     const [password, setPassword] = useState("");
@@ -123,8 +116,7 @@ const RegisterScreen: FC = () => {
                         keyboardType="email-address"
                         maxLength={60}
                         value={email}
-                        hasError={isEmailInvalid}
-                        helpText={
+                        error={
                             isEmailInvalid
                                 ? "Please enter a valid email address"
                                 : undefined
@@ -184,7 +176,7 @@ const RegisterScreen: FC = () => {
                         label="Register"
                         variant="primary"
                         onPress={handleRegister}
-                        containerStyle={styles.confirmButton}
+                        style={styles.confirmButton}
                         disabled={!formValid}
                     />
                     {Platform.OS === "web" && (
@@ -208,37 +200,36 @@ const RegisterScreen: FC = () => {
 
 export default RegisterScreen;
 
-const createStyles = ({ theme: { spacing } }: ThemedStyles) =>
-    StyleSheet.create({
-        container: {
-            paddingBottom: "100%",
-            paddingHorizontal: spacing.large,
-            ...WebPageLayout,
-        },
-        form: {
-            paddingTop: Platform.OS === "web" ? undefined : spacing.medium,
-            gap: spacing.medium,
-        },
-        titleContainer: {
-            marginBottom: spacing.medium,
-            flexDirection: "row",
-            alignItems: "center",
-            gap: spacing.small,
-            justifyContent: "center",
-        },
-        nameInputContainer: {
-            flexDirection: "row",
-            gap: spacing.medium,
-        },
-        confirmButton: {
-            marginTop: spacing.large,
-            marginBottom: spacing.medium,
-        },
-        logInContainer: {
-            flexDirection: "row",
-            gap: spacing.tiny,
-            marginTop: spacing.large,
-            width: "100%",
-            alignSelf: "flex-start",
-        },
-    });
+const createStyles = defineStyles(({ palette }) => ({
+    container: {
+        paddingBottom: "100%",
+        paddingHorizontal: palette.spacing.large,
+        ...WebPageLayout,
+    },
+    form: {
+        paddingTop: Platform.OS === "web" ? undefined : palette.spacing.medium,
+        gap: palette.spacing.medium,
+    },
+    titleContainer: {
+        marginBottom: palette.spacing.medium,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: palette.spacing.small,
+        justifyContent: "center",
+    },
+    nameInputContainer: {
+        flexDirection: "row",
+        gap: palette.spacing.medium,
+    },
+    confirmButton: {
+        marginTop: palette.spacing.large,
+        marginBottom: palette.spacing.medium,
+    },
+    logInContainer: {
+        flexDirection: "row",
+        gap: palette.spacing.tiny,
+        marginTop: palette.spacing.large,
+        width: "100%",
+        alignSelf: "flex-start",
+    },
+}));

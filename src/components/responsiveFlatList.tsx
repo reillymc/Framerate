@@ -1,7 +1,8 @@
 import { useMemo } from "react";
 import { type FlatListProps, useWindowDimensions } from "react-native";
 import { FlatList } from "react-native-gesture-handler";
-import { useTheme } from "@reillymc/react-native-components";
+
+import { useAppTheme } from "@/theme";
 
 interface ResponsiveFlatListProps<ItemT>
     extends Omit<FlatListProps<ItemT>, "numColumns"> {
@@ -13,15 +14,15 @@ export const ResponsiveFlatList = <ItemT,>({
     ...props
 }: ResponsiveFlatListProps<ItemT>) => {
     const { width: screenWidth } = useWindowDimensions();
-    const { theme } = useTheme();
-    const gap = theme.spacing.pageHorizontal / 2;
+    const appTheme = useAppTheme();
+    const gap = appTheme.page.horizontal / 2;
 
     const columnCount = useMemo(() => {
         return Math.floor(
-            (screenWidth - theme.spacing.pageHorizontal * 2) /
+            (screenWidth - appTheme.page.horizontal * 2) /
                 (minColumnWidth + gap),
         );
-    }, [screenWidth, theme.spacing.pageHorizontal, minColumnWidth, gap]);
+    }, [screenWidth, appTheme.page.horizontal, minColumnWidth, gap]);
 
     return (
         <FlatList

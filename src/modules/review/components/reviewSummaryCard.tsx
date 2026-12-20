@@ -1,14 +1,11 @@
 import type { FC } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
-import {
-    Rating,
-    Text,
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { Pressable, View } from "react-native";
+import { Rating } from "@reillymc/react-native-components/display";
+import { Text } from "@reillymc/react-native-components/typography";
 
 import { Poster } from "@/components";
 import { usePosterDimensions } from "@/hooks";
+import { defineStyles, useStyles } from "@/theme";
 
 import { ratingToStars } from "../helpers";
 import { AbsoluteRatingScale, type Review } from "../models";
@@ -31,11 +28,9 @@ export const ReviewSummaryCard: FC<ReviewSummaryCardProps> = ({
     onPress,
 }) => {
     const { width } = usePosterDimensions({ size: "tiny" });
-    const styles = useThemedStyles(createStyles, {
-        props: {
-            starCount,
-            posterWidth: width,
-        },
+    const styles = useStyles(createStyles, {
+        starCount,
+        posterWidth: width,
     });
 
     const ratingDisplayValue = review.rating
@@ -72,12 +67,12 @@ export const ReviewSummaryCard: FC<ReviewSummaryCardProps> = ({
                     {review.rating && (
                         <Rating
                             value={review.rating}
-                            style={{
+                            theme={{
                                 icon: {
                                     size: Math.min(220 / starCount, 28),
                                 },
                             }}
-                            containerStyle={styles.stars}
+                            style={styles.stars}
                             max={starCount}
                             scale={AbsoluteRatingScale}
                         />
@@ -145,21 +140,21 @@ export const ReviewSummaryCard: FC<ReviewSummaryCardProps> = ({
     );
 };
 
-const createStyles = (
-    { theme: { spacing, border, color } }: ThemedStyles,
-    {
-        starCount,
-        posterWidth,
-    }: Pick<ReviewSummaryCardProps, "starCount"> & { posterWidth: number },
-) =>
-    StyleSheet.create({
+const createStyles = defineStyles(
+    (
+        { palette },
+        {
+            starCount,
+            posterWidth,
+        }: Pick<ReviewSummaryCardProps, "starCount"> & { posterWidth: number },
+    ) => ({
         container: {
             flex: 1,
-            marginTop: spacing.tiny,
-            marginBottom: spacing.small,
-            backgroundColor: color.foreground,
-            borderRadius: border.radius.loose,
-            padding: spacing.small,
+            marginTop: palette.spacing.tiny,
+            marginBottom: palette.spacing.small,
+            backgroundColor: palette.color.surface,
+            borderRadius: palette.border.radius.loose,
+            padding: palette.spacing.small,
         },
         topContainer: {
             flexDirection: "row",
@@ -167,15 +162,15 @@ const createStyles = (
         },
         headingContainer: {
             flex: 1,
-            gap: spacing.small,
-            marginLeft: spacing.small,
-            marginRight: spacing.tiny,
+            gap: palette.spacing.small,
+            marginLeft: palette.spacing.small,
+            marginRight: palette.spacing.tiny,
         },
         headingTitleContainer: {
             flexDirection: "row",
             alignItems: "flex-end",
             justifyContent: "space-between",
-            gap: spacing.small,
+            gap: palette.spacing.small,
         },
         title: {
             flexShrink: 1,
@@ -185,37 +180,37 @@ const createStyles = (
             justifyContent: starCount >= 10 ? "space-between" : "flex-start",
         },
         body: {
-            marginTop: spacing.small,
+            marginTop: palette.spacing.small,
             flexDirection: "row",
         },
         bodyDecoration: {
             width: posterWidth + 2,
             paddingHorizontal: 1,
-            marginRight: spacing.tiny,
+            marginRight: palette.spacing.tiny,
             alignItems: "center",
         },
         numericRating: {
-            color: color.textSecondary,
+            color: palette.color.mutedForeground,
         },
         description: {
             flexShrink: 1,
-            marginLeft: spacing.tiny,
+            marginLeft: palette.spacing.tiny,
         },
         informationSection: {
             flexDirection: "row",
             alignItems: "center",
             justifyContent: "space-between",
-            marginTop: spacing.medium,
-            marginBottom: spacing.small,
-            marginLeft: spacing.small,
-            marginRight: spacing.tiny,
+            marginTop: palette.spacing.medium,
+            marginBottom: palette.spacing.small,
+            marginLeft: palette.spacing.small,
+            marginRight: palette.spacing.tiny,
         },
         compactInformationSection: {
             flexDirection: "row",
             alignItems: "center",
             justifyContent: "space-between",
-            marginTop: spacing.small,
-            marginRight: spacing.tiny,
+            marginTop: palette.spacing.small,
+            marginRight: palette.spacing.tiny,
         },
         altInformationInnerContainer: {
             flexDirection: "row",
@@ -224,7 +219,8 @@ const createStyles = (
         },
         altRating: {
             width: 40,
-            marginRight: spacing.small,
+            marginRight: palette.spacing.small,
             marginBottom: -3,
         },
-    });
+    }),
+);

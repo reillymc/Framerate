@@ -10,19 +10,16 @@ import { Platform, SectionList, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import Octicons from "@react-native-vector-icons/octicons/static";
-import {
-    SwipeAction,
-    SwipeableContainer,
-    Text,
-    type ThemedStyles,
-    useTheme,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
+import { SwipeAction } from "@reillymc/react-native-components/actions";
+import { ListItem } from "@reillymc/react-native-components/display";
+import { usePalette } from "@reillymc/react-native-components/theme";
+import { Text } from "@reillymc/react-native-components/typography";
 
-import { PosterCard } from "@/components";
+import { Poster } from "@/components";
 import { displayFullNumeric } from "@/helpers/dateHelper";
 import { getItemLayout } from "@/helpers/getItemLayout";
 import { usePosterDimensions } from "@/hooks";
+import { defineStyles, useStyles } from "@/theme";
 
 import { getGroupedEntries } from "../helpers";
 import type { MovieWatchlistEntry } from "../models";
@@ -87,20 +84,24 @@ export const SectionedMovieEntryList: FC<SectionedMovieEntryListProps> = ({
 }) => {
     const listRef = useRef<SectionList<MovieWatchlistEntry> | null>(null);
     const { top } = useSafeAreaInsets();
-    const { theme } = useTheme();
+    const palette = usePalette();
     const { height } = usePosterDimensions({ size: "tiny" });
+    const itemHeight = useMemo(
+        () => height + palette.spacing.medium,
+        [height, palette.spacing.medium],
+    );
 
-    const styles = useThemedStyles(createStyles, { props: { top } });
+    const styles = useStyles(createStyles, { top });
 
     const sectionData = useMemo(() => getGroupedEntries(entries), [entries]);
 
     const getItemHeight = useMemo(() => {
         return getItemLayout<MovieWatchlistEntry>({
-            getItemHeight: height + theme.spacing.large,
+            getItemHeight: itemHeight,
             getSectionHeaderHeight: SECTION_HEADER_HEIGHT,
             getSectionFooterHeight: SECTION_FOOTER_HEIGHT,
         });
-    }, [height, theme.spacing.large]);
+    }, [itemHeight]);
 
     const scrollToCurrentSection = useCallback(() => {
         if (!(listRef.current && sectionData.length)) return;
@@ -157,19 +158,46 @@ export const SectionedMovieEntryList: FC<SectionedMovieEntryListProps> = ({
             )}
             stickySectionHeadersEnabled
             renderItem={({ item, section }) =>
-                // TODO: refactor
                 renderItem({
                     item,
                     children: (
-                        <PosterCard
+                        <ListItem
                             heading={item.title}
-                            imageUri={item.posterPath}
-                            subHeading={formatItemDate(
-                                item.releaseDate,
-                                section.yearTitle === "Older",
-                            )}
-                            asLink
-                            height={height + theme.spacing.large}
+                            content={
+                                <Text variant="caption">
+                                    {formatItemDate(
+                                        item.releaseDate,
+                                        section.yearTitle === "Older",
+                                    )}
+                                </Text>
+                            }
+                            avatar={
+                                <Poster
+                                    imageUri={item.posterPath}
+                                    size="tiny"
+                                    asLink
+                                    removeMargin
+                                />
+                            }
+                            corners="square"
+                            actions={[
+                                <SwipeAction
+                                    label="Remove"
+                                    iconSet={Octicons}
+                                    key="delete"
+                                    iconName="dash"
+                                    onPress={() => {
+                                        onDeleteEntry(item.movieId);
+                                    }}
+                                    variant="destructive"
+                                />,
+                            ]}
+                            style={{ height: itemHeight }}
+                            theme={{
+                                surface: {
+                                    backgroundColor: palette.color.background,
+                                },
+                            }}
                         />
                     ),
                 })
@@ -185,23 +213,6 @@ export const SectionedMovieEntryList: FC<SectionedMovieEntryListProps> = ({
                     >{`${entries.length} items on watchlist`}</Text>
                 </View>
             }
-            CellRendererComponent={({ item, children }) => (
-                <SwipeableContainer
-                    rightActions={[
-                        <SwipeAction
-                            iconSet={Octicons}
-                            key="delete"
-                            iconName="dash"
-                            onPress={() => {
-                                onDeleteEntry(item.movieId);
-                            }}
-                            variant="destructive"
-                        />,
-                    ]}
-                >
-                    {children}
-                </SwipeableContainer>
-            )}
             keyExtractor={(item) => item.movieId.toString()}
             contentInsetAdjustmentBehavior="automatic"
             contentInset={
@@ -212,48 +223,40 @@ export const SectionedMovieEntryList: FC<SectionedMovieEntryListProps> = ({
     );
 };
 
-const createStyles = (
-    { theme: { spacing, color }, styles: { text } }: ThemedStyles,
-    { top }: { top: number },
-) =>
-    StyleSheet.create({
+const createStyles = defineStyles(
+    ({ palette, appTheme, theme }, { top }: { top: number }) => ({
         container: {
-            paddingBottom: spacing.large,
-            backgroundColor: color.background,
+            paddingBottom: palette.spacing.large,
+            backgroundColor: palette.color.background,
         },
         sectionHeaderContainer: {
             flexDirection: "row",
             justifyContent: "space-between",
             alignItems: "flex-end",
             height: SECTION_HEADER_HEIGHT,
-            paddingHorizontal: spacing.pageHorizontal,
+            paddingHorizontal: appTheme.page.horizontal,
             borderBottomWidth: 1,
-            borderBottomColor: color.border,
+            borderBottomColor: palette.color.border,
             backgroundColor:
-                Platform.OS === "android" ? color.foreground : undefined,
+                Platform.OS === "android" ? palette.color.surface : undefined,
         },
         sectionHeaderInnerContainer: {
             ...StyleSheet.absoluteFill,
-            backgroundColor: color.background,
+            backgroundColor: palette.color.background,
             opacity: 0.9,
         },
         yearHeading: {
-            lineHeight: text.font.display.size,
+            lineHeight: theme.text.font.display.size,
         },
         monthHeading: {
-            lineHeight: text.font.display.size,
+            lineHeight: theme.text.font.display.size,
         },
         headerContainer: {
             marginTop: -(top + HEADER_HEIGHT),
         },
         header: {
-            paddingHorizontal: spacing.pageHorizontal,
-            paddingTop: spacing.large,
+            paddingHorizontal: appTheme.page.horizontal,
+            paddingTop: palette.spacing.large,
         },
-        headerFade: {
-            position: "absolute",
-            bottom: 0,
-            left: 0,
-            right: 0,
-        },
-    });
+    }),
+);

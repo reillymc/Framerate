@@ -1,11 +1,7 @@
 import { type FC, useEffect, useMemo, useState } from "react";
-import { ScrollView, StyleSheet } from "react-native";
+import { ScrollView } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { Undefined } from "@reillymc/es-utils";
-import {
-    type ThemedStyles,
-    useThemedStyles,
-} from "@reillymc/react-native-components";
 
 import { HeaderCloseAction, HeaderDoneAction } from "@/components";
 import { formatForSave } from "@/helpers/dateHelper";
@@ -14,6 +10,7 @@ import { useCompany } from "@/modules/company";
 import { ReviewForm } from "@/modules/review";
 import { useSaveSeasonReview, useSeasonReview } from "@/modules/seasonReview";
 import { useCurrentUserConfig } from "@/modules/user";
+import { defineStyles, useStyles } from "@/theme";
 
 const EditReview: FC = () => {
     const {
@@ -39,7 +36,7 @@ const EditReview: FC = () => {
     const { data: company = [] } = useCompany();
     const { mutate: saveReview } = useSaveSeasonReview();
 
-    const styles = useThemedStyles(createStyles, {});
+    const styles = useStyles(createStyles);
 
     const [includeDate, setIncludeDate] = useState(true);
     const [includeReview, setIncludeReview] = useState(true);
@@ -129,7 +126,6 @@ const EditReview: FC = () => {
                 contentContainerStyle={styles.container}
             >
                 <ReviewForm
-                    companyOptions={companyItems}
                     rating={rating}
                     includeReview={includeReview}
                     includeDate={includeDate}
@@ -154,14 +150,10 @@ const EditReview: FC = () => {
 
 export default EditReview;
 
-const createStyles = ({ theme: { spacing } }: ThemedStyles) =>
-    StyleSheet.create({
-        headerAction: {
-            marginHorizontal: spacing.navigationActionHorizontal,
-        },
-        container: {
-            paddingHorizontal: spacing.pageHorizontal,
-            paddingTop: spacing.pageTop,
-            paddingBottom: spacing.pageBottom * 2,
-        },
-    });
+const createStyles = defineStyles(({ appTheme }) => ({
+    container: {
+        paddingHorizontal: appTheme.page.horizontal,
+        paddingTop: appTheme.page.top,
+        paddingBottom: appTheme.page.bottom * 2,
+    },
+}));
