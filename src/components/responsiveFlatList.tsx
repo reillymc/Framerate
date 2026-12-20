@@ -1,7 +1,8 @@
 import { useMemo } from "react";
-import { type FlatListProps, useWindowDimensions } from "react-native";
+import type { FlatListProps } from "react-native";
 import { FlatList } from "react-native-gesture-handler";
 
+import { usePageWidth } from "@/hooks";
 import { useAppTheme } from "@/theme";
 
 interface ResponsiveFlatListProps<ItemT>
@@ -13,7 +14,7 @@ export const ResponsiveFlatList = <ItemT,>({
     minColumnWidth,
     ...props
 }: ResponsiveFlatListProps<ItemT>) => {
-    const { width: screenWidth } = useWindowDimensions();
+    const screenWidth = usePageWidth();
     const appTheme = useAppTheme();
     const gap = appTheme.page.horizontal / 2;
 

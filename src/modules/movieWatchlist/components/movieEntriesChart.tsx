@@ -1,10 +1,5 @@
 import { type FC, useCallback, useMemo } from "react";
-import {
-    type StyleProp,
-    useWindowDimensions,
-    View,
-    type ViewStyle,
-} from "react-native";
+import { type StyleProp, View, type ViewStyle } from "react-native";
 import { useAnimatedReaction } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { DeviceType, deviceType } from "expo-device";
@@ -19,7 +14,7 @@ import {
 } from "date-fns";
 import { Bar, CartesianChart, useChartPressState } from "victory-native";
 
-import { useColorScheme } from "@/hooks";
+import { useColorScheme, usePageWidth } from "@/hooks";
 import { useAppTheme } from "@/theme";
 
 import { FontResources } from "../../../../assets/fonts";
@@ -49,7 +44,7 @@ export const MovieEntriesChart: FC<MovieEntriesChartProps> = ({
     const appTheme = useAppTheme();
     const font = useFont(FontResources.dosis, palette.font.size.tiny);
     const scheme = useColorScheme();
-    const { width } = useWindowDimensions();
+    const width = usePageWidth();
     font?.setEmbolden(true);
 
     const { state } = useChartPressState({

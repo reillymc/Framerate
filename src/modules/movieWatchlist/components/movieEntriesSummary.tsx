@@ -6,12 +6,7 @@ import {
     useMemo,
     useRef,
 } from "react";
-import {
-    type FlatList,
-    type ListRenderItem,
-    Pressable,
-    useWindowDimensions,
-} from "react-native";
+import { type FlatList, type ListRenderItem, Pressable } from "react-native";
 import Animated, {
     type StyleProps,
     useAnimatedScrollHandler,
@@ -37,7 +32,7 @@ import {
     type CellRendererProps,
 } from "@/components/animatedFlatList";
 import { POSTER_CONTEXT_MENU_CLEARANCE } from "@/constants/layout";
-import type { PosterProperties } from "@/hooks";
+import { type PosterProperties, usePageWidth } from "@/hooks";
 import { defineStyles, useStyles } from "@/theme";
 
 import { MovieEntryConstants } from "../constants";
@@ -69,7 +64,7 @@ export const MovieEntriesSummary: FC<MovieEntriesSummaryProps> = ({
     const scrollValue = useSharedValue(0);
     const styles = useStyles(createStyles);
     const listRef = useRef<FlatList | null>(null);
-    const { width } = useWindowDimensions();
+    const width = usePageWidth();
 
     const scrollHandler = useAnimatedScrollHandler((event) => {
         scrollValue.value = event.contentOffset.x;

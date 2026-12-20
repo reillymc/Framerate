@@ -6,6 +6,7 @@ export {
     useFramerateServices,
 } from "./useFramerateServices";
 export { useHealth } from "./useHealth";
+export { usePageWidth } from "./usePageWidth";
 export {
     PosterProperties,
     PosterSize,

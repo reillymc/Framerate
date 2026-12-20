@@ -11,6 +11,7 @@ import {
     TmdbImage,
 } from "@/components";
 import { MediaType } from "@/constants/mediaTypes";
+import { usePageWidth } from "@/hooks";
 import { useClientConfig } from "@/modules/meta";
 import { RatingHistoryChart, ReviewTimelineItem } from "@/modules/review";
 import { useSeason } from "@/modules/season";
@@ -42,7 +43,8 @@ const Season: FC = () => {
         Number.isSafeInteger(parsedSeasonNumber) && parsedSeasonNumber > 0
             ? parsedSeasonNumber
             : undefined;
-    const { fontScale, width } = useWindowDimensions();
+    const { fontScale } = useWindowDimensions();
+    const width = usePageWidth();
 
     const { configuration } = useCurrentUserConfig();
     const { data: clientConfig } = useClientConfig();
