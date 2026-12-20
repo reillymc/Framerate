@@ -171,6 +171,10 @@ const Movie: FC = () => {
                 <CollectionAssociationList
                     associatedCollections={collectionsContainingMovie}
                     unassociatedCollections={collectionsNotContainingMovie}
+                    getCollectionHref={(collectionId) => ({
+                        pathname: "/movies/collection",
+                        params: { collectionId },
+                    })}
                     onSaveToCollection={(collectionId) => {
                         if (!movieId) return;
                         saveCollectionEntry({ collectionId, movieId });

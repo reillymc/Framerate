@@ -1,5 +1,6 @@
 import type { FC } from "react";
-import { FlatList, StyleSheet } from "react-native";
+import { FlatList, Pressable, StyleSheet } from "react-native";
+import { type Href, Link } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { IconAction } from "@reillymc/react-native-components/actions";
 import { Tag } from "@reillymc/react-native-components/display";
@@ -13,6 +14,7 @@ export interface CollectionAssociationListProps {
     unassociatedCollections:
         | Array<{ collectionId: string; name: string }>
         | undefined;
+    getCollectionHref: (collectionId: string) => Href;
     onSaveToCollection: (collectionId: string) => void;
     onRemoveFromCollection: (collectionId: string) => void;
 }
@@ -20,6 +22,8 @@ export interface CollectionAssociationListProps {
 export const CollectionAssociationList: FC<CollectionAssociationListProps> = ({
     associatedCollections,
     unassociatedCollections,
+    getCollectionHref,
+    onRemoveFromCollection,
 }) => {
     const styles = useStyles(createStyles);
 
@@ -30,7 +34,25 @@ export const CollectionAssociationList: FC<CollectionAssociationListProps> = ({
             contentContainerStyle={styles.collections}
             data={associatedCollections}
             keyExtractor={(item) => item.collectionId}
-            renderItem={({ item }) => <Tag label={item.name} tone="light" />}
+            renderItem={({ item }) => (
+                <Link href={getCollectionHref(item.collectionId)} asChild>
+                    <Link.Menu title={item.name}>
+                        <Link.MenuAction
+                            title="Remove from collection"
+                            icon="trash"
+                            onPress={() =>
+                                onRemoveFromCollection(item.collectionId)
+                            }
+                        />
+                    </Link.Menu>
+                    <Link.Trigger>
+                        <Pressable>
+                            <Tag label={item.name} tone="light" />
+                        </Pressable>
+                    </Link.Trigger>
+                    <Link.Preview />
+                </Link>
+            )}
             ListFooterComponent={
                 unassociatedCollections?.length ? (
                     <IconAction

@@ -198,6 +198,10 @@ const Show: FC = () => {
                     <CollectionAssociationList
                         associatedCollections={collectionsContainingShow}
                         unassociatedCollections={collectionsNotContainingShow}
+                        getCollectionHref={(collectionId) => ({
+                            pathname: "/shows/collection",
+                            params: { collectionId },
+                        })}
                         onSaveToCollection={(collectionId) => {
                             if (!showId) return;
                             saveCollectionEntry({ collectionId, showId });
