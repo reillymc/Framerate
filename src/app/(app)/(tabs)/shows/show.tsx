@@ -150,7 +150,7 @@ const Show: FC = () => {
                         <FlatList
                             horizontal
                             data={show?.seasons}
-                            style={styles.seasonsList}
+                            style={[styles.posterList, styles.seasonsList]}
                             ListFooterComponent={<View style={{ width: 16 }} />}
                             keyExtractor={({ seasonNumber }) =>
                                 seasonNumber.toString()
@@ -253,6 +253,7 @@ const Show: FC = () => {
                         <FlatList
                             horizontal
                             data={show.credits.cast}
+                            style={styles.posterList}
                             contentContainerStyle={styles.castList}
                             snapToAlignment="start"
                             decelerationRate="fast"
@@ -326,6 +327,9 @@ const createStyles = (
         },
         pageContent: {
             marginTop: spacing.medium,
+        },
+        posterList: {
+            overflow: "visible",
         },
         seasonsList: {
             paddingTop: spacing.large,

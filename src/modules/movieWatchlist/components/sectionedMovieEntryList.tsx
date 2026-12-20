@@ -11,10 +11,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { SwipeAction } from "@reillymc/react-native-components/actions";
-import { SwipeActionContainer } from "@reillymc/react-native-components/layout";
+import { ListItem } from "@reillymc/react-native-components/display";
 import { Text } from "@reillymc/react-native-components/typography";
 
-import { PosterCard } from "@/components";
+import { Poster } from "@/components";
 import { displayFullNumeric } from "@/helpers/dateHelper";
 import { getItemLayout } from "@/helpers/getItemLayout";
 import { usePosterDimensions } from "@/hooks";
@@ -85,6 +85,10 @@ export const SectionedMovieEntryList: FC<SectionedMovieEntryListProps> = ({
     const { top } = useSafeAreaInsets();
     const theme = useAppTheme();
     const { height } = usePosterDimensions({ size: "tiny" });
+    const itemHeight = useMemo(
+        () => height + theme.spacing.medium,
+        [height, theme.spacing.medium],
+    );
 
     const styles = useStyles(createStyles, { top });
 
@@ -92,11 +96,11 @@ export const SectionedMovieEntryList: FC<SectionedMovieEntryListProps> = ({
 
     const getItemHeight = useMemo(() => {
         return getItemLayout<MovieWatchlistEntry>({
-            getItemHeight: height + theme.spacing.large,
+            getItemHeight: itemHeight,
             getSectionHeaderHeight: SECTION_HEADER_HEIGHT,
             getSectionFooterHeight: SECTION_FOOTER_HEIGHT,
         });
-    }, [height, theme.spacing.large]);
+    }, [itemHeight]);
 
     const scrollToCurrentSection = useCallback(() => {
         if (!(listRef.current && sectionData.length)) return;
@@ -153,19 +157,46 @@ export const SectionedMovieEntryList: FC<SectionedMovieEntryListProps> = ({
             )}
             stickySectionHeadersEnabled
             renderItem={({ item, section }) =>
-                // TODO: refactor
                 renderItem({
                     item,
                     children: (
-                        <PosterCard
+                        <ListItem
                             heading={item.title}
-                            imageUri={item.posterPath}
-                            subHeading={formatItemDate(
-                                item.releaseDate,
-                                section.yearTitle === "Older",
-                            )}
-                            asLink
-                            height={height + theme.spacing.large}
+                            content={
+                                <Text variant="caption">
+                                    {formatItemDate(
+                                        item.releaseDate,
+                                        section.yearTitle === "Older",
+                                    )}
+                                </Text>
+                            }
+                            avatar={
+                                <Poster
+                                    imageUri={item.posterPath}
+                                    size="tiny"
+                                    asLink
+                                    removeMargin
+                                />
+                            }
+                            corners="square"
+                            actions={[
+                                <SwipeAction
+                                    label="Remove"
+                                    iconSet={Octicons}
+                                    key="delete"
+                                    iconName="dash"
+                                    onPress={() => {
+                                        onDeleteEntry(item.movieId);
+                                    }}
+                                    variant="destructive"
+                                />,
+                            ]}
+                            style={{ height: itemHeight }}
+                            theme={{
+                                surface: {
+                                    backgroundColor: theme.color.background,
+                                },
+                            }}
                         />
                     ),
                 })
@@ -181,24 +212,6 @@ export const SectionedMovieEntryList: FC<SectionedMovieEntryListProps> = ({
                     >{`${entries.length} items on watchlist`}</Text>
                 </View>
             }
-            CellRendererComponent={({ item, children }) => (
-                <SwipeActionContainer
-                    actions={[
-                        <SwipeAction
-                            label="Delete"
-                            iconSet={Octicons}
-                            key="delete"
-                            iconName="dash"
-                            onPress={() => {
-                                onDeleteEntry(item.movieId);
-                            }}
-                            variant="destructive"
-                        />,
-                    ]}
-                >
-                    {children}
-                </SwipeActionContainer>
-            )}
             keyExtractor={(item) => item.movieId.toString()}
             contentInsetAdjustmentBehavior="automatic"
             contentInset={

@@ -59,6 +59,7 @@ export const ShowUpNextList: FC<ShowUpNextListProps> = ({
 
     return (
         <ScrollView
+            style={styles.calendarList}
             contentContainerStyle={styles.calendarContainer}
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -156,6 +157,9 @@ const createStyles = ({
     appTheme: { spacing, color, border },
 }: AppStylesContext) =>
     StyleSheet.create({
+        calendarList: {
+            overflow: "visible",
+        },
         calendarContainer: {
             paddingLeft: spacing.pageHorizontal,
             paddingBlock: spacing.medium,

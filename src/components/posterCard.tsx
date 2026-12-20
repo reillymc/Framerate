@@ -10,14 +10,12 @@ interface PosterCardProps
     extends Pick<PosterProps, "onPress" | "heading" | "asLink"> {
     subHeading?: string;
     imageUri?: string;
-    height?: number;
 }
 
 export const PosterCard: FC<PosterCardProps> = ({
     heading,
     subHeading,
     imageUri,
-    height,
     asLink,
     onPress,
 }) => {
@@ -26,7 +24,6 @@ export const PosterCard: FC<PosterCardProps> = ({
     return (
         <Pressable
             style={{
-                height,
                 paddingTop: theme.spacing.medium,
                 flexDirection: "row",
                 paddingHorizontal: theme.spacing.pageHorizontal,

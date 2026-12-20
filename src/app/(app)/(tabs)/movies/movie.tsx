@@ -223,6 +223,7 @@ const Movie: FC = () => {
                         <FlatList
                             horizontal
                             data={movie.credits.cast}
+                            style={styles.posterList}
                             contentContainerStyle={styles.castList}
                             snapToAlignment="start"
                             decelerationRate="fast"
@@ -299,6 +300,9 @@ const createStyles = (
         },
         section: {
             marginTop: spacing.large,
+        },
+        posterList: {
+            overflow: "visible",
         },
         castList: {
             marginTop: spacing.medium,

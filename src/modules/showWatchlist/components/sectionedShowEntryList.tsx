@@ -18,11 +18,11 @@ import { BlurView } from "expo-blur";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { Undefined } from "@reillymc/es-utils";
 import { SwipeAction } from "@reillymc/react-native-components/actions";
-import { SwipeActionContainer } from "@reillymc/react-native-components/layout";
+import { ListItem } from "@reillymc/react-native-components/display";
 import { Text } from "@reillymc/react-native-components/typography";
 import { addMonths, isBefore } from "date-fns";
 
-import { PosterCard } from "@/components";
+import { Poster } from "@/components";
 import { displayFull, displayWithWeek } from "@/helpers/dateHelper";
 import { getItemLayout } from "@/helpers/getItemLayout";
 import { usePosterDimensions } from "@/hooks";
@@ -64,8 +64,8 @@ export const SectionedShowEntryList: FC<SectionedShowEntryListProps> = ({
     const styles = useStyles(createStyles, { top });
 
     const itemHeight = useMemo(
-        () => height + theme.spacing.large,
-        [height, theme.spacing.large],
+        () => height + theme.spacing.medium,
+        [height, theme.spacing.medium],
     );
 
     const getItemHeight = useMemo(() => {
@@ -75,6 +75,43 @@ export const SectionedShowEntryList: FC<SectionedShowEntryListProps> = ({
             getSectionFooterHeight: SECTION_FOOTER_HEIGHT,
         });
     }, [itemHeight]);
+
+    const renderEntry = useCallback(
+        (item: ShowWatchlistEntry, subHeading: ReactNode) => (
+            <ListItem
+                heading={item.name}
+                content={<Text variant="caption">{subHeading}</Text>}
+                avatar={
+                    <Poster
+                        imageUri={item.posterPath}
+                        size="tiny"
+                        asLink
+                        removeMargin
+                    />
+                }
+                corners="square"
+                actions={[
+                    <SwipeAction
+                        label="Remove"
+                        iconSet={Octicons}
+                        key="delete"
+                        iconName="dash"
+                        onPress={() => {
+                            onDeleteEntry(item.showId);
+                        }}
+                        variant="destructive"
+                    />,
+                ]}
+                style={{ height: itemHeight }}
+                theme={{
+                    surface: {
+                        backgroundColor: theme.color.background,
+                    },
+                }}
+            />
+        ),
+        [itemHeight, onDeleteEntry, theme],
+    );
 
     const sectionData: Array<ShowEntrySection> = useMemo(() => {
         const currentlyAiringCutOff = addMonths(
@@ -119,14 +156,9 @@ export const SectionedShowEntryList: FC<SectionedShowEntryListProps> = ({
                       renderItem: ({ item }) =>
                           renderItem({
                               item,
-                              children: (
-                                  <PosterCard
-                                      asLink
-                                      heading={item.name}
-                                      imageUri={item.posterPath}
-                                      subHeading={displayFull(item.nextAirDate)}
-                                      height={itemHeight}
-                                  />
+                              children: renderEntry(
+                                  item,
+                                  displayFull(item.nextAirDate),
                               ),
                           }),
                   } satisfies ShowEntrySection)
@@ -138,16 +170,9 @@ export const SectionedShowEntryList: FC<SectionedShowEntryListProps> = ({
                       renderItem: ({ item }) =>
                           renderItem({
                               item,
-                              children: (
-                                  <PosterCard
-                                      asLink
-                                      heading={item.name}
-                                      imageUri={item.posterPath}
-                                      subHeading={displayWithWeek(
-                                          item.nextAirDate,
-                                      )}
-                                      height={itemHeight}
-                                  />
+                              children: renderEntry(
+                                  item,
+                                  displayWithWeek(item.nextAirDate),
                               ),
                           }),
                   } satisfies ShowEntrySection)
@@ -159,26 +184,27 @@ export const SectionedShowEntryList: FC<SectionedShowEntryListProps> = ({
                       renderItem: ({ item }) =>
                           renderItem({
                               item,
-                              children: (
-                                  <PosterCard
-                                      asLink
-                                      heading={item.name}
-                                      imageUri={item.posterPath}
-                                      subHeading={item.status}
-                                      height={itemHeight}
-                                  />
-                              ),
+                              children: renderEntry(item, item.status),
                           }),
                   } satisfies ShowEntrySection)
                 : undefined,
         ].filter(Undefined);
-    }, [entries, itemHeight, renderItem]);
+    }, [entries, renderEntry, renderItem]);
 
     const scrollToCurrentSection = useCallback(() => {
         if (!(listRef.current && sectionData.length)) return;
+
+        const currentSectionIndex = sectionData.findIndex(
+            ({ title }) => title === "Current",
+        );
+        const sectionIndex =
+            currentSectionIndex === -1 ? 0 : currentSectionIndex;
+
+        if (sectionIndex >= sectionData.length) return;
+
         listRef.current.scrollToLocation({
             animated: false,
-            sectionIndex: 1,
+            sectionIndex,
             itemIndex: 0,
         });
     }, [sectionData]);
@@ -198,35 +224,6 @@ export const SectionedShowEntryList: FC<SectionedShowEntryListProps> = ({
             onLayout={scrollToCurrentSection}
             refreshing={false}
             onRefresh={onRefresh}
-            CellRendererComponent={({ item, children }) => (
-                <SwipeActionContainer
-                    actions={[
-                        <SwipeAction
-                            label="Delete"
-                            iconSet={Octicons}
-                            key="delete"
-                            iconName="dash"
-                            onPress={() => {
-                                onDeleteEntry(item.showId);
-                            }}
-                            variant="destructive"
-                        />,
-                    ]}
-                >
-                    {children}
-                </SwipeActionContainer>
-            )}
-            onScrollToIndexFailed={(info) => {
-                const wait = new Promise((resolve) => setTimeout(resolve, 100));
-
-                wait.then(() => {
-                    listRef.current?.scrollToLocation({
-                        sectionIndex: info.index,
-                        itemIndex: 0,
-                        animated: false,
-                    });
-                });
-            }}
             renderSectionHeader={({ section }) => (
                 <BlurView
                     intensity={50}

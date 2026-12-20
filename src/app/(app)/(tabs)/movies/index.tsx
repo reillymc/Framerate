@@ -20,7 +20,7 @@ import {
     RecentSearchList,
     ResponsiveFlatList,
     ScreenLayout,
-    ScreenSection,
+    Section,
 } from "@/components";
 import { displayYear } from "@/helpers/dateHelper";
 import { usePosterDimensions } from "@/hooks";
@@ -124,7 +124,6 @@ const Movies: FC = () => {
                 searchValue ? (
                     <FlatList
                         data={results}
-                        contentContainerStyle={styles.searchList}
                         keyboardDismissMode="on-drag"
                         renderItem={({ item }) => {
                             const onWatchlist = watchlist?.entries?.some(
@@ -220,7 +219,7 @@ const Movies: FC = () => {
                 minColumnWidth={380}
                 ListHeaderComponent={
                     <>
-                        <ScreenSection
+                        <Section
                             title="Watchlist"
                             href={{ pathname: "/movies/watchlist" }}
                         >
@@ -305,18 +304,16 @@ const Movies: FC = () => {
                                     onPressDate={handlePressDate}
                                 />
                             </View>
-                        </ScreenSection>
-                        <ScreenSection
+                        </Section>
+                        <Section
                             title="Popular"
                             href={{ pathname: "/movies/browse" }}
                         >
                             <FlatList
                                 data={filteredPopularMovies}
                                 horizontal
-                                contentContainerStyle={[
-                                    styles.pageElement,
-                                    styles.moviesList,
-                                ]}
+                                style={styles.posterList}
+                                contentContainerStyle={styles.pageElement}
                                 snapToAlignment="start"
                                 showsHorizontalScrollIndicator={
                                     Platform.OS === "web"
@@ -401,8 +398,8 @@ const Movies: FC = () => {
                                     );
                                 }}
                             />
-                        </ScreenSection>
-                        <ScreenSection
+                        </Section>
+                        <Section
                             title="Collections"
                             href={{ pathname: "/movies/collections" }}
                         >
@@ -418,6 +415,7 @@ const Movies: FC = () => {
                                             pathname: "/movies/collection",
                                             params: { collectionId },
                                         }}
+                                        asChild
                                     >
                                         <Link.Trigger>
                                             <Tag label={name} tone="light" />
@@ -426,8 +424,8 @@ const Movies: FC = () => {
                                     </Link>
                                 ))}
                             </ScrollView>
-                        </ScreenSection>
-                        <ScreenSection
+                        </Section>
+                        <Section
                             title="My Watches"
                             href={{ pathname: "/movies/watches" }}
                         />
@@ -525,9 +523,8 @@ const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
             paddingTop: spacing.tiny,
             paddingBottom: spacing.large - spacing.tiny,
         },
-        moviesList: {
-            marginBottom: spacing.small,
-            paddingTop: spacing.tiny,
+        posterList: {
+            overflow: "visible",
         },
         reviewFooter: {
             alignSelf: "flex-end",
@@ -538,13 +535,8 @@ const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
             paddingHorizontal: spacing.pageHorizontal,
             marginBottom: spacing.pageBottom,
         },
-        searchList: {
-            paddingTop: spacing.small,
-            paddingBottom: spacing.pageBottom,
-        },
         collectionsList: {
             paddingHorizontal: spacing.pageHorizontal,
-            marginBottom: spacing.medium,
             gap: spacing.small,
         },
     });

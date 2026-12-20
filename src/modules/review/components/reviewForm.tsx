@@ -1,7 +1,6 @@
 import type { FC } from "react";
 import { StyleSheet, View } from "react-native";
 import DateTimePicker from "@expo/ui/community/datetime-picker";
-import Octicons from "@react-native-vector-icons/octicons/static";
 import {
     ComboboxInput,
     RatingInput,
@@ -63,14 +62,9 @@ export const ReviewForm: FC<ReviewFormProps> = ({
                 <ToggleInput
                     label="Date"
                     value={includeDate}
-                    iconSet={Octicons}
-                    iconName="check-circle-fill"
                     onChange={onIncludeDateChange}
                 />
-                <CollapsiblePanel
-                    collapsed={!includeDate}
-                    style={{ width: "30%" }} // Workaround for odd element positioning of new date time picker
-                >
+                <CollapsiblePanel collapsed={!includeDate}>
                     <DateTimePicker
                         value={date}
                         mode="date"
@@ -87,8 +81,6 @@ export const ReviewForm: FC<ReviewFormProps> = ({
             <ToggleInput
                 label="Review"
                 value={includeReview}
-                iconSet={Octicons}
-                iconName="check-circle-fill"
                 onChange={onIncludeReviewChange}
             />
             <Accordion
@@ -117,6 +109,7 @@ export const ReviewForm: FC<ReviewFormProps> = ({
             </Accordion>
             <ComboboxInput
                 label="Venue"
+                menuMount="inline"
                 minimumSearchLength={0}
                 inputValue={venue}
                 onInputChange={({ inputValue }) => onVenueChange(inputValue)}
@@ -161,7 +154,7 @@ const createStyles = ({
             flexDirection: "row",
             justifyContent: "space-between",
             alignItems: "center",
-            height: 34,
+            minHeight: 34,
         },
         androidDatePicker: {
             backgroundColor: color.foreground,

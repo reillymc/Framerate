@@ -48,8 +48,7 @@ export const MovieEntriesChart: FC<MovieEntriesChartProps> = ({
     const font = useFont(FontResources.dosis, theme.font.size.tiny);
     const scheme = useColorScheme();
     const { width } = useWindowDimensions();
-    // @ts-expect-error Skia seems to expect bool but errors unless number is set
-    font?.setEmbolden(800);
+    font?.setEmbolden(true);
 
     const { state } = useChartPressState({
         x: 0,

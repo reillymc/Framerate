@@ -1,6 +1,6 @@
 import type { FC } from "react";
 import { FlatList, StyleSheet } from "react-native";
-import { Button, ContextMenu, Host } from "@expo/ui/swift-ui";
+import { Button, ContextMenu, Host, RNHostView } from "@expo/ui/swift-ui";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { IconAction } from "@reillymc/react-native-components/actions";
 import { Tag } from "@reillymc/react-native-components/display";
@@ -37,7 +37,9 @@ export const CollectionAssociationList: FC<CollectionAssociationListProps> = ({
                             />
                         </ContextMenu.Items>
                         <ContextMenu.Trigger>
-                            <Tag label={item.name} tone="light" />
+                            <RNHostView matchContents>
+                                <Tag label={item.name} tone="light" />
+                            </RNHostView>
                         </ContextMenu.Trigger>
                     </ContextMenu>
                 </Host>
@@ -61,11 +63,13 @@ export const CollectionAssociationList: FC<CollectionAssociationListProps> = ({
                                 )}
                             </ContextMenu.Items>
                             <ContextMenu.Trigger>
-                                <IconAction
-                                    iconSet={Octicons}
-                                    iconName="book"
-                                    label="Save to collection"
-                                />
+                                <RNHostView matchContents>
+                                    <IconAction
+                                        iconSet={Octicons}
+                                        iconName="book"
+                                        label="Save to collection"
+                                    />
+                                </RNHostView>
                             </ContextMenu.Trigger>
                         </ContextMenu>
                     </Host>

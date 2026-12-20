@@ -6,6 +6,7 @@ import {
     type PaletteOverrides,
     type Systems,
     type Theme,
+    type ThemeOverridesFactory,
 } from "@reillymc/react-native-components/theme";
 
 export type LegacyColorTokens = {
@@ -286,9 +287,11 @@ const createAppThemeValues: AppThemeFactory<AppTheme> = ({ palette }) => {
 export const { AppThemeProvider, useStyles, useAppTheme } =
     createAppTheme<AppTheme>(createAppThemeValues);
 
-export const createAppThemeOverrides = (palette: Palette) => ({
+export const createAppThemeOverrides: ThemeOverridesFactory = (palette) => ({
     menuItem: { paddingVertical: palette.spacing.small },
-    text: { font: { title: { weight: "700" as const } } },
+    swipeActionContainer: { margin: palette.spacing.tiny },
+    text: { font: { title: { weight: "700" } } },
+    highlightedText: { highlight: { weight: { body: "600" } } },
 });
 
 export const createAppPaletteOverrides = ({

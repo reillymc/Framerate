@@ -3,37 +3,34 @@ import {
     Pressable,
     type StyleProp,
     StyleSheet,
+    View,
     type ViewStyle,
 } from "react-native";
+import { type Href, Link } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { Icon } from "@reillymc/react-native-components/icons";
 import { Text } from "@reillymc/react-native-components/typography";
 
-import { useAppTheme } from "@/theme";
+import { type AppStylesContext, useAppTheme, useStyles } from "@/theme";
 
 interface SectionHeadingProps {
     title: string | undefined;
+    href?: Href;
     style?: StyleProp<ViewStyle>;
-    onPress?: () => void;
 }
 
 export const SectionHeading: FC<SectionHeadingProps> = ({
     title,
-    onPress,
+    href,
     style,
 }) => {
+    const styles = useStyles(createStyles);
     const theme = useAppTheme();
-    return (
-        <Pressable
-            style={({ pressed }) => [
-                styles.container,
-                pressed && { opacity: 0.5 },
-                style,
-            ]}
-            onPress={onPress}
-        >
+
+    const content = (
+        <>
             <Text variant="title">{title}</Text>
-            {onPress && (
+            {href && (
                 <Icon
                     iconSet={Octicons}
                     iconName="chevron-right"
@@ -41,17 +38,44 @@ export const SectionHeading: FC<SectionHeadingProps> = ({
                     theme={{ color: theme.color.textSecondary }}
                 />
             )}
-        </Pressable>
+        </>
     );
+
+    if (href) {
+        return (
+            <Link href={href} asChild>
+                <Pressable>
+                    {({ pressed }) => (
+                        <View
+                            style={[
+                                styles.container,
+                                pressed && styles.pressed,
+                                style,
+                            ]}
+                        >
+                            {content}
+                        </View>
+                    )}
+                </Pressable>
+            </Link>
+        );
+    }
+
+    return <View style={[styles.container, style]}>{content}</View>;
 };
 
-const styles = StyleSheet.create({
-    container: {
-        flexDirection: "row",
-        gap: 8,
-        alignItems: "flex-end",
-        paddingVertical: 8,
-    },
-});
+const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
+    StyleSheet.create({
+        container: {
+            flexDirection: "row",
+            gap: spacing.small,
+            alignItems: "flex-end",
+            paddingVertical: spacing.small,
+            paddingHorizontal: spacing.pageHorizontal,
+        },
+        pressed: {
+            opacity: 0.5,
+        },
+    });
 
 SectionHeading.displayName = "SectionHeading";

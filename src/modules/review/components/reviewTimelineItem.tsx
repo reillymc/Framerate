@@ -58,7 +58,7 @@ export const ReviewTimelineItem: FC<ReviewTimelineItemProps> = ({
                             max={starCount}
                             theme={{
                                 icon: {
-                                    size: Math.min(220 / starCount, 28),
+                                    size: Math.min(200 / starCount, 28),
                                 },
                             }}
                         />
@@ -66,6 +66,8 @@ export const ReviewTimelineItem: FC<ReviewTimelineItemProps> = ({
 
                     <Text
                         variant="heading"
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.5}
                         numberOfLines={1}
                         style={review.rating ? styles.numericRating : undefined}
                     >
@@ -136,6 +138,8 @@ const createStyles = ({
         topContainer: {
             flexDirection: "row",
             alignItems: "center",
+            justifyContent: "space-between",
+            gap: spacing.tiny,
             paddingTop: 10,
         },
         bodyContainer: {

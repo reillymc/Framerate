@@ -37,6 +37,7 @@ import {
     type AnimatedFlatListProps,
     type CellRendererProps,
 } from "@/components/animatedFlatList";
+import { POSTER_CONTEXT_MENU_CLEARANCE } from "@/constants/layout";
 import type { PosterProperties } from "@/hooks";
 import { type AppStylesContext, useStyles } from "@/theme";
 
@@ -160,6 +161,7 @@ export const MovieEntriesSummary: FC<MovieEntriesSummaryProps> = ({
                 ref={listRef}
                 data={filteredItems}
                 horizontal
+                pointerEvents="box-none"
                 onLayout={scrollToCurrentSection}
                 onScrollToIndexFailed={onScrollToIndexFailed}
                 getItemLayout={getItemLayout}
@@ -237,11 +239,12 @@ export const MovieEntriesSummary: FC<MovieEntriesSummaryProps> = ({
 const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
     StyleSheet.create({
         list: {
+            marginTop: -POSTER_CONTEXT_MENU_CLEARANCE,
             paddingBottom: spacing.large,
-            paddingTop: spacing.tiny,
         },
         listContent: {
             paddingLeft: spacing.pageHorizontal,
+            paddingTop: spacing.tiny + POSTER_CONTEXT_MENU_CLEARANCE,
         },
         placeholderContainer: {
             flex: 1,

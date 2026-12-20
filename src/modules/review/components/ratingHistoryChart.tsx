@@ -266,10 +266,8 @@ const ActiveValueIndicator: FC<ActiveValueIndicatorProps> = ({
     const fontSizeBold = 16;
     const fontRegular = useFont(FontResources.dosis, fontSizeRegular);
     const fontBold = useFont(FontResources.dosis, fontSizeBold);
-    // @ts-expect-error Skia seems to expect bool but errors unless number is set
-    fontRegular?.setEmbolden(600);
-    // @ts-expect-error Skia seems to expect bool but errors unless number is set
-    fontBold?.setEmbolden(800);
+    fontRegular?.setEmbolden(true);
+    fontBold?.setEmbolden(true);
 
     const start = useDerivedValue(() => vec(xPosition.value, bottom));
     const end = useDerivedValue(() =>
