@@ -1,5 +1,5 @@
 import { type FC, useCallback, useRef, useState } from "react";
-import { FlatList, Platform, ScrollView, StyleSheet, View } from "react-native";
+import { FlatList, Platform, ScrollView, View } from "react-native";
 import Animated, {
     LinearTransition,
     ZoomInLeft,
@@ -11,6 +11,7 @@ import Octicons from "@react-native-vector-icons/octicons/static";
 import { Undefined } from "@reillymc/es-utils";
 import { IconAction } from "@reillymc/react-native-components/actions";
 import { Tag } from "@reillymc/react-native-components/display";
+import { usePalette } from "@reillymc/react-native-components/theme";
 import { Text } from "@reillymc/react-native-components/typography";
 
 import {
@@ -40,14 +41,14 @@ import {
 } from "@/modules/movieWatchlist";
 import { ReviewSummaryCard } from "@/modules/review";
 import { useCurrentUserConfig } from "@/modules/user";
-import { type AppStylesContext, useAppTheme, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 const Movies: FC = () => {
     const router = useRouter();
     const { data: reviews } = useMovieReviews();
 
     const styles = useStyles(createStyles);
-    const theme = useAppTheme();
+    const palette = usePalette();
     const browsePoster = usePosterDimensions({
         size: "large",
         teaseSpacing: true,
@@ -99,8 +100,8 @@ const Movies: FC = () => {
                             ref: searchRef,
                             placeholder: "Search movies",
                             hideWhenScrolling: false,
-                            barTintColor: theme.color.inputBackground,
-                            tintColor: theme.color.secondary,
+                            barTintColor: palette.color.inset,
+                            tintColor: palette.color.secondary,
                             onChangeText: ({ nativeEvent }) =>
                                 setSearchValue(nativeEvent.text),
                             onFocus: () => setIsSearching(true),
@@ -506,37 +507,36 @@ const Movies: FC = () => {
 
 export default Movies;
 
-const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
-    StyleSheet.create({
-        pageElement: {
-            paddingHorizontal: spacing.pageHorizontal,
-        },
-        watchlistSectionContainer: {
-            flexDirection: "row",
-            marginRight: spacing.pageHorizontal,
-        },
-        watchlistSectionItem: {
-            width: "50%",
-        },
-        watchlistChart: {
-            flex: 1,
-            paddingTop: spacing.tiny,
-            paddingBottom: spacing.large - spacing.tiny,
-        },
-        posterList: {
-            overflow: "visible",
-        },
-        reviewFooter: {
-            alignSelf: "flex-end",
-            paddingHorizontal: spacing.pageHorizontal,
-            marginBottom: spacing.pageBottom,
-        },
-        reviewsEmptyMessage: {
-            paddingHorizontal: spacing.pageHorizontal,
-            marginBottom: spacing.pageBottom,
-        },
-        collectionsList: {
-            paddingHorizontal: spacing.pageHorizontal,
-            gap: spacing.small,
-        },
-    });
+const createStyles = defineStyles(({ palette, appTheme }) => ({
+    pageElement: {
+        paddingHorizontal: appTheme.page.horizontal,
+    },
+    watchlistSectionContainer: {
+        flexDirection: "row",
+        marginRight: appTheme.page.horizontal,
+    },
+    watchlistSectionItem: {
+        width: "50%",
+    },
+    watchlistChart: {
+        flex: 1,
+        paddingTop: palette.spacing.tiny,
+        paddingBottom: palette.spacing.large - palette.spacing.tiny,
+    },
+    posterList: {
+        overflow: "visible",
+    },
+    reviewFooter: {
+        alignSelf: "flex-end",
+        paddingHorizontal: appTheme.page.horizontal,
+        marginBottom: appTheme.page.bottom,
+    },
+    reviewsEmptyMessage: {
+        paddingHorizontal: appTheme.page.horizontal,
+        marginBottom: appTheme.page.bottom,
+    },
+    collectionsList: {
+        paddingHorizontal: appTheme.page.horizontal,
+        gap: palette.spacing.small,
+    },
+}));

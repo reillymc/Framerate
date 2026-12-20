@@ -6,12 +6,7 @@ import {
     useRef,
     useState,
 } from "react";
-import {
-    Platform,
-    StyleSheet,
-    type TextInputInstance,
-    View,
-} from "react-native";
+import { Platform, type TextInputInstance, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { Action, Button } from "@reillymc/react-native-components/actions";
@@ -29,7 +24,7 @@ import {
 } from "@/components";
 import { WebPageLayout } from "@/constants/layout";
 import { useSession } from "@/modules/auth";
-import { type AppStylesContext, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 const emailValidator = /^\S+@\S+\.\S+$/;
 
@@ -205,37 +200,36 @@ const RegisterScreen: FC = () => {
 
 export default RegisterScreen;
 
-const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
-    StyleSheet.create({
-        container: {
-            paddingBottom: "100%",
-            paddingHorizontal: spacing.large,
-            ...WebPageLayout,
-        },
-        form: {
-            paddingTop: Platform.OS === "web" ? undefined : spacing.medium,
-            gap: spacing.medium,
-        },
-        titleContainer: {
-            marginBottom: spacing.medium,
-            flexDirection: "row",
-            alignItems: "center",
-            gap: spacing.small,
-            justifyContent: "center",
-        },
-        nameInputContainer: {
-            flexDirection: "row",
-            gap: spacing.medium,
-        },
-        confirmButton: {
-            marginTop: spacing.large,
-            marginBottom: spacing.medium,
-        },
-        logInContainer: {
-            flexDirection: "row",
-            gap: spacing.tiny,
-            marginTop: spacing.large,
-            width: "100%",
-            alignSelf: "flex-start",
-        },
-    });
+const createStyles = defineStyles(({ palette }) => ({
+    container: {
+        paddingBottom: "100%",
+        paddingHorizontal: palette.spacing.large,
+        ...WebPageLayout,
+    },
+    form: {
+        paddingTop: Platform.OS === "web" ? undefined : palette.spacing.medium,
+        gap: palette.spacing.medium,
+    },
+    titleContainer: {
+        marginBottom: palette.spacing.medium,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: palette.spacing.small,
+        justifyContent: "center",
+    },
+    nameInputContainer: {
+        flexDirection: "row",
+        gap: palette.spacing.medium,
+    },
+    confirmButton: {
+        marginTop: palette.spacing.large,
+        marginBottom: palette.spacing.medium,
+    },
+    logInContainer: {
+        flexDirection: "row",
+        gap: palette.spacing.tiny,
+        marginTop: palette.spacing.large,
+        width: "100%",
+        alignSelf: "flex-start",
+    },
+}));

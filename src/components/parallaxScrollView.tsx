@@ -8,7 +8,7 @@ import Animated, {
     useScrollOffset,
 } from "react-native-reanimated";
 
-import { type AppStylesContext, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 const HEADER_HEIGHT = 300;
 
@@ -80,25 +80,24 @@ export const ParallaxScrollView: FC<Props> = ({
     );
 };
 
-const createStyles = ({ appTheme: { color } }: AppStylesContext) =>
-    StyleSheet.create({
-        container: {
-            flex: 1,
-            backgroundColor: color.background,
-        },
-        scroll: {
-            flex: 1,
-            paddingTop: 280,
-        },
-        header: {
-            ...StyleSheet.absoluteFill,
-            height: HEADER_HEIGHT,
-            zIndex: 0,
-            overflow: "hidden",
-        },
-        image: {
-            width: "100%",
-            height: "100%",
-            resizeMode: "cover",
-        },
-    });
+const createStyles = defineStyles(({ palette }) => ({
+    container: {
+        flex: 1,
+        backgroundColor: palette.color.background,
+    },
+    scroll: {
+        flex: 1,
+        paddingTop: 280,
+    },
+    header: {
+        ...StyleSheet.absoluteFill,
+        height: HEADER_HEIGHT,
+        zIndex: 0,
+        overflow: "hidden",
+    },
+    image: {
+        width: "100%",
+        height: "100%",
+        resizeMode: "cover",
+    },
+}));

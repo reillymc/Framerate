@@ -19,6 +19,7 @@ import Octicons from "@react-native-vector-icons/octicons/static";
 import { Undefined } from "@reillymc/es-utils";
 import { SwipeAction } from "@reillymc/react-native-components/actions";
 import { ListItem } from "@reillymc/react-native-components/display";
+import { usePalette } from "@reillymc/react-native-components/theme";
 import { Text } from "@reillymc/react-native-components/typography";
 import { addMonths, isBefore } from "date-fns";
 
@@ -27,7 +28,7 @@ import { displayFull, displayWithWeek } from "@/helpers/dateHelper";
 import { getItemLayout } from "@/helpers/getItemLayout";
 import { usePosterDimensions } from "@/hooks";
 import { ActiveStatuses, type ShowStatus } from "@/modules/show";
-import { type AppStylesContext, useAppTheme, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 import { ShowEntryConstants } from "../../showWatchlist/constants";
 import { SortEntriesByLastAirDate, SortEntriesByNextAirDate } from "../helpers";
@@ -58,14 +59,14 @@ export const SectionedShowEntryList: FC<SectionedShowEntryListProps> = ({
 }) => {
     const listRef = useRef<SectionList<ShowWatchlistEntry> | null>(null);
     const { top } = useSafeAreaInsets();
-    const theme = useAppTheme();
+    const palette = usePalette();
     const { height } = usePosterDimensions({ size: "tiny" });
 
     const styles = useStyles(createStyles, { top });
 
     const itemHeight = useMemo(
-        () => height + theme.spacing.medium,
-        [height, theme.spacing.medium],
+        () => height + palette.spacing.medium,
+        [height, palette.spacing.medium],
     );
 
     const getItemHeight = useMemo(() => {
@@ -105,12 +106,12 @@ export const SectionedShowEntryList: FC<SectionedShowEntryListProps> = ({
                 style={{ height: itemHeight }}
                 theme={{
                     surface: {
-                        backgroundColor: theme.color.background,
+                        backgroundColor: palette.color.background,
                     },
                 }}
             />
         ),
-        [itemHeight, onDeleteEntry, theme],
+        [itemHeight, onDeleteEntry, palette],
     );
 
     const sectionData: Array<ShowEntrySection> = useMemo(() => {
@@ -254,50 +255,41 @@ export const SectionedShowEntryList: FC<SectionedShowEntryListProps> = ({
     );
 };
 
-const createStyles = (
-    {
-        appTheme: {
-            spacing,
-            color,
-            border,
-            legacyStyles: { text },
-        },
-    }: AppStylesContext,
-    { top }: { top: number },
-) =>
-    StyleSheet.create({
+const createStyles = defineStyles(
+    ({ palette, appTheme, theme }, { top }: { top: number }) => ({
         container: {
-            paddingBottom: spacing.large,
-            backgroundColor: color.background,
+            paddingBottom: palette.spacing.large,
+            backgroundColor: palette.color.background,
         },
         sectionHeaderContainer: {
             flexDirection: "row",
             justifyContent: "space-between",
             alignItems: "flex-end",
             height: SECTION_HEADER_HEIGHT,
-            paddingHorizontal: spacing.pageHorizontal,
-            borderBottomWidth: border.width.thin,
-            borderBottomColor: color.border,
+            paddingHorizontal: appTheme.page.horizontal,
+            borderBottomWidth: palette.border.width.thin,
+            borderBottomColor: palette.color.border,
             backgroundColor:
-                Platform.OS === "android" ? color.foreground : undefined,
+                Platform.OS === "android" ? palette.color.surface : undefined,
         },
         sectionHeaderInnerContainer: {
             ...StyleSheet.absoluteFill,
-            backgroundColor: color.background,
+            backgroundColor: palette.color.background,
             opacity: 0.9,
         },
         yearHeading: {
-            lineHeight: text.font.display.size,
+            lineHeight: theme.text.font.display.size,
         },
         monthHeading: {
-            lineHeight: text.font.display.size,
+            lineHeight: theme.text.font.display.size,
         },
         headerContainer: {
             marginTop: -(top + HEADER_HEIGHT),
             height: top + HEADER_HEIGHT,
         },
         header: {
-            paddingHorizontal: spacing.pageHorizontal,
-            paddingTop: spacing.large,
+            paddingHorizontal: appTheme.page.horizontal,
+            paddingTop: palette.spacing.large,
         },
-    });
+    }),
+);

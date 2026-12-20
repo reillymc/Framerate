@@ -2,7 +2,6 @@ import { type FC, useCallback, useEffect, useRef, useState } from "react";
 import {
     Platform,
     ScrollView,
-    StyleSheet,
     type TextInputInstance,
     View,
 } from "react-native";
@@ -23,7 +22,7 @@ import { Text } from "@reillymc/react-native-components/typography";
 import { HostActions, Logo, ScreenLayout, StatusIndicator } from "@/components";
 import { WebPageLayout } from "@/constants/layout";
 import { useSession } from "@/modules/auth";
-import { type AppStylesContext, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 const LoginScreen: FC = () => {
     const router = useRouter();
@@ -159,30 +158,29 @@ const LoginScreen: FC = () => {
 
 export default LoginScreen;
 
-const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
-    StyleSheet.create({
-        container: {
-            ...WebPageLayout,
-            justifyContent: "flex-start",
-            paddingHorizontal: spacing.large,
-        },
-        logoContainer: {
-            paddingTop: "15%",
-        },
-        titleContainer: {
-            marginBottom: spacing.medium,
-            alignItems: "center",
-        },
-        signUpContainer: {
-            flexDirection: "row",
-            gap: spacing.tiny,
-            marginTop: spacing.large,
-            alignSelf: "center",
-        },
-        form: {
-            gap: spacing.medium,
-        },
-        confirmButton: {
-            marginTop: spacing.large,
-        },
-    });
+const createStyles = defineStyles(({ palette }) => ({
+    container: {
+        ...WebPageLayout,
+        justifyContent: "flex-start",
+        paddingHorizontal: palette.spacing.large,
+    },
+    logoContainer: {
+        paddingTop: "15%",
+    },
+    titleContainer: {
+        marginBottom: palette.spacing.medium,
+        alignItems: "center",
+    },
+    signUpContainer: {
+        flexDirection: "row",
+        gap: palette.spacing.tiny,
+        marginTop: palette.spacing.large,
+        alignSelf: "center",
+    },
+    form: {
+        gap: palette.spacing.medium,
+    },
+    confirmButton: {
+        marginTop: palette.spacing.large,
+    },
+}));

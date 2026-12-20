@@ -1,17 +1,12 @@
 import { type FC, useRef, useState } from "react";
-import {
-    FlatList,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    View,
-} from "react-native";
+import { FlatList, Pressable, ScrollView, View } from "react-native";
 import type { SearchBarCommands } from "react-native-screens";
 import { Link, Stack, useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { Undefined } from "@reillymc/es-utils";
 import { IconAction } from "@reillymc/react-native-components/actions";
 import { Tag } from "@reillymc/react-native-components/display";
+import { usePalette } from "@reillymc/react-native-components/theme";
 import { Text } from "@reillymc/react-native-components/typography";
 
 import {
@@ -40,13 +35,13 @@ import {
     useShowWatchlist,
 } from "@/modules/showWatchlist";
 import { useCurrentUserConfig } from "@/modules/user";
-import { type AppStylesContext, useAppTheme, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 const Shows: FC = () => {
     const { data: reviews } = useShowReviews();
 
     const styles = useStyles(createStyles);
-    const theme = useAppTheme();
+    const palette = usePalette();
     const browsePoster = usePosterDimensions({
         size: "medium",
         teaseSpacing: true,
@@ -89,8 +84,8 @@ const Shows: FC = () => {
                             ref: searchRef,
                             placeholder: "Search shows",
                             hideWhenScrolling: false,
-                            barTintColor: theme.color.inputBackground,
-                            tintColor: theme.color.secondary,
+                            barTintColor: palette.color.inset,
+                            tintColor: palette.color.secondary,
                             onChangeText: ({ nativeEvent }) =>
                                 setSearchValue(nativeEvent.text),
                             onFocus: () => setIsSearching(true),
@@ -413,25 +408,24 @@ const Shows: FC = () => {
 
 export default Shows;
 
-const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
-    StyleSheet.create({
-        pageElement: {
-            paddingHorizontal: spacing.pageHorizontal,
-        },
-        posterList: {
-            overflow: "visible",
-        },
-        reviewFooter: {
-            alignSelf: "flex-end",
-            paddingHorizontal: spacing.pageHorizontal,
-            marginBottom: spacing.pageBottom,
-        },
-        reviewsEmptyMessage: {
-            paddingHorizontal: spacing.pageHorizontal,
-            marginBottom: spacing.pageBottom,
-        },
-        collectionsList: {
-            paddingHorizontal: spacing.pageHorizontal,
-            gap: spacing.small,
-        },
-    });
+const createStyles = defineStyles(({ palette, appTheme }) => ({
+    pageElement: {
+        paddingHorizontal: appTheme.page.horizontal,
+    },
+    posterList: {
+        overflow: "visible",
+    },
+    reviewFooter: {
+        alignSelf: "flex-end",
+        paddingHorizontal: appTheme.page.horizontal,
+        marginBottom: appTheme.page.bottom,
+    },
+    reviewsEmptyMessage: {
+        paddingHorizontal: appTheme.page.horizontal,
+        marginBottom: appTheme.page.bottom,
+    },
+    collectionsList: {
+        paddingHorizontal: appTheme.page.horizontal,
+        gap: palette.spacing.small,
+    },
+}));

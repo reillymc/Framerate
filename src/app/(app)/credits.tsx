@@ -1,11 +1,11 @@
 import type { FC } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { Stack, useRouter } from "expo-router";
 import { Text } from "@reillymc/react-native-components/typography";
 import { SvgCssUri } from "react-native-svg/css";
 
 import { HeaderCloseAction } from "@/components";
-import { type AppStylesContext, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 const Credits: FC = () => {
     const router = useRouter();
@@ -66,29 +66,28 @@ const Credits: FC = () => {
     );
 };
 
-const createStyles = ({ appTheme: { spacing, color } }: AppStylesContext) =>
-    StyleSheet.create({
-        container: {
-            paddingHorizontal: spacing.pageHorizontal,
-            paddingTop: spacing.pageTop,
-        },
-        sectionHeading: {
-            marginTop: spacing.large,
-        },
-        sectionElement: {
-            paddingTop: spacing.small,
-        },
-        tmdbAttribution: {
-            flexDirection: "row",
-            alignItems: "center",
-            backgroundColor: color.background,
-        },
-        tmdbText: {
-            flexWrap: "wrap",
-            marginLeft: spacing.medium,
-            flexShrink: 1,
-            fontWeight: "600",
-        },
-    });
+const createStyles = defineStyles(({ palette, appTheme }) => ({
+    container: {
+        paddingHorizontal: appTheme.page.horizontal,
+        paddingTop: appTheme.page.top,
+    },
+    sectionHeading: {
+        marginTop: palette.spacing.large,
+    },
+    sectionElement: {
+        paddingTop: palette.spacing.small,
+    },
+    tmdbAttribution: {
+        flexDirection: "row",
+        alignItems: "center",
+        backgroundColor: palette.color.background,
+    },
+    tmdbText: {
+        flexWrap: "wrap",
+        marginLeft: palette.spacing.medium,
+        flexShrink: 1,
+        fontWeight: "600",
+    },
+}));
 
 export default Credits;

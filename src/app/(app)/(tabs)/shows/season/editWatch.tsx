@@ -1,5 +1,5 @@
 import { type FC, useEffect, useMemo, useState } from "react";
-import { ScrollView, StyleSheet } from "react-native";
+import { ScrollView } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { Undefined } from "@reillymc/es-utils";
 
@@ -10,7 +10,7 @@ import { useCompany } from "@/modules/company";
 import { ReviewForm } from "@/modules/review";
 import { useSaveSeasonReview, useSeasonReview } from "@/modules/seasonReview";
 import { useCurrentUserConfig } from "@/modules/user";
-import { type AppStylesContext, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 const EditReview: FC = () => {
     const {
@@ -150,14 +150,13 @@ const EditReview: FC = () => {
 
 export default EditReview;
 
-const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
-    StyleSheet.create({
-        headerAction: {
-            marginHorizontal: spacing.navigationActionHorizontal,
-        },
-        container: {
-            paddingHorizontal: spacing.pageHorizontal,
-            paddingTop: spacing.pageTop,
-            paddingBottom: spacing.pageBottom * 2,
-        },
-    });
+const createStyles = defineStyles(({ appTheme }) => ({
+    headerAction: {
+        marginHorizontal: appTheme.header.actionHorizontal,
+    },
+    container: {
+        paddingHorizontal: appTheme.page.horizontal,
+        paddingTop: appTheme.page.top,
+        paddingBottom: appTheme.page.bottom * 2,
+    },
+}));

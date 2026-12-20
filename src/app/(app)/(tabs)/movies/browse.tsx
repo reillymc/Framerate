@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { FlatList, StyleSheet, View } from "react-native";
+import { FlatList, View } from "react-native";
 import { Link, Stack, useRouter } from "expo-router";
 
 import { Poster, ScreenLayout } from "@/components";
@@ -10,7 +10,7 @@ import {
     useMovieWatchlist,
     useSaveMovieWatchlistEntry,
 } from "@/modules/movieWatchlist";
-import { type AppStylesContext, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 const Browse: FC = () => {
     const router = useRouter();
@@ -107,13 +107,12 @@ const Browse: FC = () => {
 
 export default Browse;
 
-const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
-    StyleSheet.create({
-        list: {
-            paddingTop: spacing.medium,
-            paddingBottom: spacing.large,
-        },
-        pageElement: {
-            paddingHorizontal: spacing.pageHorizontal,
-        },
-    });
+const createStyles = defineStyles(({ palette, appTheme }) => ({
+    list: {
+        paddingTop: palette.spacing.medium,
+        paddingBottom: palette.spacing.large,
+    },
+    pageElement: {
+        paddingHorizontal: appTheme.page.horizontal,
+    },
+}));

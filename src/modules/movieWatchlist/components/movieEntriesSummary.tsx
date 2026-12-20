@@ -10,7 +10,6 @@ import {
     type FlatList,
     type ListRenderItem,
     Pressable,
-    StyleSheet,
     useWindowDimensions,
 } from "react-native";
 import Animated, {
@@ -39,7 +38,7 @@ import {
 } from "@/components/animatedFlatList";
 import { POSTER_CONTEXT_MENU_CLEARANCE } from "@/constants/layout";
 import type { PosterProperties } from "@/hooks";
-import { type AppStylesContext, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 import { MovieEntryConstants } from "../constants";
 import type { MovieWatchlistEntry } from "../models";
@@ -236,27 +235,26 @@ export const MovieEntriesSummary: FC<MovieEntriesSummaryProps> = ({
     );
 };
 
-const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
-    StyleSheet.create({
-        list: {
-            marginTop: -POSTER_CONTEXT_MENU_CLEARANCE,
-            paddingBottom: spacing.large,
-        },
-        listContent: {
-            paddingLeft: spacing.pageHorizontal,
-            paddingTop: spacing.tiny + POSTER_CONTEXT_MENU_CLEARANCE,
-        },
-        placeholderContainer: {
-            flex: 1,
-            justifyContent: "center",
-            alignItems: "center",
-            padding: spacing.large,
-            gap: spacing.medium,
-        },
-        footerContainer: {
-            flex: 1,
-            paddingRight: spacing.small,
-            justifyContent: "center",
-            alignItems: "center",
-        },
-    });
+const createStyles = defineStyles(({ palette, appTheme }) => ({
+    list: {
+        marginTop: -POSTER_CONTEXT_MENU_CLEARANCE,
+        paddingBottom: palette.spacing.large,
+    },
+    listContent: {
+        paddingLeft: appTheme.page.horizontal,
+        paddingTop: palette.spacing.tiny + POSTER_CONTEXT_MENU_CLEARANCE,
+    },
+    placeholderContainer: {
+        flex: 1,
+        justifyContent: "center",
+        alignItems: "center",
+        padding: palette.spacing.large,
+        gap: palette.spacing.medium,
+    },
+    footerContainer: {
+        flex: 1,
+        paddingRight: palette.spacing.small,
+        justifyContent: "center",
+        alignItems: "center",
+    },
+}));

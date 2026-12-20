@@ -1,5 +1,5 @@
 import { type FC, useMemo } from "react";
-import { FlatList, RefreshControl, StyleSheet, View } from "react-native";
+import { FlatList, RefreshControl, View } from "react-native";
 import { Link, Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { Undefined } from "@reillymc/es-utils";
 import { Text } from "@reillymc/react-native-components/typography";
@@ -31,7 +31,7 @@ import {
     useShowWatchlistEntry,
 } from "@/modules/showWatchlist";
 import { useCurrentUserConfig } from "@/modules/user";
-import { type AppStylesContext, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 const Show: FC = () => {
     const { id: idParam, posterPath } = useLocalSearchParams<{
@@ -291,25 +291,25 @@ const Show: FC = () => {
 
 export default Show;
 
-const createStyles = (
-    { appTheme: { color, spacing, border } }: AppStylesContext,
-    {
-        posterWidth,
-        posterHeight,
-    }: { posterWidth: number; posterHeight: number },
-) =>
-    StyleSheet.create({
+const createStyles = defineStyles(
+    (
+        { palette, appTheme, systems },
+        {
+            posterWidth,
+            posterHeight,
+        }: { posterWidth: number; posterHeight: number },
+    ) => ({
         container: {
-            paddingTop: spacing.pageTop,
-            paddingBottom: spacing.pageBottom,
-            backgroundColor: color.background,
-            borderRadius: border.radius.loose,
+            paddingTop: appTheme.page.top,
+            paddingBottom: appTheme.page.bottom,
+            backgroundColor: palette.color.background,
+            borderRadius: palette.border.radius.loose,
         },
         floatingPoster: {
             position: "absolute",
             top: -(posterHeight / (7 / 4)),
-            left: spacing.pageHorizontal + spacing.small,
-            shadowColor: color.shadow,
+            left: appTheme.page.horizontal + palette.spacing.small,
+            shadowColor: systems.shadow.color,
             shadowOffset: {
                 width: 0,
                 height: 2,
@@ -318,42 +318,44 @@ const createStyles = (
             shadowRadius: 5,
         },
         floatingTagline: {
-            left: spacing.pageHorizontal + posterWidth + spacing.medium,
-            top: -spacing.small,
+            left:
+                appTheme.page.horizontal + posterWidth + palette.spacing.medium,
+            top: -palette.spacing.small,
             width: "55%",
             height: 70,
             justifyContent: "center",
         },
         collections: {
-            paddingTop: spacing.large,
-            paddingHorizontal: spacing.pageHorizontal,
+            paddingTop: palette.spacing.large,
+            paddingHorizontal: appTheme.page.horizontal,
             alignItems: "center",
         },
         pageContent: {
-            marginTop: spacing.medium,
+            marginTop: palette.spacing.medium,
         },
         posterList: {
             overflow: "visible",
         },
         seasonsList: {
-            paddingTop: spacing.large,
-            paddingHorizontal: spacing.pageHorizontal,
+            paddingTop: palette.spacing.large,
+            paddingHorizontal: appTheme.page.horizontal,
         },
         list: {
-            marginTop: spacing.large,
+            marginTop: palette.spacing.large,
         },
         element: {
-            paddingHorizontal: spacing.pageHorizontal,
+            paddingHorizontal: appTheme.page.horizontal,
         },
         section: {
-            marginTop: spacing.large,
+            marginTop: palette.spacing.large,
         },
         castList: {
-            marginTop: spacing.medium,
-            paddingHorizontal: spacing.pageHorizontal,
+            marginTop: palette.spacing.medium,
+            paddingHorizontal: appTheme.page.horizontal,
         },
         sectionHeading: {
-            marginTop: spacing.medium,
-            paddingHorizontal: spacing.pageHorizontal,
+            marginTop: palette.spacing.medium,
+            paddingHorizontal: appTheme.page.horizontal,
         },
-    });
+    }),
+);

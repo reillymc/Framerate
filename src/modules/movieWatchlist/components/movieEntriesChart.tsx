@@ -8,6 +8,7 @@ import {
 import { useAnimatedReaction } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { DeviceType, deviceType } from "expo-device";
+import { usePalette } from "@reillymc/react-native-components/theme";
 import { LinearGradient, useFont, vec } from "@shopify/react-native-skia";
 import {
     addDays,
@@ -44,8 +45,9 @@ export const MovieEntriesChart: FC<MovieEntriesChartProps> = ({
     style,
     onPressDate,
 }) => {
-    const theme = useAppTheme();
-    const font = useFont(FontResources.dosis, theme.font.size.tiny);
+    const palette = usePalette();
+    const appTheme = useAppTheme();
+    const font = useFont(FontResources.dosis, palette.font.size.tiny);
     const scheme = useColorScheme();
     const { width } = useWindowDimensions();
     font?.setEmbolden(true);
@@ -123,7 +125,7 @@ export const MovieEntriesChart: FC<MovieEntriesChartProps> = ({
                 padding={{ bottom: 2 }}
                 xAxis={{
                     font,
-                    labelColor: theme.color.background,
+                    labelColor: palette.color.background as string,
                     labelPosition: "inset",
                     axisSide: "bottom",
                     // biome-ignore lint/style/useNamingConvention: victory native prop naming
@@ -136,8 +138,8 @@ export const MovieEntriesChart: FC<MovieEntriesChartProps> = ({
                     tickValues: chartData.map(({ date }) => date),
                     labelOffset:
                         deviceType === DeviceType.PHONE
-                            ? theme.spacing.small + theme.spacing.tiny
-                            : theme.spacing.medium,
+                            ? palette.spacing.small + palette.spacing.tiny
+                            : palette.spacing.medium,
                     lineColor: "transparent",
                 }}
                 yAxis={[
@@ -169,12 +171,12 @@ export const MovieEntriesChart: FC<MovieEntriesChartProps> = ({
                             colors={
                                 scheme === "light"
                                     ? [
-                                          theme.color.primary,
-                                          theme.color.primaryLight,
+                                          palette.color.primary as string,
+                                          appTheme.chart.accentLight,
                                       ]
                                     : [
-                                          theme.color.primaryDark,
-                                          theme.color.primary,
+                                          appTheme.chart.accentDark,
+                                          palette.color.primary as string,
                                       ]
                             }
                         />

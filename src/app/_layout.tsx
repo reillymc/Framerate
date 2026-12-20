@@ -9,6 +9,7 @@ import { setOptions } from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import NetInfo from "@react-native-community/netinfo";
+import { usePalette } from "@reillymc/react-native-components/theme";
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 import { onlineManager, QueryClient } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
@@ -24,8 +25,6 @@ import {
     AppThemeProvider,
     createAppPaletteOverrides,
     createAppThemeOverrides,
-    darkLegacyColors,
-    lightLegacyColors,
 } from "@/theme";
 
 import { Dosis } from "../../assets/fonts/fonts.json" with { type: "json" };
@@ -64,39 +63,18 @@ const persister = createAsyncStoragePersister({
     throttleTime: 3000,
 });
 
-export default function RootLayout() {
-    const colorScheme = useColorScheme();
-    const { fontScale } = useWindowDimensions();
-
-    useEffect(() => {
-        return NetInfo.addEventListener((state) => {
-            const status = !!state.isConnected;
-            onlineManager.setOnline(status);
-        });
-    }, []);
-
-    const scheme = colorScheme === "dark" ? "dark" : "light";
-    const legacyColors =
-        scheme === "dark" ? darkLegacyColors : lightLegacyColors;
-    const palette = useMemo(
-        () =>
-            createAppPaletteOverrides({
-                colorScheme: scheme,
-                fontScale,
-                fontFamily: Dosis,
-            }),
-        [fontScale, scheme],
-    );
+const Navigation: FC<{ colorScheme: "light" | "dark" }> = ({ colorScheme }) => {
+    const palette = usePalette();
 
     const navigationTheme: RnTheme = {
-        dark: scheme === "dark",
+        dark: colorScheme === "dark",
         colors: {
-            background: legacyColors.background,
-            border: legacyColors.border,
-            card: legacyColors.foreground,
-            notification: legacyColors.primary,
-            primary: legacyColors.textPrimary,
-            text: legacyColors.textPrimary,
+            background: palette.color.background,
+            border: palette.color.border,
+            card: palette.color.surface,
+            notification: palette.color.primary,
+            primary: palette.color.foreground,
+            text: palette.color.foreground,
         },
         fonts: {
             regular: {
@@ -118,6 +96,38 @@ export default function RootLayout() {
         },
     };
 
+    return (
+        <RnThemeProvider value={navigationTheme}>
+            <GestureHandlerRootView>
+                <StatusBar style="auto" animated />
+                <Slot />
+            </GestureHandlerRootView>
+        </RnThemeProvider>
+    );
+};
+
+export default function RootLayout() {
+    const colorScheme = useColorScheme();
+    const { fontScale } = useWindowDimensions();
+
+    useEffect(() => {
+        return NetInfo.addEventListener((state) => {
+            const status = !!state.isConnected;
+            onlineManager.setOnline(status);
+        });
+    }, []);
+
+    const scheme = colorScheme === "dark" ? "dark" : "light";
+    const palette = useMemo(
+        () =>
+            createAppPaletteOverrides({
+                colorScheme: scheme,
+                fontScale,
+                fontFamily: Dosis,
+            }),
+        [fontScale, scheme],
+    );
+
     if (Platform.OS === "web") {
         // biome-ignore lint/correctness/useHookAtTopLevel: this condition won't change during runtime
         const [loaded] = useFonts({
@@ -138,17 +148,12 @@ export default function RootLayout() {
             >
                 <SessionProvider>
                     <ServiceProvider>
-                        <RnThemeProvider value={navigationTheme}>
-                            <AppThemeProvider
-                                palette={palette}
-                                theme={createAppThemeOverrides}
-                            >
-                                <GestureHandlerRootView>
-                                    <StatusBar style="auto" animated />
-                                    <Slot />
-                                </GestureHandlerRootView>
-                            </AppThemeProvider>
-                        </RnThemeProvider>
+                        <AppThemeProvider
+                            palette={palette}
+                            theme={createAppThemeOverrides}
+                        >
+                            <Navigation colorScheme={scheme} />
+                        </AppThemeProvider>
                     </ServiceProvider>
                 </SessionProvider>
 

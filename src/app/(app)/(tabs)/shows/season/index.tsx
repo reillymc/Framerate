@@ -1,5 +1,5 @@
 import { type FC, useMemo } from "react";
-import { FlatList, StyleSheet, useWindowDimensions, View } from "react-native";
+import { FlatList, useWindowDimensions, View } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { Undefined } from "@reillymc/es-utils";
 import { Text } from "@reillymc/react-native-components/typography";
@@ -17,7 +17,7 @@ import { useSeason } from "@/modules/season";
 import { useSeasonReviews } from "@/modules/seasonReview";
 import { useShow } from "@/modules/show";
 import { useCurrentUserConfig } from "@/modules/user";
-import { type AppStylesContext, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 const Season: FC = () => {
     const {
@@ -206,44 +206,46 @@ const Season: FC = () => {
 
 export default Season;
 
-const createStyles = (
-    { appTheme: { spacing, border, color } }: AppStylesContext,
-    { fontScale, width }: { fontScale: number; width: number },
-) => {
-    const imageAspect = 5 / 7;
-    const imageWidth = Math.floor(width * (2 / 5));
-    const imageHeight = Math.floor(imageWidth * imageAspect * fontScale);
+const createStyles = defineStyles(
+    (
+        { palette, appTheme },
+        { fontScale, width }: { fontScale: number; width: number },
+    ) => {
+        const imageAspect = 5 / 7;
+        const imageWidth = Math.floor(width * (2 / 5));
+        const imageHeight = Math.floor(imageWidth * imageAspect * fontScale);
 
-    return StyleSheet.create({
-        page: {
-            backgroundColor: color.background,
-        },
-        container: {
-            paddingBottom: 80,
-            paddingHorizontal: spacing.pageHorizontal,
-        },
-        topMargin: {
-            marginTop: spacing.large,
-        },
-        list: {
-            marginTop: spacing.large,
-        },
-        episode: {
-            marginVertical: spacing.medium,
-            gap: spacing.small,
-        },
-        episodeImage: {
-            width: imageWidth,
-            height: imageHeight,
-            borderRadius: border.radius.regular,
-        },
-        episodeInnerContainer: {
-            flexDirection: "row",
-        },
-        episodeDetails: {
-            flex: 1,
-            marginLeft: spacing.small,
-            justifyContent: "space-between",
-        },
-    });
-};
+        return {
+            page: {
+                backgroundColor: palette.color.background,
+            },
+            container: {
+                paddingBottom: 80,
+                paddingHorizontal: appTheme.page.horizontal,
+            },
+            topMargin: {
+                marginTop: palette.spacing.large,
+            },
+            list: {
+                marginTop: palette.spacing.large,
+            },
+            episode: {
+                marginVertical: palette.spacing.medium,
+                gap: palette.spacing.small,
+            },
+            episodeImage: {
+                width: imageWidth,
+                height: imageHeight,
+                borderRadius: palette.border.radius.regular,
+            },
+            episodeInnerContainer: {
+                flexDirection: "row",
+            },
+            episodeDetails: {
+                flex: 1,
+                marginLeft: palette.spacing.small,
+                justifyContent: "space-between",
+            },
+        };
+    },
+);

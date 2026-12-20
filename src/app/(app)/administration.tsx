@@ -1,5 +1,5 @@
 import { type FC, useCallback, useState } from "react";
-import { Platform, ScrollView, StyleSheet, View } from "react-native";
+import { Platform, ScrollView, View } from "react-native";
 import { setStringAsync, setUrlAsync } from "expo-clipboard";
 import { Stack, useRouter } from "expo-router";
 import { Button } from "@reillymc/react-native-components/actions";
@@ -17,7 +17,7 @@ import {
 } from "@/components";
 import { useFramerateServices } from "@/hooks";
 import { useClientConfig, useSaveClientConfig } from "@/modules/meta";
-import { type AppStylesContext, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 import app from "../../../app.json" with { type: "json" };
 
@@ -179,30 +179,29 @@ const Profile: FC = () => {
     );
 };
 
-const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
-    StyleSheet.create({
-        container: {
-            paddingHorizontal: spacing.pageHorizontal,
-            paddingTop: spacing.pageTop,
-            paddingBottom: spacing.pageBottom,
-        },
-        section: {
-            marginLeft: spacing.medium,
-        },
-        sectionElement: {
-            marginTop: spacing.medium,
-        },
-        submitButton: {
-            marginTop: spacing.large,
-            marginBottom: spacing.large * 2,
-        },
-        linkContainer: {
-            marginTop: spacing.medium,
-        },
-        linkLinksContainer: {
-            marginBottom: spacing.large,
-            marginLeft: spacing.large,
-        },
-    });
+const createStyles = defineStyles(({ palette, appTheme }) => ({
+    container: {
+        paddingHorizontal: appTheme.page.horizontal,
+        paddingTop: appTheme.page.top,
+        paddingBottom: appTheme.page.bottom,
+    },
+    section: {
+        marginLeft: palette.spacing.medium,
+    },
+    sectionElement: {
+        marginTop: palette.spacing.medium,
+    },
+    submitButton: {
+        marginTop: palette.spacing.large,
+        marginBottom: palette.spacing.large * 2,
+    },
+    linkContainer: {
+        marginTop: palette.spacing.medium,
+    },
+    linkLinksContainer: {
+        marginBottom: palette.spacing.large,
+        marginLeft: palette.spacing.large,
+    },
+}));
 
 export default Profile;

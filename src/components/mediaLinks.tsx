@@ -1,5 +1,5 @@
 import { type FC, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, View } from "react-native";
 import {
     openBrowserAsync,
     WebBrowserPresentationStyle,
@@ -10,7 +10,7 @@ import { SvgCssUri } from "react-native-svg/css";
 import type { MediaType } from "@/constants/mediaTypes";
 import { useColorScheme } from "@/hooks";
 import type { MediaExternalLink } from "@/modules/meta";
-import { type AppStylesContext, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 interface MediaLinksProps
     extends Pick<
@@ -39,17 +39,16 @@ export const MediaLinks: FC<MediaLinksProps> = ({
     );
 };
 
-const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
-    StyleSheet.create({
-        linksContainer: {
-            marginTop: spacing.large,
-            justifyContent: "center",
-            flexDirection: "row",
-            alignItems: "center",
-            gap: spacing.medium,
-            height: 50,
-        },
-    });
+const createStyles = defineStyles(({ palette }) => ({
+    linksContainer: {
+        marginTop: palette.spacing.large,
+        justifyContent: "center",
+        flexDirection: "row",
+        alignItems: "center",
+        gap: palette.spacing.medium,
+        height: 50,
+    },
+}));
 
 interface MediaLinkProps {
     linkDetails: MediaExternalLink;

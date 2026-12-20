@@ -1,5 +1,4 @@
 import type { FC } from "react";
-import { StyleSheet } from "react-native";
 import { FlatList, RefreshControl } from "react-native-gesture-handler";
 import { Link, Stack, useLocalSearchParams, useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
@@ -17,7 +16,7 @@ import {
     useDeleteMovieCollectionEntry,
     useMovieCollection,
 } from "@/modules/movieCollection";
-import { type AppStylesContext, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 const Collection: FC = () => {
     const { collectionId } = useLocalSearchParams<{ collectionId: string }>();
@@ -154,9 +153,8 @@ const Collection: FC = () => {
 
 export default Collection;
 
-const createStyles = ({ appTheme: { color } }: AppStylesContext) =>
-    StyleSheet.create({
-        list: {
-            backgroundColor: color.background,
-        },
-    });
+const createStyles = defineStyles(({ palette }) => ({
+    list: {
+        backgroundColor: palette.color.background,
+    },
+}));

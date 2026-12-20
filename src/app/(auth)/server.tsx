@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { Platform, StyleSheet, View } from "react-native";
+import { Platform, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 import { Stack, useRouter } from "expo-router";
 import { TextInput } from "@reillymc/react-native-components/forms";
@@ -8,7 +8,7 @@ import { Text } from "@reillymc/react-native-components/typography";
 import { HeaderDoneAction, ScreenLayout } from "@/components";
 import { WebPageModal } from "@/constants/layout";
 import { useSession } from "@/modules/auth";
-import { type AppStylesContext, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 const ServerScreen: FC = () => {
     const router = useRouter();
@@ -61,21 +61,20 @@ const ServerScreen: FC = () => {
 
 export default ServerScreen;
 
-const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
-    StyleSheet.create({
-        container: {
-            alignItems: "center",
-            justifyContent: "center",
-            marginHorizontal: spacing.pageHorizontal + spacing.medium,
-        },
-        titleContainer: {
-            marginBottom: spacing.medium,
-            flexDirection: "row",
-            alignItems: "center",
-            gap: spacing.small,
-            justifyContent: "center",
-        },
-        hostInput: {
-            marginTop: spacing.small,
-        },
-    });
+const createStyles = defineStyles(({ palette, appTheme }) => ({
+    container: {
+        alignItems: "center",
+        justifyContent: "center",
+        marginHorizontal: appTheme.page.horizontal + palette.spacing.medium,
+    },
+    titleContainer: {
+        marginBottom: palette.spacing.medium,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: palette.spacing.small,
+        justifyContent: "center",
+    },
+    hostInput: {
+        marginTop: palette.spacing.small,
+    },
+}));

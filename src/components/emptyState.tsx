@@ -1,8 +1,8 @@
 import type { FC, ReactNode } from "react";
-import { type StyleProp, StyleSheet, View, type ViewStyle } from "react-native";
+import { type StyleProp, View, type ViewStyle } from "react-native";
 import { Text } from "@reillymc/react-native-components/typography";
 
-import { type AppStylesContext, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 interface EmptyStateProps {
     heading?: string;
@@ -26,21 +26,20 @@ export const EmptyState: FC<EmptyStateProps> = ({ heading, action, style }) => {
     );
 };
 
-const createStyles = ({ appTheme: { color } }: AppStylesContext) =>
-    StyleSheet.create({
-        container: {
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 16,
-            flex: 1,
-            paddingBottom: 80,
-            backgroundColor: color.background,
-        },
-        text: {
-            textAlign: "center",
-            fontWeight: "600",
-        },
-        actionContainer: {
-            marginTop: 16,
-        },
-    });
+const createStyles = defineStyles(({ palette }) => ({
+    container: {
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 16,
+        flex: 1,
+        paddingBottom: 80,
+        backgroundColor: palette.color.background,
+    },
+    text: {
+        textAlign: "center",
+        fontWeight: "600",
+    },
+    actionContainer: {
+        marginTop: 16,
+    },
+}));

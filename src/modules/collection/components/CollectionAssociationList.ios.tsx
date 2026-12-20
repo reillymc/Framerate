@@ -1,12 +1,12 @@
 import type { FC } from "react";
-import { FlatList, Pressable, StyleSheet } from "react-native";
+import { FlatList, Pressable } from "react-native";
 import { Link } from "expo-router";
 import { Button, Host, Menu, RNHostView } from "@expo/ui/swift-ui";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { IconAction } from "@reillymc/react-native-components/actions";
 import { Tag } from "@reillymc/react-native-components/display";
 
-import { type AppStylesContext, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 import type { CollectionAssociationListProps } from "./CollectionAssociationList";
 
@@ -79,12 +79,11 @@ export const CollectionAssociationList: FC<CollectionAssociationListProps> = ({
     );
 };
 
-const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
-    StyleSheet.create({
-        collections: {
-            paddingVertical: spacing.medium,
-            paddingHorizontal: spacing.pageHorizontal,
-            alignItems: "center",
-            gap: spacing.small,
-        },
-    });
+const createStyles = defineStyles(({ palette, appTheme }) => ({
+    collections: {
+        paddingVertical: palette.spacing.medium,
+        paddingHorizontal: appTheme.page.horizontal,
+        alignItems: "center",
+        gap: palette.spacing.small,
+    },
+}));

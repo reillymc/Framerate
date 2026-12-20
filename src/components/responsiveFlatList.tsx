@@ -14,15 +14,15 @@ export const ResponsiveFlatList = <ItemT,>({
     ...props
 }: ResponsiveFlatListProps<ItemT>) => {
     const { width: screenWidth } = useWindowDimensions();
-    const theme = useAppTheme();
-    const gap = theme.spacing.pageHorizontal / 2;
+    const appTheme = useAppTheme();
+    const gap = appTheme.page.horizontal / 2;
 
     const columnCount = useMemo(() => {
         return Math.floor(
-            (screenWidth - theme.spacing.pageHorizontal * 2) /
+            (screenWidth - appTheme.page.horizontal * 2) /
                 (minColumnWidth + gap),
         );
-    }, [screenWidth, theme.spacing.pageHorizontal, minColumnWidth, gap]);
+    }, [screenWidth, appTheme.page.horizontal, minColumnWidth, gap]);
 
     return (
         <FlatList

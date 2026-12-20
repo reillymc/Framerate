@@ -1,6 +1,7 @@
 import { type FC, useMemo } from "react";
 import { View } from "react-native";
 import { type SharedValue, useDerivedValue } from "react-native-reanimated";
+import { usePalette } from "@reillymc/react-native-components/theme";
 import {
     Circle,
     LinearGradient,
@@ -45,7 +46,8 @@ export const RatingHistoryChart: FC<RatingHistoryChartProps> = ({
         x: 0,
         y: { rating: 0, filteredRatings: 0 },
     });
-    const theme = useAppTheme();
+    const palette = usePalette();
+    const appTheme = useAppTheme();
 
     const hasUnknownDates = useMemo(
         () => reviews?.some((r) => !r.date),
@@ -125,7 +127,7 @@ export const RatingHistoryChart: FC<RatingHistoryChartProps> = ({
                 }}
                 axisOptions={{
                     font,
-                    labelColor: theme.color.textPrimary,
+                    labelColor: palette.color.foreground as string,
                     labelPosition: {
                         x: "inset",
                         y: "inset",
@@ -144,15 +146,15 @@ export const RatingHistoryChart: FC<RatingHistoryChartProps> = ({
                         x: 0,
                         y: 0,
                     },
-                    labelOffset: theme.spacing.small,
+                    labelOffset: palette.spacing.small,
                     lineColor: {
                         grid: "transparent",
                         frame: "transparent",
                     },
                 }}
                 domainPadding={{
-                    left: theme.spacing.medium,
-                    right: theme.spacing.medium,
+                    left: palette.spacing.medium,
+                    right: palette.spacing.medium,
                 }}
                 xKey="date"
                 domain={{ y: [0, 124] }}
@@ -168,8 +170,8 @@ export const RatingHistoryChart: FC<RatingHistoryChartProps> = ({
                                 activeValue={state.y.rating.value}
                                 filteredValue={state.y.filteredRatings.value}
                                 activeDate={state.x.value}
-                                lineColor={theme.color.primary}
-                                textColor={theme.color.primaryDark}
+                                lineColor={palette.color.primary as string}
+                                textColor={appTheme.chart.accentDark}
                                 starCount={starCount}
                             />
                         )}
@@ -181,8 +183,8 @@ export const RatingHistoryChart: FC<RatingHistoryChartProps> = ({
                         <Line
                             points={points.rating}
                             curveType="cardinal50"
-                            strokeWidth={theme.border.width.regular}
-                            color={theme.color.primary}
+                            strokeWidth={palette.border.width.regular}
+                            color={palette.color.primary as string}
                             animate={{ type: "spring" }}
                             strokeCap="round"
                         >
@@ -191,10 +193,10 @@ export const RatingHistoryChart: FC<RatingHistoryChartProps> = ({
                                     start={vec(12, 0)}
                                     end={vec(60, 0)}
                                     colors={[
-                                        `${theme.color.background}00`,
+                                        `${palette.color.background as string}00`,
                                         scheme === "light"
-                                            ? theme.color.primary
-                                            : theme.color.primaryDark,
+                                            ? (palette.color.primary as string)
+                                            : appTheme.chart.accentDark,
                                     ]}
                                 />
                             ) : (
@@ -207,12 +209,14 @@ export const RatingHistoryChart: FC<RatingHistoryChartProps> = ({
                                     colors={
                                         scheme === "light"
                                             ? [
-                                                  theme.color.primaryLight,
-                                                  theme.color.primary,
+                                                  appTheme.chart.accentLight,
+                                                  palette.color
+                                                      .primary as string,
                                               ]
                                             : [
-                                                  theme.color.primary,
-                                                  theme.color.primaryDark,
+                                                  palette.color
+                                                      .primary as string,
+                                                  appTheme.chart.accentDark,
                                               ]
                                     }
                                 />
@@ -226,8 +230,8 @@ export const RatingHistoryChart: FC<RatingHistoryChartProps> = ({
                             animate={{ type: "spring" }}
                             color={
                                 scheme === "light"
-                                    ? theme.color.primaryDark
-                                    : theme.color.primaryLight
+                                    ? appTheme.chart.accentDark
+                                    : appTheme.chart.accentLight
                             }
                         />
                     </>

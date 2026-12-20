@@ -1,17 +1,12 @@
 import type { FC } from "react";
-import {
-    Pressable,
-    type StyleProp,
-    StyleSheet,
-    View,
-    type ViewStyle,
-} from "react-native";
+import { Pressable, type StyleProp, View, type ViewStyle } from "react-native";
 import { type Href, Link } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { Icon } from "@reillymc/react-native-components/icons";
+import { usePalette } from "@reillymc/react-native-components/theme";
 import { Text } from "@reillymc/react-native-components/typography";
 
-import { type AppStylesContext, useAppTheme, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 interface SectionHeadingProps {
     title: string | undefined;
@@ -25,7 +20,7 @@ export const SectionHeading: FC<SectionHeadingProps> = ({
     style,
 }) => {
     const styles = useStyles(createStyles);
-    const theme = useAppTheme();
+    const palette = usePalette();
 
     const content = (
         <>
@@ -35,7 +30,7 @@ export const SectionHeading: FC<SectionHeadingProps> = ({
                     iconSet={Octicons}
                     iconName="chevron-right"
                     size="large"
-                    theme={{ color: theme.color.textSecondary }}
+                    theme={{ color: palette.color.mutedForeground }}
                 />
             )}
         </>
@@ -64,18 +59,17 @@ export const SectionHeading: FC<SectionHeadingProps> = ({
     return <View style={[styles.container, style]}>{content}</View>;
 };
 
-const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
-    StyleSheet.create({
-        container: {
-            flexDirection: "row",
-            gap: spacing.small,
-            alignItems: "flex-end",
-            paddingVertical: spacing.small,
-            paddingHorizontal: spacing.pageHorizontal,
-        },
-        pressed: {
-            opacity: 0.5,
-        },
-    });
+const createStyles = defineStyles(({ palette, appTheme }) => ({
+    container: {
+        flexDirection: "row",
+        gap: palette.spacing.small,
+        alignItems: "flex-end",
+        paddingVertical: palette.spacing.small,
+        paddingHorizontal: appTheme.page.horizontal,
+    },
+    pressed: {
+        opacity: 0.5,
+    },
+}));
 
 SectionHeading.displayName = "SectionHeading";

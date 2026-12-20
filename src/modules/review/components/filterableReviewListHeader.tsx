@@ -1,10 +1,10 @@
-import { ScrollView, StyleSheet } from "react-native";
+import { ScrollView } from "react-native";
 import { Button, Host, Menu, RNHostView } from "@expo/ui/swift-ui";
 import { Tag } from "@reillymc/react-native-components/display";
 
 import type { MediaType } from "@/constants/mediaTypes";
 import type { Company } from "@/modules/company";
-import { type AppStylesContext, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 import { getRatingLabel } from "../helpers";
 import type { ReviewOrder, ReviewSort } from "../models";
@@ -164,13 +164,12 @@ export const FilterableReviewListHeader = ({
     );
 };
 
-const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
-    StyleSheet.create({
-        pageElement: {
-            paddingHorizontal: spacing.pageHorizontal,
-        },
-        filterList: {
-            paddingBottom: spacing.medium,
-            gap: spacing.small,
-        },
-    });
+const createStyles = defineStyles(({ palette, appTheme }) => ({
+    pageElement: {
+        paddingHorizontal: appTheme.page.horizontal,
+    },
+    filterList: {
+        paddingBottom: palette.spacing.medium,
+        gap: palette.spacing.small,
+    },
+}));

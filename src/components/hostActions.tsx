@@ -1,11 +1,11 @@
 import type { FC } from "react";
-import { Platform, StyleSheet, View } from "react-native";
+import { Platform, View } from "react-native";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { IconButton } from "@reillymc/react-native-components/actions";
 import { Icon } from "@reillymc/react-native-components/icons";
 import { Text } from "@reillymc/react-native-components/typography";
 
-import { type AppStylesContext, useAppTheme, useStyles } from "@/theme";
+import { defineStyles, useAppTheme, useStyles } from "@/theme";
 
 interface HostActionsProps {
     host: string | null;
@@ -17,7 +17,7 @@ export const HostActions: FC<HostActionsProps> = ({
     onSettingsPress,
 }) => {
     const styles = useStyles(createStyles);
-    const theme = useAppTheme();
+    const appTheme = useAppTheme();
 
     return (
         <View style={styles.settings}>
@@ -31,7 +31,7 @@ export const HostActions: FC<HostActionsProps> = ({
                     <Icon
                         iconSet={Octicons}
                         iconName="alert-fill"
-                        theme={{ color: theme.color.warning }}
+                        theme={{ color: appTheme.status.warning }}
                     />
                     <Text
                         variant="caption"
@@ -46,30 +46,27 @@ export const HostActions: FC<HostActionsProps> = ({
     );
 };
 
-const createStyles = ({
-    appTheme: { color, spacing, border },
-}: AppStylesContext) =>
-    StyleSheet.create({
-        settings: {
-            flex: 1,
-            flexDirection: "row-reverse",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: spacing.large,
-            position: "absolute",
-            bottom: Platform.OS === "web" ? 32 : 48,
-            right: Platform.OS === "web" ? 32 : 48,
-            left: Platform.OS === "web" ? 32 : 48,
-        },
-        hostWarningContainer: {
-            flexDirection: "row",
-            maxWidth: "80%",
-            gap: spacing.small,
-            backgroundColor: color.background,
-            borderRadius: border.radius.loose,
-            padding: spacing.tiny + 2,
-        },
-        text: {
-            flex: 1,
-        },
-    });
+const createStyles = defineStyles(({ palette }) => ({
+    settings: {
+        flex: 1,
+        flexDirection: "row-reverse",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: palette.spacing.large,
+        position: "absolute",
+        bottom: Platform.OS === "web" ? 32 : 48,
+        right: Platform.OS === "web" ? 32 : 48,
+        left: Platform.OS === "web" ? 32 : 48,
+    },
+    hostWarningContainer: {
+        flexDirection: "row",
+        maxWidth: "80%",
+        gap: palette.spacing.small,
+        backgroundColor: palette.color.background,
+        borderRadius: palette.border.radius.loose,
+        padding: palette.spacing.tiny + 2,
+    },
+    text: {
+        flex: 1,
+    },
+}));

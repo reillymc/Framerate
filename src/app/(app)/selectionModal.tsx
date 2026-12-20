@@ -1,5 +1,5 @@
 import { type FC, useCallback, useMemo } from "react";
-import { FlatList, StyleSheet, View } from "react-native";
+import { FlatList, View } from "react-native";
 import { Stack, useGlobalSearchParams, useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { Action } from "@reillymc/react-native-components/actions";
@@ -9,7 +9,7 @@ import { MenuItem } from "@reillymc/react-native-components/overlays";
 import { Text } from "@reillymc/react-native-components/typography";
 
 import { HeaderDoneAction } from "@/components";
-import { type AppStylesContext, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 const SelectionModal: FC = () => {
     const styles = useStyles(createStyles);
@@ -168,47 +168,38 @@ const SelectionModal: FC = () => {
 
 export default SelectionModal;
 
-const createStyles = ({
-    appTheme: {
-        spacing,
-        color,
-        legacyStyles: { inputBase },
+const createStyles = defineStyles(({ palette, appTheme, theme }) => ({
+    headerAction: {
+        marginHorizontal: appTheme.header.actionHorizontal,
     },
-}: AppStylesContext) => {
-    const styles = StyleSheet.create({
-        headerAction: {
-            marginHorizontal: spacing.navigationActionHorizontal,
-        },
-        list: {
-            paddingBottom: spacing.pageBottom,
-        },
+    list: {
+        paddingBottom: appTheme.page.bottom,
+    },
 
-        item: {
-            paddingHorizontal: spacing.small,
-        },
-        selectionDisplay: {
-            flexDirection: "row",
-            marginTop: spacing.tiny,
-            marginBottom: spacing.medium,
-            overflow: "hidden",
-        },
-        previewTagContainer: {
-            paddingLeft: inputBase.container.padding,
-            paddingVertical: spacing.tiny,
-            height: 48,
-            gap: spacing.small,
-        },
-        previewPlaceholder: {
-            alignSelf: "center",
-            paddingLeft: inputBase.container.padding,
-        },
-        clearButton: {
-            paddingHorizontal: spacing.medium,
-            marginVertical: spacing.tiny + 2,
-            borderRightColor: color.border,
-            borderRightWidth: 1,
-            justifyContent: "center",
-        },
-    });
-    return styles;
-};
+    item: {
+        paddingHorizontal: palette.spacing.small,
+    },
+    selectionDisplay: {
+        flexDirection: "row",
+        marginTop: palette.spacing.tiny,
+        marginBottom: palette.spacing.medium,
+        overflow: "hidden",
+    },
+    previewTagContainer: {
+        paddingLeft: theme.field.surface.padding,
+        paddingVertical: palette.spacing.tiny,
+        height: 48,
+        gap: palette.spacing.small,
+    },
+    previewPlaceholder: {
+        alignSelf: "center",
+        paddingLeft: theme.field.surface.padding,
+    },
+    clearButton: {
+        paddingHorizontal: palette.spacing.medium,
+        marginVertical: palette.spacing.tiny + 2,
+        borderRightColor: palette.color.border,
+        borderRightWidth: 1,
+        justifyContent: "center",
+    },
+}));

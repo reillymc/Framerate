@@ -12,13 +12,14 @@ import { BlurView } from "expo-blur";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { SwipeAction } from "@reillymc/react-native-components/actions";
 import { ListItem } from "@reillymc/react-native-components/display";
+import { usePalette } from "@reillymc/react-native-components/theme";
 import { Text } from "@reillymc/react-native-components/typography";
 
 import { Poster } from "@/components";
 import { displayFullNumeric } from "@/helpers/dateHelper";
 import { getItemLayout } from "@/helpers/getItemLayout";
 import { usePosterDimensions } from "@/hooks";
-import { type AppStylesContext, useAppTheme, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 import { getGroupedEntries } from "../helpers";
 import type { MovieWatchlistEntry } from "../models";
@@ -83,11 +84,11 @@ export const SectionedMovieEntryList: FC<SectionedMovieEntryListProps> = ({
 }) => {
     const listRef = useRef<SectionList<MovieWatchlistEntry> | null>(null);
     const { top } = useSafeAreaInsets();
-    const theme = useAppTheme();
+    const palette = usePalette();
     const { height } = usePosterDimensions({ size: "tiny" });
     const itemHeight = useMemo(
-        () => height + theme.spacing.medium,
-        [height, theme.spacing.medium],
+        () => height + palette.spacing.medium,
+        [height, palette.spacing.medium],
     );
 
     const styles = useStyles(createStyles, { top });
@@ -194,7 +195,7 @@ export const SectionedMovieEntryList: FC<SectionedMovieEntryListProps> = ({
                             style={{ height: itemHeight }}
                             theme={{
                                 surface: {
-                                    backgroundColor: theme.color.background,
+                                    backgroundColor: palette.color.background,
                                 },
                             }}
                         />
@@ -222,49 +223,40 @@ export const SectionedMovieEntryList: FC<SectionedMovieEntryListProps> = ({
     );
 };
 
-const createStyles = (
-    {
-        appTheme: {
-            spacing,
-            color,
-            legacyStyles: { text },
-        },
-    }: AppStylesContext,
-    { top }: { top: number },
-) =>
-    StyleSheet.create({
+const createStyles = defineStyles(
+    ({ palette, appTheme, theme }, { top }: { top: number }) => ({
         container: {
-            paddingBottom: spacing.large,
-            backgroundColor: color.background,
+            paddingBottom: palette.spacing.large,
+            backgroundColor: palette.color.background,
         },
         sectionHeaderContainer: {
             flexDirection: "row",
             justifyContent: "space-between",
             alignItems: "flex-end",
             height: SECTION_HEADER_HEIGHT,
-            paddingHorizontal: spacing.pageHorizontal,
+            paddingHorizontal: appTheme.page.horizontal,
             borderBottomWidth: 1,
-            borderBottomColor: color.border,
+            borderBottomColor: palette.color.border,
             backgroundColor:
-                Platform.OS === "android" ? color.foreground : undefined,
+                Platform.OS === "android" ? palette.color.surface : undefined,
         },
         sectionHeaderInnerContainer: {
             ...StyleSheet.absoluteFill,
-            backgroundColor: color.background,
+            backgroundColor: palette.color.background,
             opacity: 0.9,
         },
         yearHeading: {
-            lineHeight: text.font.display.size,
+            lineHeight: theme.text.font.display.size,
         },
         monthHeading: {
-            lineHeight: text.font.display.size,
+            lineHeight: theme.text.font.display.size,
         },
         headerContainer: {
             marginTop: -(top + HEADER_HEIGHT),
         },
         header: {
-            paddingHorizontal: spacing.pageHorizontal,
-            paddingTop: spacing.large,
+            paddingHorizontal: appTheme.page.horizontal,
+            paddingTop: palette.spacing.large,
         },
         headerFade: {
             position: "absolute",
@@ -272,4 +264,5 @@ const createStyles = (
             left: 0,
             right: 0,
         },
-    });
+    }),
+);

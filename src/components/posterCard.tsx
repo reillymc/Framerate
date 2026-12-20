@@ -1,5 +1,6 @@
 import type { FC } from "react";
 import { Pressable, View } from "react-native";
+import { usePalette } from "@reillymc/react-native-components/theme";
 import { Text } from "@reillymc/react-native-components/typography";
 
 import { useAppTheme } from "@/theme";
@@ -19,15 +20,16 @@ export const PosterCard: FC<PosterCardProps> = ({
     asLink,
     onPress,
 }) => {
-    const theme = useAppTheme();
+    const palette = usePalette();
+    const appTheme = useAppTheme();
 
     return (
         <Pressable
             style={{
-                paddingTop: theme.spacing.medium,
+                paddingTop: palette.spacing.medium,
                 flexDirection: "row",
-                paddingHorizontal: theme.spacing.pageHorizontal,
-                backgroundColor: theme.color.background,
+                paddingHorizontal: appTheme.page.horizontal,
+                backgroundColor: palette.color.background,
             }}
             onPress={onPress}
         >

@@ -1,4 +1,4 @@
-import { StyleSheet, View } from "react-native";
+import { View } from "react-native";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { IconAction } from "@reillymc/react-native-components/actions";
 
@@ -11,7 +11,7 @@ import {
 } from "@/components/webDropdown";
 import { MediaType } from "@/constants/mediaTypes";
 import type { Company } from "@/modules/company";
-import { type AppStylesContext, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 import { getRatingLabel } from "../helpers";
 import type { ReviewOrder, ReviewSort } from "../models";
@@ -220,33 +220,30 @@ export const FilterableReviewListHeader = ({
     );
 };
 
-const createStyles = ({
-    appTheme: { spacing, color, border },
-}: AppStylesContext) =>
-    StyleSheet.create({
-        pageElement: {
-            paddingHorizontal: spacing.pageHorizontal,
-        },
-        filterList: {
-            paddingBottom: spacing.medium,
-            gap: spacing.small,
-        },
-        webListHeader: {
-            flexDirection: "row",
-            justifyContent: "space-between",
-            alignItems: "center",
-        },
-        webFilterButtons: {
-            flexDirection: "row",
-            justifyContent: "space-between",
-        },
-        sortIcon: {
-            transform: [{ rotateZ: "90deg" }],
-        },
-        separator: {
-            height: 2,
-            width: "100%",
-            borderRadius: border.radius.tight,
-            backgroundColor: color.border,
-        },
-    });
+const createStyles = defineStyles(({ palette, appTheme }) => ({
+    pageElement: {
+        paddingHorizontal: appTheme.page.horizontal,
+    },
+    filterList: {
+        paddingBottom: palette.spacing.medium,
+        gap: palette.spacing.small,
+    },
+    webListHeader: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+    },
+    webFilterButtons: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+    },
+    sortIcon: {
+        transform: [{ rotateZ: "90deg" }],
+    },
+    separator: {
+        height: 2,
+        width: "100%",
+        borderRadius: palette.border.radius.tight,
+        backgroundColor: palette.color.border,
+    },
+}));

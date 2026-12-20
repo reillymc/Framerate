@@ -1,5 +1,5 @@
 import { type FC, useCallback, useState } from "react";
-import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Alert, Pressable, ScrollView, View } from "react-native";
 import { Stack, useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import {
@@ -10,6 +10,7 @@ import {
 import { ListItem } from "@reillymc/react-native-components/display";
 import { TextInput } from "@reillymc/react-native-components/forms";
 import { ContextMenu } from "@reillymc/react-native-components/overlays";
+import { usePalette } from "@reillymc/react-native-components/theme";
 import { Text } from "@reillymc/react-native-components/typography";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -37,14 +38,14 @@ import {
     useSaveUser,
     useUser,
 } from "@/modules/user";
-import { type AppStylesContext, useAppTheme, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 import { expo } from "../../../app.json" with { type: "json" };
 
 const Profile: FC = () => {
     const router = useRouter();
     const styles = useStyles(createStyles);
-    const theme = useAppTheme();
+    const palette = usePalette();
     const { signOut } = useSession();
 
     const queryClient = useQueryClient();
@@ -258,8 +259,9 @@ const Profile: FC = () => {
                                                         theme={{
                                                             surface: {
                                                                 backgroundColor:
-                                                                    theme.color
-                                                                        .inputBackground,
+                                                                    palette
+                                                                        .color
+                                                                        .inset,
                                                             },
                                                         }}
                                                         actions={[
@@ -361,8 +363,9 @@ const Profile: FC = () => {
                                                         theme={{
                                                             surface: {
                                                                 backgroundColor:
-                                                                    theme.color
-                                                                        .inputBackground,
+                                                                    palette
+                                                                        .color
+                                                                        .inset,
                                                             },
                                                         }}
                                                         actions={[
@@ -452,44 +455,41 @@ const Profile: FC = () => {
     );
 };
 
-const createStyles = ({
-    appTheme: { spacing, color, border },
-}: AppStylesContext) =>
-    StyleSheet.create({
-        container: {
-            paddingTop: spacing.pageTop,
-            paddingBottom: spacing.pageBottom,
-        },
-        padded: {
-            paddingHorizontal: spacing.pageHorizontal,
-        },
-        indentedElement: {
-            paddingLeft: spacing.small,
-        },
-        collapsibleHeading: {
-            flexDirection: "row",
-            justifyContent: "space-between",
-            alignItems: "center",
-            paddingVertical: spacing.medium,
-        },
-        listGroup: {
-            backgroundColor: color.inputBackground,
-            borderTopLeftRadius: border.radius.loose,
-            borderTopRightRadius: border.radius.loose,
-            overflow: "hidden",
-        },
-        inputGroup: {
-            backgroundColor: color.inputBackground,
-            borderBottomLeftRadius: border.radius.loose,
-            borderBottomRightRadius: border.radius.loose,
-        },
-        inputGroupRoundedTop: {
-            borderTopLeftRadius: border.radius.loose,
-            borderTopRightRadius: border.radius.loose,
-        },
-        destructiveButton: {
-            color: color.destructive,
-        },
-    });
+const createStyles = defineStyles(({ palette, appTheme }) => ({
+    container: {
+        paddingTop: appTheme.page.top,
+        paddingBottom: appTheme.page.bottom,
+    },
+    padded: {
+        paddingHorizontal: appTheme.page.horizontal,
+    },
+    indentedElement: {
+        paddingLeft: palette.spacing.small,
+    },
+    collapsibleHeading: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+        paddingVertical: palette.spacing.medium,
+    },
+    listGroup: {
+        backgroundColor: palette.color.inset,
+        borderTopLeftRadius: palette.border.radius.loose,
+        borderTopRightRadius: palette.border.radius.loose,
+        overflow: "hidden",
+    },
+    inputGroup: {
+        backgroundColor: palette.color.inset,
+        borderBottomLeftRadius: palette.border.radius.loose,
+        borderBottomRightRadius: palette.border.radius.loose,
+    },
+    inputGroupRoundedTop: {
+        borderTopLeftRadius: palette.border.radius.loose,
+        borderTopRightRadius: palette.border.radius.loose,
+    },
+    destructiveButton: {
+        color: palette.color.destructive,
+    },
+}));
 
 export default Profile;

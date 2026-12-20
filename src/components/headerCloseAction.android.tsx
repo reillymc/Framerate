@@ -1,9 +1,8 @@
 import type { FC } from "react";
-import { StyleSheet } from "react-native";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { IconAction } from "@reillymc/react-native-components/actions";
 
-import { type AppStylesContext, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 interface HeaderCloseActionProps {
     onClose: () => void;
@@ -22,12 +21,11 @@ export const HeaderCloseAction: FC<HeaderCloseActionProps> = ({ onClose }) => {
     );
 };
 
-const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
-    StyleSheet.create({
-        headerAction: {
-            marginRight: spacing.large + spacing.small,
-            borderRadius: "50%",
-            alignItems: "center",
-            justifyContent: "center",
-        },
-    });
+const createStyles = defineStyles(({ palette }) => ({
+    headerAction: {
+        marginRight: palette.spacing.large + palette.spacing.small,
+        borderRadius: "50%",
+        alignItems: "center",
+        justifyContent: "center",
+    },
+}));

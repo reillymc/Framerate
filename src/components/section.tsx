@@ -1,8 +1,8 @@
 import type { FC, ReactNode } from "react";
-import { type StyleProp, StyleSheet, View, type ViewStyle } from "react-native";
+import { type StyleProp, View, type ViewStyle } from "react-native";
 import type { Href } from "expo-router";
 
-import { type AppStylesContext, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 import { SectionHeading } from "./sectionHeading";
 
@@ -38,14 +38,13 @@ export const SectionContent: FC<SectionContentProps> = ({
     return <View style={[styles.content, style]}>{children}</View>;
 };
 
-const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
-    StyleSheet.create({
-        section: {
-            marginBottom: spacing.medium,
-            gap: spacing.small,
-        },
-        content: {
-            paddingHorizontal: spacing.pageHorizontal,
-            gap: spacing.large,
-        },
-    });
+const createStyles = defineStyles(({ palette, appTheme }) => ({
+    section: {
+        marginBottom: palette.spacing.medium,
+        gap: palette.spacing.small,
+    },
+    content: {
+        paddingHorizontal: appTheme.page.horizontal,
+        gap: palette.spacing.large,
+    },
+}));

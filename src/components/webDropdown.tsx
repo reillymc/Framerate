@@ -12,7 +12,6 @@ import {
 import {
     Modal,
     Pressable,
-    StyleSheet,
     useWindowDimensions,
     View,
     type ViewInstance,
@@ -22,7 +21,7 @@ import { Tag, TagIcon } from "@reillymc/react-native-components/display";
 import { Icon } from "@reillymc/react-native-components/icons";
 import { Text } from "@reillymc/react-native-components/typography";
 
-import { type AppStylesContext, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 interface WebDropdownMenuProps {
     trigger: ReactNode;
@@ -114,34 +113,31 @@ export const WebDropdownMenu: FC<WebDropdownMenuProps> = ({
     );
 };
 
-const createStyles = ({
-    appTheme: { border, color, spacing },
-}: AppStylesContext) =>
-    StyleSheet.create({
-        modalOverlay: {
-            flex: 1,
-            justifyContent: "flex-start",
-            alignItems: "flex-start",
-        },
-        menu: {
-            position: "absolute",
-            backgroundColor: color.foreground,
-            borderRadius: border.radius.regular,
-            padding: spacing.small,
-            shadowColor: color.shadow,
-            shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.2,
-            shadowRadius: 8,
-            width: 280,
-            elevation: 8,
-            gap: 8,
-            borderColor: color.border,
-            borderWidth: border.width.regular,
-        },
-        menuOption: {
-            padding: spacing.small,
-        },
-    });
+const createStyles = defineStyles(({ palette, systems }) => ({
+    modalOverlay: {
+        flex: 1,
+        justifyContent: "flex-start",
+        alignItems: "flex-start",
+    },
+    menu: {
+        position: "absolute",
+        backgroundColor: palette.color.surface,
+        borderRadius: palette.border.radius.regular,
+        padding: palette.spacing.small,
+        shadowColor: systems.shadow.color,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.2,
+        shadowRadius: 8,
+        width: 280,
+        elevation: 8,
+        gap: 8,
+        borderColor: palette.color.border,
+        borderWidth: palette.border.width.regular,
+    },
+    menuOption: {
+        padding: palette.spacing.small,
+    },
+}));
 
 type MenuOptionProps = {
     onSelect: () => void;

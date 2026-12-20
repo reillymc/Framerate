@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { StyleSheet, View } from "react-native";
+import { View } from "react-native";
 import DateTimePicker from "@expo/ui/community/datetime-picker";
 import {
     ComboboxInput,
@@ -10,9 +10,10 @@ import {
     type ValueItem,
 } from "@reillymc/react-native-components/forms";
 import { CollapsiblePanel } from "@reillymc/react-native-components/layout";
+import { usePalette } from "@reillymc/react-native-components/theme";
 
 import { Accordion } from "@/components";
-import { type AppStylesContext, useAppTheme, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 import { AbsoluteRatingScale } from "../models";
 
@@ -53,7 +54,7 @@ export const ReviewForm: FC<ReviewFormProps> = ({
     onVenueChange,
     onCompanyPress,
 }) => {
-    const theme = useAppTheme();
+    const palette = usePalette();
     const styles = useStyles(createStyles);
 
     return (
@@ -74,7 +75,7 @@ export const ReviewForm: FC<ReviewFormProps> = ({
                         onValueChange={(_, newDate) =>
                             newDate && onDateChange(newDate)
                         }
-                        accentColor={theme.color.primary}
+                        accentColor={palette.color.primary as string}
                     />
                 </CollapsiblePanel>
             </View>
@@ -140,38 +141,32 @@ export const ReviewForm: FC<ReviewFormProps> = ({
 
 ReviewForm.displayName = "ReviewForm";
 
-const createStyles = ({
-    appTheme: {
-        spacing,
-        color,
-        border,
-        legacyStyles: { toggleInput },
-    },
-}: AppStylesContext) => {
-    return StyleSheet.create({
+const createStyles = defineStyles(({ palette, theme }) => {
+    return {
         dateRow: {
-            marginBottom: spacing.medium,
+            marginBottom: palette.spacing.medium,
             flexDirection: "row",
             justifyContent: "space-between",
             alignItems: "center",
             minHeight: 34,
         },
         androidDatePicker: {
-            backgroundColor: color.foreground,
-            paddingVertical: spacing.tiny,
-            paddingHorizontal: spacing.small,
-            borderRadius: border.radius.regular,
+            backgroundColor: palette.color.surface,
+            paddingVertical: palette.spacing.tiny,
+            paddingHorizontal: palette.spacing.small,
+            borderRadius: palette.border.radius.regular,
         },
         input: {
-            marginBottom: spacing.medium,
+            marginBottom: palette.spacing.medium,
         },
         reviewInputContainer: {
             marginLeft:
-                toggleInput.label.gap + toggleInput.indicator.size.regular,
-            marginBottom: spacing.medium,
+                theme.toggleInput.label.gap +
+                theme.toggleInput.indicator.surfaceSize.regular,
+            marginBottom: palette.spacing.medium,
         },
         rating: {
-            marginVertical: spacing.medium,
+            marginVertical: palette.spacing.medium,
         },
-    });
-};
+    };
+});

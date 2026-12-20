@@ -1,10 +1,10 @@
-import { type ListRenderItem, StyleSheet, View } from "react-native";
+import { type ListRenderItem, View } from "react-native";
 import { Text } from "@reillymc/react-native-components/typography";
 
 import { EmptyState, ResponsiveFlatList } from "@/components";
 import type { MediaType } from "@/constants/mediaTypes";
 import type { Company } from "@/modules/company";
-import { type AppStylesContext, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 import { getRatingLabel } from "../helpers";
 import {
@@ -150,28 +150,27 @@ export const FilterableReviewList = <T extends { reviewId: string }>({
     );
 };
 
-const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
-    StyleSheet.create({
-        list: {
-            paddingTop: spacing.medium,
-        },
-        pageElement: {
-            paddingHorizontal: spacing.pageHorizontal,
-        },
-        filterList: {
-            paddingBottom: spacing.medium,
-            gap: spacing.small,
-        },
-        webListHeader: {
-            flexDirection: "row",
-            justifyContent: "space-between",
-            alignItems: "center",
-        },
-        webFilterButtons: {
-            flexDirection: "row",
-            justifyContent: "space-between",
-        },
-        sortIcon: {
-            transform: [{ rotateZ: "90deg" }],
-        },
-    });
+const createStyles = defineStyles(({ palette, appTheme }) => ({
+    list: {
+        paddingTop: palette.spacing.medium,
+    },
+    pageElement: {
+        paddingHorizontal: appTheme.page.horizontal,
+    },
+    filterList: {
+        paddingBottom: palette.spacing.medium,
+        gap: palette.spacing.small,
+    },
+    webListHeader: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+    },
+    webFilterButtons: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+    },
+    sortIcon: {
+        transform: [{ rotateZ: "90deg" }],
+    },
+}));

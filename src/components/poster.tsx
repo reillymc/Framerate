@@ -1,16 +1,11 @@
 import type { FC, PropsWithChildren } from "react";
-import {
-    Pressable,
-    type StyleProp,
-    StyleSheet,
-    View,
-    type ViewStyle,
-} from "react-native";
+import { Pressable, type StyleProp, View, type ViewStyle } from "react-native";
 import { Link } from "expo-router";
+import { usePalette } from "@reillymc/react-native-components/theme";
 import { Text } from "@reillymc/react-native-components/typography";
 
 import { type PosterSize, usePosterDimensions } from "@/hooks";
-import { type AppStylesContext, useAppTheme, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 import { TmdbImage } from "./tmdbImage";
 
@@ -45,7 +40,7 @@ export const Poster: FC<PosterProps> = ({
         gap,
         removeMargin,
     });
-    const theme = useAppTheme();
+    const palette = usePalette();
 
     return (
         <Pressable
@@ -54,7 +49,7 @@ export const Poster: FC<PosterProps> = ({
             style={({ pressed }) => [
                 styles.pressableContainer,
                 style,
-                pressed && { backgroundColor: theme.color.background },
+                pressed && { backgroundColor: palette.color.background },
             ]}
         >
             {({ pressed }) => (
@@ -128,41 +123,36 @@ const Wrapper: FC<PropsWithChildren<{ asLink?: boolean }>> = ({
     children,
 }) => (asLink ? <Link.AppleZoom>{children}</Link.AppleZoom> : children);
 
-const createStyles = (
-    {
-        appTheme: {
-            spacing,
-            color,
-            border,
-            legacyStyles: { listItem },
-        },
-    }: AppStylesContext,
-    {
-        width,
-        size,
-        removeMargin,
-        gap,
-    }: { width: number; gap: number } & Pick<
-        Required<PosterProps>,
-        "size" | "removeMargin"
-    >,
-) =>
-    StyleSheet.create({
+const createStyles = defineStyles(
+    (
+        { palette },
+        {
+            width,
+            size,
+            removeMargin,
+            gap,
+        }: { width: number; gap: number } & Pick<
+            Required<PosterProps>,
+            "size" | "removeMargin"
+        >,
+    ) => ({
         pressableContainer: {
-            marginBottom: removeMargin ? undefined : listItem.spacingMargin,
+            marginBottom: removeMargin
+                ? undefined
+                : palette.spacing.small + palette.spacing.tiny,
             width,
             marginRight: removeMargin ? undefined : gap,
             borderRadius: ["small", "tiny"].includes(size)
-                ? border.radius.regular
-                : border.radius.loose,
+                ? palette.border.radius.regular
+                : palette.border.radius.loose,
         },
         contentContainer: {
-            paddingTop: spacing.small,
-            paddingLeft: spacing.medium,
-            paddingRight: spacing.small,
+            paddingTop: palette.spacing.small,
+            paddingLeft: palette.spacing.medium,
+            paddingRight: palette.spacing.small,
         },
         contentDecorator: {
-            backgroundColor: color.foreground,
+            backgroundColor: palette.color.surface,
             width: 4,
             borderRadius: 4,
             position: "absolute",
@@ -174,7 +164,8 @@ const createStyles = (
         },
         contextMenu: {
             borderRadius: ["small", "tiny"].includes(size)
-                ? border.radius.regular
-                : border.radius.loose,
+                ? palette.border.radius.regular
+                : palette.border.radius.loose,
         },
-    });
+    }),
+);

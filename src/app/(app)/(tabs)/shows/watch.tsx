@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { ScrollView, StyleSheet } from "react-native";
+import { ScrollView } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
 
@@ -7,7 +7,7 @@ import { HeaderIconAction, ScreenLayout } from "@/components";
 import { getRatingLabel, ReviewDisplay } from "@/modules/review";
 import { useShowReview } from "@/modules/showReview";
 import { useCurrentUserConfig } from "@/modules/user";
-import { type AppStylesContext, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 const Review: FC = () => {
     const { reviewId } = useLocalSearchParams<{ reviewId: string }>();
@@ -63,11 +63,10 @@ const Review: FC = () => {
 
 export default Review;
 
-const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
-    StyleSheet.create({
-        container: {
-            paddingHorizontal: spacing.pageHorizontal,
-            paddingTop: spacing.pageTop,
-            paddingBottom: spacing.large,
-        },
-    });
+const createStyles = defineStyles(({ palette, appTheme }) => ({
+    container: {
+        paddingHorizontal: appTheme.page.horizontal,
+        paddingTop: appTheme.page.top,
+        paddingBottom: palette.spacing.large,
+    },
+}));

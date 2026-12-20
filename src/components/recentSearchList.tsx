@@ -1,12 +1,12 @@
 import type { FC } from "react";
-import { FlatList, StyleSheet } from "react-native";
+import { FlatList } from "react-native";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { SwipeAction } from "@reillymc/react-native-components/actions";
 import { ListItem } from "@reillymc/react-native-components/display";
 import { Text } from "@reillymc/react-native-components/typography";
 
 import type { RecentSearch } from "@/hooks";
-import { type AppStylesContext, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 type RecentSearchListProps = {
     recentSearches: RecentSearch[];
@@ -51,13 +51,12 @@ export const RecentSearchList: FC<RecentSearchListProps> = ({
     );
 };
 
-const createStyles = ({ appTheme: { spacing, color } }: AppStylesContext) =>
-    StyleSheet.create({
-        searchList: {
-            paddingTop: spacing.small,
-            paddingBottom: spacing.pageBottom,
-        },
-        searchSuggestion: {
-            backgroundColor: color.background,
-        },
-    });
+const createStyles = defineStyles(({ palette, appTheme }) => ({
+    searchList: {
+        paddingTop: palette.spacing.small,
+        paddingBottom: appTheme.page.bottom,
+    },
+    searchSuggestion: {
+        backgroundColor: palette.color.background,
+    },
+}));

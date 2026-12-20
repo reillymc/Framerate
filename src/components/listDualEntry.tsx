@@ -1,5 +1,5 @@
 import { type FC, useRef, useState } from "react";
-import { StyleSheet, type TextInputInstance } from "react-native";
+import type { TextInputInstance } from "react-native";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import {
     Field,
@@ -9,7 +9,7 @@ import {
     FieldTextInput,
 } from "@reillymc/react-native-components/forms";
 
-import { type AppStylesContext, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 interface ListDualEntryProps {
     onAdd: (firstValue: string, secondValue: string) => void;
@@ -86,13 +86,12 @@ export const ListDualEntry: FC<ListDualEntryProps> = ({
     );
 };
 
-const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
-    StyleSheet.create({
-        inputRow: {
-            alignItems: "center",
-            gap: spacing.small,
-        },
-        disabledFieldAction: {
-            opacity: 0.4,
-        },
-    });
+const createStyles = defineStyles(({ palette }) => ({
+    inputRow: {
+        alignItems: "center",
+        gap: palette.spacing.small,
+    },
+    disabledFieldAction: {
+        opacity: 0.4,
+    },
+}));

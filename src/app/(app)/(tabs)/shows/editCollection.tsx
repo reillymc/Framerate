@@ -1,5 +1,5 @@
 import { type FC, useEffect, useState } from "react";
-import { ScrollView, StyleSheet } from "react-native";
+import { ScrollView } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { TextInput } from "@reillymc/react-native-components/forms";
 
@@ -12,7 +12,7 @@ import {
     useSaveShowCollection,
     useShowCollection,
 } from "@/modules/showCollection";
-import { type AppStylesContext, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 const EditCollection: FC = () => {
     const { collectionId } = useLocalSearchParams<{ collectionId: string }>();
@@ -79,11 +79,10 @@ const EditCollection: FC = () => {
 
 export default EditCollection;
 
-const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
-    StyleSheet.create({
-        container: {
-            paddingHorizontal: spacing.pageHorizontal,
-            paddingTop: spacing.pageTop,
-            paddingBottom: spacing.pageBottom * 2,
-        },
-    });
+const createStyles = defineStyles(({ appTheme }) => ({
+    container: {
+        paddingHorizontal: appTheme.page.horizontal,
+        paddingTop: appTheme.page.top,
+        paddingBottom: appTheme.page.bottom * 2,
+    },
+}));

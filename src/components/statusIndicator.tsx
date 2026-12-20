@@ -1,10 +1,10 @@
 import { type FC, useMemo } from "react";
-import { StyleSheet, View } from "react-native";
+import { View } from "react-native";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { Icon } from "@reillymc/react-native-components/icons";
 import { Text } from "@reillymc/react-native-components/typography";
 
-import { type AppStylesContext, useAppTheme, useStyles } from "@/theme";
+import { defineStyles, useAppTheme, useStyles } from "@/theme";
 
 interface StatusIndicatorProps {
     success?: string;
@@ -17,20 +17,23 @@ export const StatusIndicator: FC<StatusIndicatorProps> = ({
     success,
 }) => {
     const styles = useStyles(createStyles);
-    const theme = useAppTheme();
+    const appTheme = useAppTheme();
 
     const { icon, color } = useMemo(() => {
         if (error) {
-            return { icon: "x-circle-fill" as const, color: theme.color.error };
+            return {
+                icon: "x-circle-fill" as const,
+                color: appTheme.status.error,
+            };
         }
         if (success) {
             return {
                 icon: "check-circle-fill" as const,
-                color: theme.color.success,
+                color: appTheme.status.success,
             };
         }
-        return { icon: "info" as const, color: theme.color.warning };
-    }, [error, success, theme.color]);
+        return { icon: "info" as const, color: appTheme.status.warning };
+    }, [error, success, appTheme.status]);
 
     if (!(error || success)) return null;
 
@@ -44,11 +47,10 @@ export const StatusIndicator: FC<StatusIndicatorProps> = ({
     );
 };
 
-const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
-    StyleSheet.create({
-        errorContainer: {
-            flexDirection: "row",
-            alignItems: "center",
-            gap: spacing.small,
-        },
-    });
+const createStyles = defineStyles(({ palette }) => ({
+    errorContainer: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: palette.spacing.small,
+    },
+}));

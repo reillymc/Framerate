@@ -6,10 +6,11 @@ import {
     IconButton,
     IconButtonBase,
 } from "@reillymc/react-native-components/actions";
+import { usePalette } from "@reillymc/react-native-components/theme";
 
 import { NAVIGATION_BAR_HEIGHT } from "@/constants/layout";
 import { useSession } from "@/modules/auth";
-import { type AppStylesContext, useAppTheme, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 import { Logo } from "./logo";
 
@@ -43,7 +44,7 @@ export const ScreenLayout: FC<ScreenLayoutProps> = ({
     isSearching,
 }) => {
     const styles = useStyles(createStyles);
-    const theme = useAppTheme();
+    const palette = usePalette();
     const router = useRouter();
     const { session } = useSession();
 
@@ -106,8 +107,8 @@ export const ScreenLayout: FC<ScreenLayoutProps> = ({
                             theme={{
                                 icon: {
                                     color: profileActive
-                                        ? theme.color.border
-                                        : theme.color.primary,
+                                        ? palette.color.border
+                                        : palette.color.primary,
                                 },
                             }}
                         />
@@ -137,40 +138,37 @@ export const ScreenLayout: FC<ScreenLayoutProps> = ({
     );
 };
 
-const createStyles = ({
-    appTheme: { color, spacing, border },
-}: AppStylesContext) =>
-    StyleSheet.create({
-        navigationBar: {
-            height: NAVIGATION_BAR_HEIGHT,
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
-            paddingHorizontal: spacing.large,
-            gap: spacing.medium,
-            borderBottomColor: color.border,
-            borderBottomWidth: border.width.regular,
-            backgroundColor: color.foreground,
-        },
-        body: {
-            flex: 1,
-            flexDirection: "row",
-            justifyContent: "center",
-        },
-        modalBackdrop: {
-            ...StyleSheet.absoluteFill,
-            backgroundColor: "#00000055",
-        },
-        modalControlsContainer: {
-            position: "absolute",
-            alignSelf: "center",
-            alignItems: "flex-end",
-            top: 140,
-            zIndex: 1,
-            width: 480,
-            maxWidth: "90%",
-        },
-        iconSelected: {
-            color: color.primary,
-        },
-    });
+const createStyles = defineStyles(({ palette }) => ({
+    navigationBar: {
+        height: NAVIGATION_BAR_HEIGHT,
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        paddingHorizontal: palette.spacing.large,
+        gap: palette.spacing.medium,
+        borderBottomColor: palette.color.border,
+        borderBottomWidth: palette.border.width.regular,
+        backgroundColor: palette.color.surface,
+    },
+    body: {
+        flex: 1,
+        flexDirection: "row",
+        justifyContent: "center",
+    },
+    modalBackdrop: {
+        ...StyleSheet.absoluteFill,
+        backgroundColor: "#00000055",
+    },
+    modalControlsContainer: {
+        position: "absolute",
+        alignSelf: "center",
+        alignItems: "flex-end",
+        top: 140,
+        zIndex: 1,
+        width: 480,
+        maxWidth: "90%",
+    },
+    iconSelected: {
+        color: palette.color.primary,
+    },
+}));

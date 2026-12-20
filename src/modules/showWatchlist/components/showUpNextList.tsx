@@ -2,17 +2,17 @@ import { type FC, useRef } from "react";
 import {
     ScrollView,
     type ScrollViewInstance,
-    StyleSheet,
     View,
     type ViewInstance,
 } from "react-native";
 import { Link } from "expo-router";
+import { usePalette } from "@reillymc/react-native-components/theme";
 import { Text } from "@reillymc/react-native-components/typography";
 import { addDays, isBefore, isSameDay, subDays } from "date-fns";
 
 import { Poster } from "@/components/poster";
 import { ActiveStatuses, type ShowStatus } from "@/modules/show";
-import { type AppStylesContext, useAppTheme, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 import type { ShowWatchlist, ShowWatchlistEntry } from "../models";
 
@@ -28,7 +28,7 @@ export const ShowUpNextList: FC<ShowUpNextListProps> = ({
     watchlist,
 }) => {
     const styles = useStyles(createStyles);
-    const theme = useAppTheme();
+    const palette = usePalette();
     const listRef = useRef<ScrollViewInstance>(null);
     const todayRef = useRef<ViewInstance>(null);
 
@@ -67,7 +67,7 @@ export const ShowUpNextList: FC<ShowUpNextListProps> = ({
             ref={listRef}
             onLayout={() => {
                 todayRef.current?.measure((_x, _y, _w, _h, pageX) => {
-                    const x = pageX - theme.spacing.medium;
+                    const x = pageX - palette.spacing.medium;
                     listRef.current?.scrollTo({ x, animated: false });
                 });
             }}
@@ -153,64 +153,61 @@ export const ShowUpNextList: FC<ShowUpNextListProps> = ({
     );
 };
 
-const createStyles = ({
-    appTheme: { spacing, color, border },
-}: AppStylesContext) =>
-    StyleSheet.create({
-        calendarList: {
-            overflow: "visible",
-        },
-        calendarContainer: {
-            paddingLeft: spacing.pageHorizontal,
-            paddingBlock: spacing.medium,
-            alignItems: "center",
-            minHeight: 160,
-        },
-        dayContainer: {
-            marginHorizontal: spacing.small,
-        },
-        dayMarker: {
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: color.foreground,
-            borderColor: color.primary,
-            borderWidth: border.width.regular,
-            padding: spacing.small,
-            minHeight: 48,
-            width: "100%",
-            minWidth: 48,
-            borderRadius: 24,
-        },
-        markerToday: {
-            backgroundColor: color.primary,
-            borderColor: color.foreground,
-        },
-        posterContainer: {
-            flexDirection: "row",
-            gap: spacing.tiny,
-            marginHorizontal: spacing.tiny,
-            marginVertical: spacing.tiny,
-        },
-        trail: {
-            backgroundColor: color.foreground,
-            width: 8,
-            height: 8,
-            borderRadius: border.radius.tight,
-            borderColor: color.primary,
-            borderWidth: border.width.regular,
-            marginHorizontal: spacing.medium,
-        },
-        trailContainer: {
-            marginHorizontal: spacing.small,
-            flexDirection: "row",
-            alignItems: "center",
-        },
-        trailMedium: {
-            backgroundColor: color.foreground,
-            width: 16,
-            height: 16,
-            borderRadius: border.radius.loose,
-            borderColor: color.primary,
-            borderWidth: border.width.regular,
-        },
-    });
+const createStyles = defineStyles(({ palette, appTheme }) => ({
+    calendarList: {
+        overflow: "visible",
+    },
+    calendarContainer: {
+        paddingLeft: appTheme.page.horizontal,
+        paddingBlock: palette.spacing.medium,
+        alignItems: "center",
+        minHeight: 160,
+    },
+    dayContainer: {
+        marginHorizontal: palette.spacing.small,
+    },
+    dayMarker: {
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: palette.color.surface,
+        borderColor: palette.color.primary,
+        borderWidth: palette.border.width.regular,
+        padding: palette.spacing.small,
+        minHeight: 48,
+        width: "100%",
+        minWidth: 48,
+        borderRadius: 24,
+    },
+    markerToday: {
+        backgroundColor: palette.color.primary,
+        borderColor: palette.color.surface,
+    },
+    posterContainer: {
+        flexDirection: "row",
+        gap: palette.spacing.tiny,
+        marginHorizontal: palette.spacing.tiny,
+        marginVertical: palette.spacing.tiny,
+    },
+    trail: {
+        backgroundColor: palette.color.surface,
+        width: 8,
+        height: 8,
+        borderRadius: palette.border.radius.tight,
+        borderColor: palette.color.primary,
+        borderWidth: palette.border.width.regular,
+        marginHorizontal: palette.spacing.medium,
+    },
+    trailContainer: {
+        marginHorizontal: palette.spacing.small,
+        flexDirection: "row",
+        alignItems: "center",
+    },
+    trailMedium: {
+        backgroundColor: palette.color.surface,
+        width: 16,
+        height: 16,
+        borderRadius: palette.border.radius.loose,
+        borderColor: palette.color.primary,
+        borderWidth: palette.border.width.regular,
+    },
+}));

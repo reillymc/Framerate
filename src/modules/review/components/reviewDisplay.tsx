@@ -1,10 +1,9 @@
 import type { FC } from "react";
-import { StyleSheet } from "react-native";
 import { Rating } from "@reillymc/react-native-components/display";
 import { Text } from "@reillymc/react-native-components/typography";
 
 import { displayFull } from "@/helpers/dateHelper";
-import { type AppStylesContext, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 import { AbsoluteRatingScale, type Review } from "../models";
 
@@ -68,18 +67,17 @@ export const ReviewDisplay: FC<ReviewDisplayProps> = ({
     );
 };
 
-const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
-    StyleSheet.create({
-        container: {
-            paddingHorizontal: spacing.pageHorizontal,
-            paddingTop: spacing.pageTop,
-            paddingBottom: spacing.large,
-        },
-        ratingDisplay: {
-            justifyContent: "center",
-            marginBottom: spacing.large,
-        },
-        informationSection: {
-            marginBottom: spacing.large,
-        },
-    });
+const createStyles = defineStyles(({ palette, appTheme }) => ({
+    container: {
+        paddingHorizontal: appTheme.page.horizontal,
+        paddingTop: appTheme.page.top,
+        paddingBottom: palette.spacing.large,
+    },
+    ratingDisplay: {
+        justifyContent: "center",
+        marginBottom: palette.spacing.large,
+    },
+    informationSection: {
+        marginBottom: palette.spacing.large,
+    },
+}));

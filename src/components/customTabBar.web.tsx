@@ -1,10 +1,10 @@
 import type { FC } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, View } from "react-native";
 import type { Tabs } from "expo-router";
 import { Text } from "@reillymc/react-native-components/typography";
 
 import { NAVIGATION_BAR_HEIGHT } from "@/constants/layout";
-import { type AppStylesContext, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 type CustomTabBarProps = Parameters<
     NonNullable<Parameters<typeof Tabs>[0]["tabBar"]>
@@ -79,21 +79,20 @@ export const CustomTabBar: FC<CustomTabBarProps> = ({
     );
 };
 
-const createStyles = ({ appTheme: { color, spacing } }: AppStylesContext) =>
-    StyleSheet.create({
-        tabBar: {
-            position: "absolute",
-            left: 290,
-            height: NAVIGATION_BAR_HEIGHT,
-            paddingTop: spacing.tiny,
-            flexDirection: "row",
-            justifyContent: "space-around",
-            alignItems: "center",
-            gap: spacing.medium,
-        },
-        tabLabelFocussed: {
-            color: color.primary,
-            textDecorationLine: "underline",
-            textDecorationStyle: "double",
-        },
-    });
+const createStyles = defineStyles(({ palette }) => ({
+    tabBar: {
+        position: "absolute",
+        left: 290,
+        height: NAVIGATION_BAR_HEIGHT,
+        paddingTop: palette.spacing.tiny,
+        flexDirection: "row",
+        justifyContent: "space-around",
+        alignItems: "center",
+        gap: palette.spacing.medium,
+    },
+    tabLabelFocussed: {
+        color: palette.color.primary,
+        textDecorationLine: "underline",
+        textDecorationStyle: "double",
+    },
+}));

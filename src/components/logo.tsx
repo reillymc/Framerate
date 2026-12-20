@@ -1,8 +1,8 @@
 import { type FC, useMemo } from "react";
-import { Image, Pressable, StyleSheet } from "react-native";
+import { Image, Pressable } from "react-native";
 import { Text } from "@reillymc/react-native-components/typography";
 
-import { type AppStylesContext, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 import { ImageResources } from "../../assets/images";
 
@@ -44,11 +44,10 @@ export const Logo: FC<LogoProps> = ({
         </Pressable>
     );
 };
-const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
-    StyleSheet.create({
-        logoContainer: {
-            flexDirection: "row",
-            alignItems: "center",
-            gap: spacing.small,
-        },
-    });
+const createStyles = defineStyles(({ palette }) => ({
+    logoContainer: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: palette.spacing.small,
+    },
+}));

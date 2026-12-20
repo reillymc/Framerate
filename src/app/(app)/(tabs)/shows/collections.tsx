@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { Alert, RefreshControl, StyleSheet } from "react-native";
+import { Alert, RefreshControl } from "react-native";
 import { FlatList } from "react-native-gesture-handler";
 import { Link, Stack, useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
@@ -11,7 +11,7 @@ import {
     useDeleteShowCollection,
     useShowCollections,
 } from "@/modules/showCollection";
-import { type AppStylesContext, useStyles } from "@/theme";
+import { defineStyles, useStyles } from "@/theme";
 
 const Collections: FC = () => {
     const router = useRouter();
@@ -113,10 +113,9 @@ const Collections: FC = () => {
 
 export default Collections;
 
-const createStyles = ({ appTheme: { spacing } }: AppStylesContext) =>
-    StyleSheet.create({
-        list: {
-            paddingTop: spacing.small,
-            paddingHorizontal: spacing.pageHorizontal,
-        },
-    });
+const createStyles = defineStyles(({ palette, appTheme }) => ({
+    list: {
+        paddingTop: palette.spacing.small,
+        paddingHorizontal: appTheme.page.horizontal,
+    },
+}));
