@@ -39,7 +39,7 @@ export const SectionHeading: FC<SectionHeadingProps> = ({
     if (href) {
         return (
             <Link href={href} asChild>
-                <Pressable>
+                <Pressable style={styles.pressable}>
                     {({ pressed }) => (
                         <View
                             style={[
@@ -60,9 +60,12 @@ export const SectionHeading: FC<SectionHeadingProps> = ({
 };
 
 const createStyles = defineStyles(({ palette, appTheme }) => ({
+    pressable: {
+        zIndex: 1,
+    },
     container: {
         flexDirection: "row",
-        gap: palette.spacing.small,
+        gap: palette.spacing.tiny,
         alignItems: "flex-end",
         paddingVertical: palette.spacing.small,
         paddingHorizontal: appTheme.page.horizontal,
