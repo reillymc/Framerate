@@ -220,11 +220,8 @@ const Show: FC = () => {
                                 reviews={reviewList}
                                 starCount={configuration.ratings.starCount}
                             />
-                            <FlatList
-                                contentInsetAdjustmentBehavior="automatic"
-                                scrollEnabled={false}
-                                data={reviewList}
-                                renderItem={({ item, index }) => (
+                            <View style={styles.list}>
+                                {reviewList.map((item, index) => (
                                     <ReviewTimelineItem
                                         key={item.reviewId}
                                         starCount={
@@ -244,9 +241,8 @@ const Show: FC = () => {
                                             })
                                         }
                                     />
-                                )}
-                                contentContainerStyle={styles.list}
-                            />
+                                ))}
+                            </View>
                         </View>
                     )}
                 </View>

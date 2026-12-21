@@ -71,13 +71,16 @@ const Movies: FC = () => {
 
     const reviewList = reviews?.pages.flat().filter(Undefined) ?? [];
 
-    const excludedMediaIds = [
+    const excludedMediaIds = new Set([
         ...(watchlist?.entries?.map(({ movieId }) => movieId) ?? []),
         ...reviewList.map(({ movie }) => movie.id),
-    ];
+    ]);
+    const watchlistIds = new Set(
+        watchlist?.entries?.map(({ movieId }) => movieId) ?? [],
+    );
 
     const filteredPopularMovies = popularMovies?.filter(
-        ({ id }) => !excludedMediaIds.includes(id),
+        ({ id }) => !excludedMediaIds.has(id),
     );
 
     const handlePressDate = (date?: Date) =>
@@ -120,9 +123,7 @@ const Movies: FC = () => {
                         data={results}
                         keyboardDismissMode="on-drag"
                         renderItem={({ item }) => {
-                            const onWatchlist = watchlist?.entries?.some(
-                                ({ movieId }) => movieId === item.id,
-                            );
+                            const onWatchlist = watchlistIds.has(item.id);
 
                             if (Platform.OS === "web") {
                                 return (
@@ -325,11 +326,9 @@ const Movies: FC = () => {
                                 snapToInterval={browsePoster.interval}
                                 keyExtractor={(item) => item.id.toString()}
                                 renderItem={({ item }) => {
-                                    const onWatchlist =
-                                        watchlist?.entries?.some(
-                                            ({ movieId }) =>
-                                                movieId === item.id,
-                                        );
+                                    const onWatchlist = watchlistIds.has(
+                                        item.id,
+                                    );
 
                                     return (
                                         <Link

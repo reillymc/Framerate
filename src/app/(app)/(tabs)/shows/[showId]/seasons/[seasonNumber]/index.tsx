@@ -40,7 +40,7 @@ const Season: FC = () => {
         ? Number.parseInt(seasonNumberParam, 10)
         : Number.NaN;
     const seasonNumber =
-        Number.isSafeInteger(parsedSeasonNumber) && parsedSeasonNumber > 0
+        Number.isSafeInteger(parsedSeasonNumber) && parsedSeasonNumber >= 0
             ? parsedSeasonNumber
             : undefined;
     const { fontScale } = useWindowDimensions();
@@ -64,7 +64,7 @@ const Season: FC = () => {
 
     const styles = useStyles(createStyles, { fontScale, width });
 
-    if (!(showId && seasonNumber)) {
+    if (showId === undefined || seasonNumber === undefined) {
         return (
             <Redirect
                 href={
@@ -86,7 +86,11 @@ const Season: FC = () => {
                 headerRight: () => (
                     <MediaHeaderButtons
                         onAddReview={() => {
-                            if (!(showId && seasonNumber)) return;
+                            if (
+                                showId === undefined ||
+                                seasonNumber === undefined
+                            )
+                                return;
                             router.push({
                                 pathname:
                                     "/shows/[showId]/seasons/[seasonNumber]/watches/new",
@@ -105,7 +109,6 @@ const Season: FC = () => {
                 contentContainerStyle={styles.container}
                 data={season?.episodes}
                 style={styles.page}
-                initialNumToRender={season?.episodes?.length} // Issue in FlatList: https://github.com/facebook/react-native/issues/36766#issuecomment-1853107471
                 keyExtractor={({ episodeNumber }) => episodeNumber.toString()}
                 ListHeaderComponent={
                     <>
@@ -133,11 +136,8 @@ const Season: FC = () => {
                                     reviews={reviewList}
                                     starCount={configuration.ratings.starCount}
                                 />
-                                <FlatList
-                                    contentInsetAdjustmentBehavior="automatic"
-                                    scrollEnabled={false}
-                                    data={reviewList}
-                                    renderItem={({ item, index }) => (
+                                <View style={styles.list}>
+                                    {reviewList.map((item, index) => (
                                         <ReviewTimelineItem
                                             key={item.reviewId}
                                             starCount={
@@ -157,9 +157,8 @@ const Season: FC = () => {
                                                 })
                                             }
                                         />
-                                    )}
-                                    style={styles.list}
-                                />
+                                    ))}
+                                </View>
                             </>
                         )}
                         <Text variant="title" style={styles.topMargin}>
@@ -182,6 +181,7 @@ const Season: FC = () => {
                                 <TmdbImage
                                     path={item.stillPath ?? show?.backdropPath}
                                     type="backdrop"
+                                    size="thumbnail"
                                     style={styles.episodeImage}
                                 />
                                 <View style={styles.episodeDetails}>

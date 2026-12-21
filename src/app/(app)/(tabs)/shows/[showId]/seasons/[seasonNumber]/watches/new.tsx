@@ -33,7 +33,7 @@ const NewSeasonWatch: FC = () => {
         ? Number.parseInt(seasonNumberParam, 10)
         : Number.NaN;
     const seasonNumber =
-        Number.isSafeInteger(parsedSeasonNumber) && parsedSeasonNumber > 0
+        Number.isSafeInteger(parsedSeasonNumber) && parsedSeasonNumber >= 0
             ? parsedSeasonNumber
             : undefined;
 

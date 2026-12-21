@@ -17,6 +17,9 @@ const Browse: FC = () => {
     const router = useRouter();
     const { data: shows, refetch } = usePopularShows();
     const { data: watchlist } = useShowWatchlist();
+    const watchlistIds = new Set(
+        watchlist?.entries?.map(({ showId }) => showId) ?? [],
+    );
     const { mutate: saveEntry } = useSaveShowWatchlistEntry();
     const { mutate: deleteEntry } = useDeleteShowWatchlistEntry();
 
@@ -53,9 +56,7 @@ const Browse: FC = () => {
                 numColumns={displayCount}
                 keyExtractor={(item) => item.id.toString()}
                 renderItem={({ item }) => {
-                    const onWatchlist = watchlist?.entries?.some(
-                        ({ showId }) => showId === item.id,
-                    );
+                    const onWatchlist = watchlistIds.has(item.id);
 
                     return (
                         <Link

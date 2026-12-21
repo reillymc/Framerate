@@ -64,13 +64,16 @@ const Shows: FC = () => {
 
     const reviewList = reviews?.pages.flat().filter(Undefined) ?? [];
 
-    const excludedMediaIds = [
+    const excludedMediaIds = new Set([
         ...(watchlist?.entries?.map(({ showId }) => showId) ?? []),
         ...reviewList.map(({ show }) => show.id),
-    ];
+    ]);
+    const watchlistIds = new Set(
+        watchlist?.entries?.map(({ showId }) => showId) ?? [],
+    );
 
     const filteredPopularShows = popularShows?.filter(
-        ({ id }) => !excludedMediaIds.includes(id),
+        ({ id }) => !excludedMediaIds.has(id),
     );
 
     return (
@@ -107,9 +110,7 @@ const Shows: FC = () => {
                         data={results}
                         keyboardDismissMode="on-drag"
                         renderItem={({ item }) => {
-                            const onWatchlist = watchlist?.entries?.some(
-                                ({ showId }) => showId === item.id,
-                            );
+                            const onWatchlist = watchlistIds.has(item.id);
 
                             if (Platform.OS === "web") {
                                 return (
@@ -243,10 +244,9 @@ const Shows: FC = () => {
                                 decelerationRate="fast"
                                 snapToInterval={browsePoster.interval}
                                 renderItem={({ item }) => {
-                                    const onWatchlist =
-                                        watchlist?.entries?.some(
-                                            ({ showId }) => showId === item.id,
-                                        );
+                                    const onWatchlist = watchlistIds.has(
+                                        item.id,
+                                    );
 
                                     return (
                                         <Link

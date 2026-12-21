@@ -58,6 +58,7 @@ export const Poster: FC<PosterProps> = ({
                         <TmdbImage
                             path={imageUri}
                             type="poster"
+                            size={size}
                             style={{
                                 height,
                                 width,
