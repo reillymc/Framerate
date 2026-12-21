@@ -11,7 +11,7 @@ export const useShowCollection = (collectionId: string | undefined) => {
 
     return useQuery({
         queryKey: ShowCollectionKeys.collection(collectionId),
-        enabled: !!showCollections,
+        enabled: !!showCollections && !!collectionId,
         queryFn: ({ signal }) =>
             // biome-ignore lint/style/noNonNullAssertion: variables guaranteed to be defined by the enabled flag
             showCollections!.find({ collectionId: collectionId! }, { signal }),

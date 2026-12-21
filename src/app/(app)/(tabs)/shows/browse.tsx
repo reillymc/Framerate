@@ -1,6 +1,6 @@
 import type { FC } from "react";
 import { FlatList, RefreshControl, View } from "react-native";
-import { Link, Stack, useRouter } from "expo-router";
+import { Link, useRouter } from "expo-router";
 
 import { ScreenLayout } from "@/components";
 import { Poster } from "@/components/poster";
@@ -17,6 +17,9 @@ const Browse: FC = () => {
     const router = useRouter();
     const { data: shows, refetch } = usePopularShows();
     const { data: watchlist } = useShowWatchlist();
+    const watchlistIds = new Set(
+        watchlist?.entries?.map(({ showId }) => showId) ?? [],
+    );
     const { mutate: saveEntry } = useSaveShowWatchlistEntry();
     const { mutate: deleteEntry } = useDeleteShowWatchlistEntry();
 
@@ -27,9 +30,7 @@ const Browse: FC = () => {
     const styles = useStyles(createStyles);
 
     return (
-        <ScreenLayout
-            meta={<Stack.Screen options={{ title: "Popular Shows" }} />}
-        >
+        <ScreenLayout options={{ title: "Popular Shows" }}>
             <FlatList
                 data={shows}
                 contentInsetAdjustmentBehavior="automatic"
@@ -55,19 +56,13 @@ const Browse: FC = () => {
                 numColumns={displayCount}
                 keyExtractor={(item) => item.id.toString()}
                 renderItem={({ item }) => {
-                    const onWatchlist = watchlist?.entries?.some(
-                        ({ showId }) => showId === item.id,
-                    );
+                    const onWatchlist = watchlistIds.has(item.id);
 
                     return (
                         <Link
                             href={{
-                                pathname: "/shows/show",
-                                params: {
-                                    id: item.id,
-                                    name: item.name,
-                                    posterPath: item.posterPath,
-                                },
+                                pathname: "/shows/[showId]",
+                                params: { showId: item.id },
                             }}
                             asChild
                         >
@@ -76,7 +71,8 @@ const Browse: FC = () => {
                                     title="Add Watch"
                                     onPress={() =>
                                         router.push({
-                                            pathname: "/shows/editWatch",
+                                            pathname:
+                                                "/shows/[showId]/watches/new",
                                             params: { showId: item.id },
                                         })
                                     }

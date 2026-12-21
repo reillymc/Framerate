@@ -1,4 +1,4 @@
-import { type FC, useMemo } from "react";
+import type { FC } from "react";
 import { Image, Pressable } from "react-native";
 import { Text } from "@reillymc/react-native-components/typography";
 
@@ -17,16 +17,9 @@ export const Logo: FC<LogoProps> = ({
     onPress,
     withTitle,
 }) => {
-    const iconSize = useMemo(() => {
-        switch (size) {
-            case "small":
-                return 40;
-            case "medium":
-                return 60;
-            case "large":
-                return 80;
-        }
-    }, [size]);
+    let iconSize = 60;
+    if (size === "small") iconSize = 40;
+    if (size === "large") iconSize = 80;
 
     const styles = useStyles(createStyles);
 

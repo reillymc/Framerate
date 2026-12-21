@@ -1,11 +1,4 @@
-import {
-    type FC,
-    type ReactElement,
-    type ReactNode,
-    useCallback,
-    useMemo,
-    useRef,
-} from "react";
+import { type FC, type ReactElement, type ReactNode, useRef } from "react";
 import {
     Platform,
     SectionList,
@@ -64,135 +57,123 @@ export const SectionedShowEntryList: FC<SectionedShowEntryListProps> = ({
 
     const styles = useStyles(createStyles, { top });
 
-    const itemHeight = useMemo(
-        () => height + palette.spacing.medium,
-        [height, palette.spacing.medium],
+    const itemHeight = height + palette.spacing.medium;
+
+    const getItemHeight = getItemLayout<ShowWatchlistEntry>({
+        getItemHeight: itemHeight,
+        getSectionHeaderHeight: SECTION_HEADER_HEIGHT,
+        getSectionFooterHeight: SECTION_FOOTER_HEIGHT,
+    });
+
+    const renderEntry = (item: ShowWatchlistEntry, subHeading: ReactNode) => (
+        <ListItem
+            heading={item.name}
+            content={<Text variant="caption">{subHeading}</Text>}
+            avatar={
+                <Poster
+                    imageUri={item.posterPath}
+                    size="tiny"
+                    asLink
+                    removeMargin
+                />
+            }
+            corners="square"
+            actions={[
+                <SwipeAction
+                    label="Remove"
+                    iconSet={Octicons}
+                    key="delete"
+                    iconName="dash"
+                    onPress={() => {
+                        onDeleteEntry(item.showId);
+                    }}
+                    variant="destructive"
+                />,
+            ]}
+            style={{ height: itemHeight }}
+            theme={{
+                surface: {
+                    backgroundColor: palette.color.background,
+                },
+            }}
+        />
     );
 
-    const getItemHeight = useMemo(() => {
-        return getItemLayout<ShowWatchlistEntry>({
-            getItemHeight: itemHeight,
-            getSectionHeaderHeight: SECTION_HEADER_HEIGHT,
-            getSectionFooterHeight: SECTION_FOOTER_HEIGHT,
-        });
-    }, [itemHeight]);
-
-    const renderEntry = useCallback(
-        (item: ShowWatchlistEntry, subHeading: ReactNode) => (
-            <ListItem
-                heading={item.name}
-                content={<Text variant="caption">{subHeading}</Text>}
-                avatar={
-                    <Poster
-                        imageUri={item.posterPath}
-                        size="tiny"
-                        asLink
-                        removeMargin
-                    />
-                }
-                corners="square"
-                actions={[
-                    <SwipeAction
-                        label="Remove"
-                        iconSet={Octicons}
-                        key="delete"
-                        iconName="dash"
-                        onPress={() => {
-                            onDeleteEntry(item.showId);
-                        }}
-                        variant="destructive"
-                    />,
-                ]}
-                style={{ height: itemHeight }}
-                theme={{
-                    surface: {
-                        backgroundColor: palette.color.background,
-                    },
-                }}
-            />
-        ),
-        [itemHeight, onDeleteEntry, palette],
+    const currentlyAiringCutOff = addMonths(
+        new Date(),
+        ShowEntryConstants.currentMonthsAhead,
     );
 
-    const sectionData: Array<ShowEntrySection> = useMemo(() => {
-        const currentlyAiringCutOff = addMonths(
-            new Date(),
-            ShowEntryConstants.currentMonthsAhead,
-        );
+    const endedShows = entries
+        .filter(
+            ({ status, nextAirDate }) =>
+                (status === undefined ||
+                    !ActiveStatuses.includes(status as ShowStatus)) &&
+                nextAirDate === undefined,
+        )
+        .sort(SortEntriesByLastAirDate);
 
-        const endedShows = entries
-            .filter(
-                ({ status, nextAirDate }) =>
-                    (status === undefined ||
-                        !ActiveStatuses.includes(status as ShowStatus)) &&
-                    nextAirDate === undefined,
-            )
-            .sort(SortEntriesByLastAirDate);
+    const nonEndedShows = entries.filter((show) => !endedShows.includes(show));
 
-        const nonEndedShows = entries.filter(
-            (show) => !endedShows.includes(show),
-        );
+    const currentShows = nonEndedShows
+        .filter(
+            ({ nextAirDate }) =>
+                nextAirDate !== undefined &&
+                isBefore(nextAirDate, currentlyAiringCutOff),
+        )
+        .sort(SortEntriesByNextAirDate);
 
-        const currentShows = nonEndedShows
-            .filter(
-                ({ nextAirDate }) =>
-                    nextAirDate !== undefined &&
-                    isBefore(nextAirDate, currentlyAiringCutOff),
-            )
-            .sort(SortEntriesByNextAirDate);
+    const upcomingShows = nonEndedShows
+        .filter(
+            ({ nextAirDate }) =>
+                nextAirDate === undefined ||
+                !isBefore(nextAirDate, currentlyAiringCutOff),
+        )
+        .sort(SortEntriesByNextAirDate);
 
-        const upcomingShows = nonEndedShows
-            .filter(
-                ({ nextAirDate }) =>
-                    nextAirDate === undefined ||
-                    !isBefore(nextAirDate, currentlyAiringCutOff),
-            )
-            .sort(SortEntriesByNextAirDate);
-
-        return [
-            upcomingShows.length
-                ? ({
-                      data: upcomingShows,
-                      title: "Upcoming",
-                      renderItem: ({ item }) =>
-                          renderItem({
+    const sectionData: Array<ShowEntrySection> = [
+        upcomingShows.length
+            ? ({
+                  data: upcomingShows,
+                  title: "Upcoming",
+                  renderItem: ({ item }) =>
+                      renderItem({
+                          item,
+                          children: renderEntry(
                               item,
-                              children: renderEntry(
-                                  item,
-                                  displayFull(item.nextAirDate),
-                              ),
-                          }),
-                  } satisfies ShowEntrySection)
-                : undefined,
-            currentShows.length
-                ? ({
-                      data: currentShows,
-                      title: "Current",
-                      renderItem: ({ item }) =>
-                          renderItem({
+                              displayFull(item.nextAirDate),
+                          ),
+                      }),
+              } satisfies ShowEntrySection)
+            : undefined,
+        currentShows.length
+            ? ({
+                  data: currentShows,
+                  title: "Current",
+                  renderItem: ({ item }) =>
+                      renderItem({
+                          item,
+                          children: renderEntry(
                               item,
-                              children: renderEntry(
-                                  item,
-                                  displayWithWeek(item.nextAirDate),
-                              ),
-                          }),
-                  } satisfies ShowEntrySection)
-                : undefined,
-            endedShows.length
-                ? ({
-                      data: endedShows,
-                      title: "Concluded",
-                      renderItem: ({ item }) =>
-                          renderItem({
-                              item,
-                              children: renderEntry(item, item.status),
-                          }),
-                  } satisfies ShowEntrySection)
-                : undefined,
-        ].filter(Undefined);
-    }, [entries, renderEntry, renderItem]);
+                              displayWithWeek(item.nextAirDate),
+                          ),
+                      }),
+              } satisfies ShowEntrySection)
+            : undefined,
+        endedShows.length
+            ? ({
+                  data: endedShows,
+                  title: "Concluded",
+                  renderItem: ({ item }) =>
+                      renderItem({
+                          item,
+                          children: renderEntry(item, item.status),
+                      }),
+              } satisfies ShowEntrySection)
+            : undefined,
+    ].filter(Undefined);
 
-    const scrollToCurrentSection = useCallback(() => {
+    const scrollToCurrentSection = () => {
         if (!(listRef.current && sectionData.length)) return;
 
         const currentSectionIndex = sectionData.findIndex(
@@ -208,7 +189,7 @@ export const SectionedShowEntryList: FC<SectionedShowEntryListProps> = ({
             sectionIndex,
             itemIndex: 0,
         });
-    }, [sectionData]);
+    };
 
     return (
         <SectionList

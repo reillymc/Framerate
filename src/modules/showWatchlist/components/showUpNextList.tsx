@@ -94,11 +94,9 @@ export const ShowUpNextList: FC<ShowUpNextListProps> = ({
                                     <Link
                                         key={entry.showId}
                                         href={{
-                                            pathname: "/shows/show",
+                                            pathname: "/shows/[showId]",
                                             params: {
-                                                id: entry.showId,
-                                                name: entry.name,
-                                                posterPath: entry.posterPath,
+                                                showId: entry.showId,
                                             },
                                         }}
                                         asChild
@@ -112,11 +110,11 @@ export const ShowUpNextList: FC<ShowUpNextListProps> = ({
                                                 icon="plus"
                                             />
                                             <Link.MenuAction
-                                                title={"Remove from Watchlist"}
+                                                title="Remove from Watchlist"
                                                 onPress={() =>
                                                     onRemoveWatchlist(entry)
                                                 }
-                                                icon={"eye.slash"}
+                                                icon="eye.slash"
                                             />
                                         </Link.Menu>
                                         <Link.Trigger>

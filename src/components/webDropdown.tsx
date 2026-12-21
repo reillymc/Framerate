@@ -56,7 +56,7 @@ export const WebDropdownMenu: FC<WebDropdownMenuProps> = ({
                 setPosition({
                     x: px,
                     y: py + height,
-                    width: width,
+                    width,
                 });
             });
         }

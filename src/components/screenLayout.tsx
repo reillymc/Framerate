@@ -1,32 +1,10 @@
-import type { FC, ReactNode } from "react";
-import { Platform, StyleSheet, View } from "react-native";
-import { Link, useRouter, useSegments } from "expo-router";
-import Octicons from "@react-native-vector-icons/octicons/static";
-import { IconButton } from "@reillymc/react-native-components/actions";
+import type { FC } from "react";
+import { Stack } from "expo-router/stack";
 
-import { NAVIGATION_BAR_HEIGHT } from "@/constants/layout";
-import { useSession } from "@/modules/auth";
-import { defineStyles, useStyles } from "@/theme";
-
-import { Logo } from "./logo";
-
-interface ScreenLayoutProps {
-    meta?: ReactNode;
-    tail?: ReactNode;
-    isLoading?: boolean;
-    isErrored?: boolean;
-    isEmpty?: boolean;
-    isSearching?: boolean;
-    loading?: ReactNode;
-    errored?: ReactNode;
-    empty?: ReactNode;
-    search?: ReactNode;
-    options?: { web: { modal: boolean } };
-    children: ReactNode;
-}
+import type { ScreenLayoutProps } from "./screenLayout.types";
 
 export const ScreenLayout: FC<ScreenLayoutProps> = ({
-    meta,
+    options,
     tail,
     empty,
     errored,
@@ -36,126 +14,30 @@ export const ScreenLayout: FC<ScreenLayoutProps> = ({
     isEmpty,
     isErrored,
     isLoading,
-    options,
     isSearching,
 }) => {
-    const styles = useStyles(createStyles);
-    const router = useRouter();
-    const { session } = useSession();
+    const meta = options ? <Stack.Screen options={options} /> : null;
 
-    const segments = useSegments();
-
-    const profileActive = segments.at(-1) === "profile";
-
-    if (isLoading) {
-        return (
-            <>
-                {meta}
-                {loading}
-            </>
-        );
-    }
-
-    if (isErrored) {
-        return (
-            <>
-                {meta}
-                {errored}
-            </>
-        );
-    }
-
-    if (isEmpty) {
-        return (
-            <>
-                {meta}
-                {empty}
-            </>
-        );
-    }
+    let content = children;
 
     if (isSearching) {
-        return (
-            <>
-                {meta}
-                {search}
-            </>
-        );
+        content = search;
+    }
+    if (isEmpty) {
+        content = empty;
+    }
+    if (isErrored) {
+        content = errored;
+    }
+    if (isLoading) {
+        content = loading;
     }
 
     return (
         <>
             {meta}
-            {Platform.OS === "web" && !options?.web.modal && (
-                <View style={styles.navigationBar}>
-                    <Link href="/(app)/(tabs)/movies" asChild>
-                        <Logo withTitle />
-                    </Link>
-                    {session && (
-                        <IconButton
-                            accessibilityLabel="Profile"
-                            iconSet={Octicons}
-                            iconName="person"
-                            onPress={() =>
-                                router.push({ pathname: "/profile" })
-                            }
-                            disabled={profileActive}
-                        />
-                    )}
-                </View>
-            )}
-            {Platform.OS === "web" && options?.web.modal && (
-                <>
-                    <View style={styles.modalBackdrop} />
-                    <View style={styles.modalControlsContainer}>
-                        <IconButton
-                            accessibilityLabel="Close"
-                            iconSet={Octicons}
-                            iconName="x-circle"
-                            style={{ margin: 20 }}
-                            onPress={router.back}
-                        />
-                    </View>
-                </>
-            )}
-            {Platform.OS === "web" ? (
-                <View style={styles.body}>{children}</View>
-            ) : (
-                children
-            )}
+            {content}
             {tail}
         </>
     );
 };
-
-const createStyles = defineStyles(({ palette }) => ({
-    navigationBar: {
-        height: NAVIGATION_BAR_HEIGHT,
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "space-between",
-        paddingHorizontal: palette.spacing.large,
-        gap: palette.spacing.medium,
-        borderBottomColor: palette.color.border,
-        borderBottomWidth: palette.border.width.regular,
-        backgroundColor: palette.color.surface,
-    },
-    body: {
-        flex: 1,
-        flexDirection: "row",
-        justifyContent: "center",
-    },
-    modalBackdrop: {
-        ...StyleSheet.absoluteFill,
-        backgroundColor: "#00000055",
-    },
-    modalControlsContainer: {
-        position: "absolute",
-        alignSelf: "center",
-        alignItems: "flex-end",
-        top: 140,
-        zIndex: 1,
-        width: 480,
-        maxWidth: "90%",
-    },
-}));

@@ -1,10 +1,7 @@
 import type { FC } from "react";
 import { Platform } from "react-native";
 import Animated, {
-    FadeIn,
-    FadeOut,
     interpolate,
-    LinearTransition,
     type SharedValue,
     useAnimatedStyle,
 } from "react-native-reanimated";
@@ -77,12 +74,7 @@ export const MovieEntryStackedPoster: FC<MovieEntryStackedPosterProps> = ({
     });
 
     return (
-        <Animated.View
-            style={animatedStyle}
-            entering={FadeIn.springify().mass(0.55)}
-            exiting={FadeOut.springify().mass(0.55)}
-            layout={LinearTransition}
-        >
+        <Animated.View style={animatedStyle}>
             <Poster
                 imageUri={posterPath}
                 size="small"

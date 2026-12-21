@@ -85,9 +85,9 @@ export const CollapsiblePanel: FunctionComponent<CollapsiblePanelProps> = ({
             >
                 <View
                     onLayout={(event) => {
-                        contentHeight.value = event.nativeEvent.layout.height;
+                        contentHeight.set(event.nativeEvent.layout.height);
                         if (isHorizontal) {
-                            contentWidth.value = event.nativeEvent.layout.width;
+                            contentWidth.set(event.nativeEvent.layout.width);
                         }
                     }}
                     style={[styles.content, contentStyle]}

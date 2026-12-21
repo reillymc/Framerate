@@ -1,6 +1,6 @@
-import { type FC, useCallback, useState } from "react";
+import { type FC, useState } from "react";
 import { Alert, Pressable, ScrollView, View } from "react-native";
-import { Stack, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { Action, SwipeAction } from "@reillymc/react-native-components/actions";
 import { ListItem } from "@reillymc/react-native-components/display";
@@ -62,58 +62,47 @@ const Profile: FC = () => {
     const [venuesCollapsed, setVenuesCollapsed] = useState(true);
     const [friendsCollapsed, setFriendsCollapsed] = useState(true);
 
-    const addVenue = useCallback(
-        (venue: string) => {
-            if (!userId) {
-                return;
-            }
+    const addVenue = (venue: string) => {
+        if (!userId) {
+            return;
+        }
 
-            const knownVenueNames = [
-                ...new Set(
-                    [...configuration.venues.knownVenueNames, venue].sort(),
-                ),
-            ];
+        const knownVenueNames = [
+            ...new Set([...configuration.venues.knownVenueNames, venue].sort()),
+        ];
 
-            saveUser({
-                userId,
-                configuration: MergeConfiguration(configuration, {
-                    venues: {
-                        knownVenueNames,
-                    },
-                }),
-            });
-        },
-        [saveUser, userId, configuration],
-    );
-
-    const addFriend = useCallback(
-        (firstName: string, lastName: string) => {
-            saveCompany({ firstName, lastName });
-        },
-        [saveCompany],
-    );
-
-    const removeVenue = useCallback(
-        (venue: string) => {
-            if (!(userId && configuration)) return;
-
-            saveUser({
-                userId: userId,
-                configuration: {
-                    ...configuration,
-                    venues: {
-                        knownVenueNames:
-                            configuration.venues.knownVenueNames.filter(
-                                (v) => v !== venue,
-                            ),
-                    },
+        saveUser({
+            userId,
+            configuration: MergeConfiguration(configuration, {
+                venues: {
+                    knownVenueNames,
                 },
-            });
-        },
-        [saveUser, userId, configuration],
-    );
+            }),
+        });
+    };
 
-    const handleDeleteAccount = useCallback(() => {
+    const addFriend = (firstName: string, lastName: string) => {
+        saveCompany({ firstName, lastName });
+    };
+
+    const removeVenue = (venue: string) => {
+        if (!(userId && configuration)) return;
+
+        saveUser({
+            userId,
+            configuration: {
+                ...configuration,
+                venues: {
+                    knownVenueNames:
+                        configuration.venues.knownVenueNames.filter(
+                            (v) => v !== venue,
+                        ),
+                },
+            },
+        });
+    };
+
+    const handleDeleteAccount = () => {
         if (!userId) return;
 
         Alert.alert(
@@ -135,24 +124,16 @@ const Profile: FC = () => {
                 },
             ],
         );
-    }, [userId, signOut, deleteUser]);
+    };
 
     const showAdminButton = user && "isAdmin" in user && user.isAdmin;
 
     return (
         <ScreenLayout
-            meta={
-                <Stack.Screen
-                    options={{
-                        title: user
-                            ? `${user.firstName} ${user.lastName}`
-                            : "...",
-                        headerLeft: () => (
-                            <HeaderCloseAction onClose={router.back} />
-                        ),
-                    }}
-                />
-            }
+            options={{
+                title: user ? `${user.firstName} ${user.lastName}` : "...",
+                headerLeft: () => <HeaderCloseAction onClose={router.back} />,
+            }}
         >
             <ScrollView
                 contentInsetAdjustmentBehavior="always"

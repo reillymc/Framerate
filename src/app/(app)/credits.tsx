@@ -1,10 +1,10 @@
 import type { FC } from "react";
 import { ScrollView, View } from "react-native";
-import { Stack, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { Text } from "@reillymc/react-native-components/typography";
 import { SvgCssUri } from "react-native-svg/css";
 
-import { HeaderCloseAction } from "@/components";
+import { HeaderCloseAction, ScreenLayout } from "@/components";
 import { defineStyles, useStyles } from "@/theme";
 
 const Credits: FC = () => {
@@ -12,15 +12,12 @@ const Credits: FC = () => {
     const styles = useStyles(createStyles);
 
     return (
-        <>
-            <Stack.Screen
-                options={{
-                    title: "Credits",
-                    headerLeft: () => (
-                        <HeaderCloseAction onClose={router.back} />
-                    ),
-                }}
-            />
+        <ScreenLayout
+            options={{
+                title: "Credits",
+                headerLeft: () => <HeaderCloseAction onClose={router.back} />,
+            }}
+        >
             <ScrollView
                 contentInsetAdjustmentBehavior="always"
                 keyboardShouldPersistTaps="handled"
@@ -62,7 +59,7 @@ const Credits: FC = () => {
                     company is processed and stored by Framerate.
                 </Text>
             </ScrollView>
-        </>
+        </ScreenLayout>
     );
 };
 

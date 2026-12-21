@@ -2,6 +2,8 @@ import { Platform } from "react-native";
 
 export const NAVIGATION_BAR_HEIGHT = 80;
 
+export const WEB_PAGE_MAX_WIDTH = 1440;
+
 export const POSTER_CONTEXT_MENU_CLEARANCE = Platform.OS === "ios" ? 32 : 0;
 
 export const WebPageLayout =

@@ -27,6 +27,8 @@ This is currently hosted as a private github packages and requires [authenticati
 
 Framerate is built with [React Native](https://reactnative.dev/) and [Expo](https://expo.dev/).
 
+The project uses the React Compiler to handle memoization automatically. Manual memoization with `useMemo`, `useCallback`, or `React.memo` should not normally be needed.
+
 ## Deployment
 
 The NPM scripts `build:ios` and `build:android` prepare the project for building and distribution via XCode and Android Studio. The app can also be exported for expo web.

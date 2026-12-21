@@ -1,8 +1,8 @@
 import type { FC } from "react";
 import Octicons from "@react-native-vector-icons/octicons/static";
+import { Icon } from "@reillymc/react-native-components/icons";
+import { usePalette } from "@reillymc/react-native-components/theme";
 import { HeaderButton } from "expo-router/react-navigation";
-
-import { HeaderIconAction } from "./headerIconAction";
 
 interface MediaHeaderProps {
     onWatchlist?: boolean;
@@ -15,25 +15,35 @@ export const MediaHeaderButtons: FC<MediaHeaderProps> = ({
     onAddReview,
     onToggleWatchlist,
 }) => {
+    const palette = usePalette();
+
     return (
         <>
             {onToggleWatchlist && (
-                <HeaderButton>
-                    <HeaderIconAction
+                <HeaderButton
+                    accessibilityLabel={
+                        onWatchlist
+                            ? "Remove from watchlist"
+                            : "Add to watchlist"
+                    }
+                    onPress={onToggleWatchlist}
+                >
+                    <Icon
                         iconSet={Octicons}
-                        variant="primary"
                         iconName={onWatchlist ? "eye-closed" : "eye"}
-                        onPress={onToggleWatchlist}
+                        theme={{ color: palette.color.primary }}
                     />
                 </HeaderButton>
             )}
             {onAddReview && (
-                <HeaderButton>
-                    <HeaderIconAction
+                <HeaderButton
+                    accessibilityLabel="Add watch"
+                    onPress={onAddReview}
+                >
+                    <Icon
                         iconSet={Octicons}
-                        variant="primary"
                         iconName="plus"
-                        onPress={onAddReview}
+                        theme={{ color: palette.color.primary }}
                     />
                 </HeaderButton>
             )}

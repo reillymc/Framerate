@@ -8,5 +8,10 @@ interface HeaderDoneActionProps {
 }
 
 export const HeaderDoneAction: FC<HeaderDoneActionProps> = ({ onDone }) => (
-    <HeaderIconAction iconSet={Octicons} iconName="check" onPress={onDone} />
+    <HeaderIconAction
+        accessibilityLabel="Done"
+        iconSet={Octicons}
+        iconName="check"
+        onPress={onDone}
+    />
 );

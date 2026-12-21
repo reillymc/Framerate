@@ -1,11 +1,4 @@
-import {
-    type FC,
-    type ReactElement,
-    type ReactNode,
-    useCallback,
-    useMemo,
-    useRef,
-} from "react";
+import { type FC, type ReactElement, type ReactNode, useRef } from "react";
 import { Platform, SectionList, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
@@ -86,24 +79,19 @@ export const SectionedMovieEntryList: FC<SectionedMovieEntryListProps> = ({
     const { top } = useSafeAreaInsets();
     const palette = usePalette();
     const { height } = usePosterDimensions({ size: "tiny" });
-    const itemHeight = useMemo(
-        () => height + palette.spacing.medium,
-        [height, palette.spacing.medium],
-    );
+    const itemHeight = height + palette.spacing.medium;
 
     const styles = useStyles(createStyles, { top });
 
-    const sectionData = useMemo(() => getGroupedEntries(entries), [entries]);
+    const sectionData = getGroupedEntries(entries);
 
-    const getItemHeight = useMemo(() => {
-        return getItemLayout<MovieWatchlistEntry>({
-            getItemHeight: itemHeight,
-            getSectionHeaderHeight: SECTION_HEADER_HEIGHT,
-            getSectionFooterHeight: SECTION_FOOTER_HEIGHT,
-        });
-    }, [itemHeight]);
+    const getItemHeight = getItemLayout<MovieWatchlistEntry>({
+        getItemHeight: itemHeight,
+        getSectionHeaderHeight: SECTION_HEADER_HEIGHT,
+        getSectionFooterHeight: SECTION_FOOTER_HEIGHT,
+    });
 
-    const scrollToCurrentSection = useCallback(() => {
+    const scrollToCurrentSection = () => {
         if (!(listRef.current && sectionData.length)) return;
 
         const sectionCount = sectionData.length - 1;
@@ -119,14 +107,13 @@ export const SectionedMovieEntryList: FC<SectionedMovieEntryListProps> = ({
             sectionIndex: closest > sectionCount ? 0 : closest,
             itemIndex: 0,
         });
-    }, [sectionData, jumpToDate]);
+    };
     if (!sectionData.length) return null;
 
     return (
         <SectionList
             sections={sectionData}
             ref={listRef}
-            initialNumToRender={sectionData?.length} // Issue in FlatList: https://github.com/facebook/react-native/issues/36766#issuecomment-1853107471
             refreshing={false}
             onRefresh={onRefresh}
             onScrollToIndexFailed={(info) => {

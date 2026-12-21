@@ -1,7 +1,7 @@
 import { type FC, useRef, useState } from "react";
-import { FlatList, Pressable, ScrollView, View } from "react-native";
+import { FlatList, Platform, Pressable, ScrollView, View } from "react-native";
 import type { SearchBarCommands } from "react-native-screens";
-import { Link, Stack, useRouter } from "expo-router";
+import { Link, useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { Undefined } from "@reillymc/es-utils";
 import { IconAction } from "@reillymc/react-native-components/actions";
@@ -64,66 +64,81 @@ const Shows: FC = () => {
 
     const reviewList = reviews?.pages.flat().filter(Undefined) ?? [];
 
-    const excludedMediaIds = [
+    const excludedMediaIds = new Set([
         ...(watchlist?.entries?.map(({ showId }) => showId) ?? []),
         ...reviewList.map(({ show }) => show.id),
-    ];
+    ]);
+    const watchlistIds = new Set(
+        watchlist?.entries?.map(({ showId }) => showId) ?? [],
+    );
 
     const filteredPopularShows = popularShows?.filter(
-        ({ id }) => !excludedMediaIds.includes(id),
+        ({ id }) => !excludedMediaIds.has(id),
     );
 
     return (
         <ScreenLayout
             isSearching={isSearching}
-            meta={
-                <Stack.Screen
-                    options={{
-                        title: "Shows",
-                        headerSearchBarOptions: {
-                            ref: searchRef,
-                            placeholder: "Search shows",
-                            hideWhenScrolling: false,
-                            barTintColor: palette.color.inset,
-                            tintColor: palette.color.secondary,
-                            onChangeText: ({ nativeEvent }) =>
-                                setSearchValue(nativeEvent.text),
-                            onFocus: () => setIsSearching(true),
-                            onCancelButtonPress: () => setIsSearching(false),
-                            onSearchButtonPress: ({ nativeEvent }) =>
-                                addSearch({ searchValue: nativeEvent.text }),
-                        },
-                        headerRight: () => (
-                            <HeaderIconAction
-                                iconSet={Octicons}
-                                iconName="person"
-                                onPress={() =>
-                                    router.push({ pathname: "/profile" })
-                                }
-                            />
-                        ),
-                    }}
-                />
-            }
+            headerSearchValue={searchValue}
+            options={{
+                title: "Shows",
+                headerSearchBarOptions: {
+                    ref: searchRef,
+                    placeholder: "Search shows",
+                    hideWhenScrolling: false,
+                    barTintColor: palette.color.inset,
+                    tintColor: palette.color.secondary,
+                    onChangeText: ({ nativeEvent }) =>
+                        setSearchValue(nativeEvent.text),
+                    onFocus: () => setIsSearching(true),
+                    onCancelButtonPress: () => setIsSearching(false),
+                    onSearchButtonPress: ({ nativeEvent }) =>
+                        addSearch({ searchValue: nativeEvent.text }),
+                },
+                headerRight: () => (
+                    <HeaderIconAction
+                        accessibilityLabel="Profile"
+                        iconSet={Octicons}
+                        iconName="person"
+                        onPress={() => router.push({ pathname: "/profile" })}
+                    />
+                ),
+            }}
             search={
                 searchValue ? (
                     <FlatList
                         data={results}
                         keyboardDismissMode="on-drag"
                         renderItem={({ item }) => {
-                            const onWatchlist = watchlist?.entries?.some(
-                                ({ showId }) => showId === item.id,
-                            );
+                            const onWatchlist = watchlistIds.has(item.id);
+
+                            if (Platform.OS === "web") {
+                                return (
+                                    <PosterCard
+                                        heading={item.name}
+                                        subHeading={displayYear(
+                                            item.firstAirDate,
+                                        )}
+                                        imageUri={item.posterPath}
+                                        asLink
+                                        onPress={() => {
+                                            addSearch({
+                                                searchValue: item.name,
+                                            });
+                                            router.push({
+                                                pathname: "/shows/[showId]",
+                                                params: { showId: item.id },
+                                            });
+                                        }}
+                                    />
+                                );
+                            }
 
                             return (
                                 <Link
                                     href={{
-                                        pathname: "/shows/show",
-                                        params: {
-                                            id: item.id,
-                                            name: item.name,
-                                            posterPath: item.posterPath,
-                                        },
+                                        pathname: "/shows/[showId]",
+                                        params: { showId: item.id },
                                     }}
                                     onPress={() => {
                                         addSearch({
@@ -138,8 +153,10 @@ const Shows: FC = () => {
                                             onPress={() =>
                                                 router.push({
                                                     pathname:
-                                                        "/shows/editWatch",
-                                                    params: { showId: item.id },
+                                                        "/shows/[showId]/watches/new",
+                                                    params: {
+                                                        showId: item.id,
+                                                    },
                                                 })
                                             }
                                             icon="plus"
@@ -202,15 +219,12 @@ const Shows: FC = () => {
                 minColumnWidth={380}
                 ListHeaderComponent={
                     <>
-                        <Section
-                            title="Watchlist"
-                            href={{ pathname: "/shows/watchlist" }}
-                        >
+                        <Section title="Watchlist" href="/shows/watchlist">
                             <ShowUpNextList
                                 watchlist={watchlist}
                                 onAddWatch={(entry) =>
                                     router.navigate({
-                                        pathname: "/shows/editWatch",
+                                        pathname: "/shows/[showId]/watches/new",
                                         params: {
                                             showId: entry.showId,
                                         },
@@ -219,10 +233,7 @@ const Shows: FC = () => {
                                 onRemoveWatchlist={deleteWatchlistEntry}
                             />
                         </Section>
-                        <Section
-                            title="Popular"
-                            href={{ pathname: "/shows/browse" }}
-                        >
+                        <Section title="Popular" href="/shows/browse">
                             <FlatList
                                 data={filteredPopularShows}
                                 horizontal
@@ -233,19 +244,16 @@ const Shows: FC = () => {
                                 decelerationRate="fast"
                                 snapToInterval={browsePoster.interval}
                                 renderItem={({ item }) => {
-                                    const onWatchlist =
-                                        watchlist?.entries?.some(
-                                            ({ showId }) => showId === item.id,
-                                        );
+                                    const onWatchlist = watchlistIds.has(
+                                        item.id,
+                                    );
 
                                     return (
                                         <Link
                                             href={{
-                                                pathname: "/shows/show",
+                                                pathname: "/shows/[showId]",
                                                 params: {
-                                                    id: item.id,
-                                                    name: item.name,
-                                                    posterPath: item.posterPath,
+                                                    showId: item.id,
                                                 },
                                             }}
                                             asChild
@@ -256,7 +264,7 @@ const Shows: FC = () => {
                                                     onPress={() =>
                                                         router.push({
                                                             pathname:
-                                                                "/shows/editWatch",
+                                                                "/shows/[showId]/watches/new",
                                                             params: {
                                                                 showId: item.id,
                                                             },
@@ -305,10 +313,7 @@ const Shows: FC = () => {
                                 }}
                             />
                         </Section>
-                        <Section
-                            title="Collections"
-                            href={{ pathname: "/shows/collections" }}
-                        >
+                        <Section title="Collections" href="/shows/collections">
                             <ScrollView
                                 horizontal
                                 showsHorizontalScrollIndicator={false}
@@ -319,8 +324,11 @@ const Shows: FC = () => {
                                         key={collectionId}
                                         onPress={() =>
                                             router.navigate({
-                                                pathname: "/shows/collection",
-                                                params: { collectionId },
+                                                pathname:
+                                                    "/shows/collections/[collectionId]",
+                                                params: {
+                                                    collectionId,
+                                                },
                                             })
                                         }
                                     >
@@ -329,10 +337,7 @@ const Shows: FC = () => {
                                 ))}
                             </ScrollView>
                         </Section>
-                        <Section
-                            title="My Watches"
-                            href={{ pathname: "/shows/watches" }}
-                        />
+                        <Section title="My Watches" href="/shows/watches" />
                     </>
                 }
                 data={reviewList}
@@ -349,12 +354,8 @@ const Shows: FC = () => {
                     <Link
                         key={item.reviewId}
                         href={{
-                            pathname: "/shows/show",
-                            params: {
-                                id: item.show.id,
-                                name: item.show.name,
-                                posterPath: item.show.posterPath,
-                            },
+                            pathname: "/shows/[showId]",
+                            params: { showId: item.show.id },
                         }}
                         asChild
                     >
@@ -363,8 +364,10 @@ const Shows: FC = () => {
                                 title="Open Watch"
                                 onPress={() =>
                                     router.push({
-                                        pathname: "/shows/watch",
-                                        params: { reviewId: item.reviewId },
+                                        pathname: "/shows/watches/[reviewId]",
+                                        params: {
+                                            reviewId: item.reviewId,
+                                        },
                                     })
                                 }
                                 icon="book"
@@ -390,7 +393,7 @@ const Shows: FC = () => {
                 }
                 ListFooterComponent={
                     reviewList.length ? (
-                        <Link href={{ pathname: "/shows/watches" }} asChild>
+                        <Link href="/shows/watches" asChild>
                             <IconAction
                                 iconSet={Octicons}
                                 style={styles.reviewFooter}

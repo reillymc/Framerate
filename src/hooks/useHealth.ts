@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 
+import { parseHost } from "@/helpers/host";
 import { useSession } from "@/modules/auth";
 
 export const useHealth = () => {
@@ -19,7 +20,7 @@ export const useHealth = () => {
                 signal,
             };
 
-            const url = `${host || defaultHost}/health`;
+            const url = `${parseHost(host).value ?? defaultHost}/health`;
 
             const response = await fetch(url, options);
 

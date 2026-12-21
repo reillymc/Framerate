@@ -1,7 +1,7 @@
-import { type FC, useCallback, useState } from "react";
+import { type FC, useState } from "react";
 import { Platform, ScrollView, View } from "react-native";
 import { setStringAsync, setUrlAsync } from "expo-clipboard";
-import { Stack, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { Button } from "@reillymc/react-native-components/actions";
 import {
     TextInput,
@@ -33,7 +33,7 @@ const Profile: FC = () => {
         "pending" | "errored" | "success" | "loading"
     >("pending");
 
-    const onGenerateLink = useCallback(() => {
+    const onGenerateLink = () => {
         if (!(administration && email)) return;
 
         setStatus("loading");
@@ -51,20 +51,14 @@ const Profile: FC = () => {
                 setStatus("success");
             })
             .catch(() => setStatus("errored"));
-    }, [administration, email]);
+    };
 
     return (
         <ScreenLayout
-            meta={
-                <Stack.Screen
-                    options={{
-                        title: "Administration",
-                        headerLeft: () => (
-                            <HeaderCloseAction onClose={router.back} />
-                        ),
-                    }}
-                />
-            }
+            options={{
+                title: "Administration",
+                headerLeft: () => <HeaderCloseAction onClose={router.back} />,
+            }}
         >
             <ScrollView
                 contentInsetAdjustmentBehavior="always"

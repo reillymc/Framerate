@@ -1,17 +1,5 @@
-import {
-    type FC,
-    type ReactElement,
-    type ReactNode,
-    useCallback,
-    useMemo,
-    useRef,
-} from "react";
-import {
-    type FlatList,
-    type ListRenderItem,
-    Pressable,
-    useWindowDimensions,
-} from "react-native";
+import { type FC, type ReactElement, type ReactNode, useRef } from "react";
+import { type FlatList, type ListRenderItem, Pressable } from "react-native";
 import Animated, {
     type StyleProps,
     useAnimatedScrollHandler,
@@ -37,7 +25,7 @@ import {
     type CellRendererProps,
 } from "@/components/animatedFlatList";
 import { POSTER_CONTEXT_MENU_CLEARANCE } from "@/constants/layout";
-import type { PosterProperties } from "@/hooks";
+import { type PosterProperties, usePageWidth } from "@/hooks";
 import { defineStyles, useStyles } from "@/theme";
 
 import { MovieEntryConstants } from "../constants";
@@ -69,30 +57,26 @@ export const MovieEntriesSummary: FC<MovieEntriesSummaryProps> = ({
     const scrollValue = useSharedValue(0);
     const styles = useStyles(createStyles);
     const listRef = useRef<FlatList | null>(null);
-    const { width } = useWindowDimensions();
+    const width = usePageWidth();
 
     const scrollHandler = useAnimatedScrollHandler((event) => {
         scrollValue.value = event.contentOffset.x;
     });
 
-    const filteredItems = useMemo(() => {
-        const entriesInterval = {
-            start: startOfMonth(
-                subMonths(new Date(), MovieEntryConstants.monthsBack),
-            ),
-            end: endOfMonth(
-                addMonths(new Date(), MovieEntryConstants.monthsAhead),
-            ),
-        };
+    const entriesInterval = {
+        start: startOfMonth(
+            subMonths(new Date(), MovieEntryConstants.monthsBack),
+        ),
+        end: endOfMonth(addMonths(new Date(), MovieEntryConstants.monthsAhead)),
+    };
 
-        return watchlistEntries.filter(
-            (item) =>
-                item.releaseDate &&
-                isWithinInterval(new Date(item.releaseDate), entriesInterval),
-        );
-    }, [watchlistEntries]);
+    const filteredItems = watchlistEntries.filter(
+        (item) =>
+            item.releaseDate &&
+            isWithinInterval(new Date(item.releaseDate), entriesInterval),
+    );
 
-    const scrollToCurrentSection = useCallback(() => {
+    const scrollToCurrentSection = () => {
         if (!(listRef.current && filteredItems.length)) return;
         const closest = filteredItems.toReversed().findIndex(
             (item) =>
@@ -107,52 +91,45 @@ export const MovieEntriesSummary: FC<MovieEntriesSummaryProps> = ({
             animated: false,
             index: Math.max(0, index),
         });
-    }, [filteredItems]);
+    };
 
-    const renderItem: ListRenderItem<MovieWatchlistEntry> = useCallback(
-        ({ item, index }) =>
-            renderItemShell({
-                item,
-                children: (
-                    <MovieEntryStackedPoster
-                        index={index}
-                        posterProperties={posterProperties}
-                        posterPath={item.posterPath}
-                        scrollValue={scrollValue}
-                        onPress={() => onPressEntry(item)}
-                    />
-                ),
-            }),
-        [posterProperties, scrollValue, onPressEntry, renderItemShell],
-    );
+    const renderItem: ListRenderItem<MovieWatchlistEntry> = ({ item, index }) =>
+        renderItemShell({
+            item,
+            children: (
+                <MovieEntryStackedPoster
+                    index={index}
+                    posterProperties={posterProperties}
+                    posterPath={item.posterPath}
+                    scrollValue={scrollValue}
+                    onPress={() => onPressEntry(item)}
+                />
+            ),
+        });
 
     const onScrollToIndexFailed: AnimatedFlatListProps<MovieWatchlistEntry>["onScrollToIndexFailed"] =
-        useCallback(({ index }: { index: number }) => {
+        ({ index }: { index: number }) => {
             const wait = new Promise((resolve) => setTimeout(resolve, 10));
             wait.then(() => {
                 listRef.current?.scrollToIndex({
-                    index: index,
+                    index,
                     animated: false,
                 });
             });
-        }, []);
+        };
 
     const getItemLayout: AnimatedFlatListProps<MovieWatchlistEntry>["getItemLayout"] =
-        useCallback(
-            (_: unknown, index: number) => ({
-                index,
-                length: posterProperties.width,
-                offset: posterProperties.width * index,
-            }),
-            [posterProperties.width],
-        );
+        (_: unknown, index: number) => ({
+            index,
+            length: posterProperties.width,
+            offset: posterProperties.width * index,
+        });
 
-    const cellStyle = useCallback(
-        ({ index }: CellRendererProps<MovieWatchlistEntry>): StyleProps => ({
-            zIndex: filteredItems.length - index,
-        }),
-        [filteredItems.length],
-    );
+    const cellStyle = ({
+        index,
+    }: CellRendererProps<MovieWatchlistEntry>): StyleProps => ({
+        zIndex: filteredItems.length - index,
+    });
 
     return (
         <>

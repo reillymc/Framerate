@@ -1,6 +1,7 @@
 const baseKey = "movieCollections";
 export const MovieCollectionKeys = {
     base: [baseKey],
+    collectionBase: () => [baseKey, "collection"],
     collection: (collectionId: string | undefined) => [
         baseKey,
         "collection",

@@ -1,0 +1,129 @@
+import { type FC, useEffect, useState } from "react";
+import { ScrollView } from "react-native";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { Undefined } from "@reillymc/es-utils";
+import type { ValueItem } from "@reillymc/react-native-components/forms";
+
+import {
+    HeaderCloseAction,
+    HeaderDoneAction,
+    ScreenLayout,
+} from "@/components";
+import { formatForSave } from "@/helpers/dateHelper";
+import { useCompany } from "@/modules/company";
+import { ReviewForm } from "@/modules/review";
+import { useSaveShowReview, useShowReview } from "@/modules/showReview";
+import { useCurrentUserConfig } from "@/modules/user";
+import { defineStyles, useStyles } from "@/theme";
+
+const EditShowWatch: FC = () => {
+    const { reviewId } = useLocalSearchParams<{ reviewId: string }>();
+
+    const router = useRouter();
+    const { configuration } = useCurrentUserConfig();
+
+    const { data: review } = useShowReview(reviewId);
+    const { data: company = [] } = useCompany();
+    const { mutate: saveReview } = useSaveShowReview();
+
+    const styles = useStyles(createStyles);
+
+    const [includeDate, setIncludeDate] = useState(true);
+    const [includeReview, setIncludeReview] = useState(true);
+
+    const [date, setDate] = useState(new Date());
+    const [rating, setRating] = useState<number>();
+    const [description, setDescription] = useState<string>();
+    const [venue, setVenue] = useState<string>();
+    const [selectedCompany, setSelectedCompany] = useState<ValueItem[]>([]);
+
+    const companyItems = company.map(({ companyId, firstName, lastName }) => ({
+        value: companyId,
+        label: `${firstName} ${lastName}`,
+    }));
+
+    useEffect(() => {
+        if (!review) return;
+        setDate(review.date ? new Date(review.date) : new Date());
+        setRating(review.rating);
+        setDescription(review.description);
+        setIncludeDate(!!review.date);
+        setIncludeReview(!!review.rating || !!review.description);
+        setVenue(review.venue);
+        setSelectedCompany(
+            review.company
+                ?.map(({ companyId, firstName, lastName }) => ({
+                    value: companyId,
+                    label: `${firstName} ${lastName}`,
+                }))
+                .filter(Undefined) ?? [],
+        );
+    }, [review]);
+
+    const handleSave = () => {
+        const showId = review?.show.id;
+
+        if (!showId) return;
+
+        saveReview({
+            ...review,
+            reviewId,
+            date: includeDate ? formatForSave(date) : undefined,
+            showId,
+            venue: venue?.trim() || undefined,
+            rating: includeReview ? rating || undefined : undefined,
+            description: includeReview
+                ? description?.trim() || undefined
+                : undefined,
+            company: selectedCompany.map(({ value }) => ({ companyId: value })),
+        });
+
+        router.back();
+    };
+
+    return (
+        <ScreenLayout
+            options={{
+                title: "Edit Watch",
+                headerLeft: () => <HeaderCloseAction onClose={router.back} />,
+                headerRight: () => <HeaderDoneAction onDone={handleSave} />,
+            }}
+        >
+            <ScrollView
+                contentInsetAdjustmentBehavior="always"
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={styles.container}
+            >
+                <ReviewForm
+                    rating={rating}
+                    includeReview={includeReview}
+                    includeDate={includeDate}
+                    date={date}
+                    company={selectedCompany}
+                    companyOptions={companyItems}
+                    description={description}
+                    venue={venue}
+                    starCount={configuration.ratings.starCount}
+                    venueOptions={configuration.venues.knownVenueNames}
+                    onRatingChange={setRating}
+                    onIncludeDateChange={setIncludeDate}
+                    onIncludeReviewChange={setIncludeReview}
+                    onDateChange={setDate}
+                    onDescriptionChange={setDescription}
+                    onCompanyChange={setSelectedCompany}
+                    onVenueChange={setVenue}
+                />
+            </ScrollView>
+        </ScreenLayout>
+    );
+};
+
+export default EditShowWatch;
+
+const createStyles = defineStyles(({ appTheme }) => ({
+    container: {
+        paddingHorizontal: appTheme.page.horizontal,
+        paddingTop: appTheme.page.top,
+        paddingBottom: appTheme.page.bottom * 2,
+    },
+}));

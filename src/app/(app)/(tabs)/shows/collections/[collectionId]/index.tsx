@@ -1,0 +1,135 @@
+import type { FC } from "react";
+import { FlatList, RefreshControl } from "react-native-gesture-handler";
+import { Link, useLocalSearchParams, useRouter } from "expo-router";
+import Octicons from "@react-native-vector-icons/octicons/static";
+import { SwipeAction } from "@reillymc/react-native-components/actions";
+import { SwipeActionContainer } from "@reillymc/react-native-components/layout";
+
+import {
+    EmptyState,
+    HeaderIconAction,
+    PosterCard,
+    ScreenLayout,
+} from "@/components";
+import {
+    useDeleteShowCollectionEntry,
+    useShowCollection,
+} from "@/modules/showCollection";
+import { defineStyles, useStyles } from "@/theme";
+
+const Collection: FC = () => {
+    const { collectionId } = useLocalSearchParams<{ collectionId: string }>();
+    const styles = useStyles(createStyles);
+
+    const router = useRouter();
+    const {
+        data: collection,
+        isLoading,
+        refetch,
+    } = useShowCollection(collectionId);
+    const { mutate: deleteCollectionEntry } = useDeleteShowCollectionEntry();
+
+    return (
+        <ScreenLayout
+            options={{
+                title: collection?.name ?? "Loading...",
+                headerRight: () => (
+                    <HeaderIconAction
+                        accessibilityLabel="Edit collection"
+                        iconSet={Octicons}
+                        iconName="pencil"
+                        onPress={() =>
+                            router.push({
+                                pathname:
+                                    "/shows/collections/[collectionId]/edit",
+                                params: {
+                                    collectionId,
+                                },
+                            })
+                        }
+                    />
+                ),
+            }}
+            isLoading={isLoading}
+            isEmpty={!collection?.entries?.length}
+            empty={
+                <EmptyState heading="There are no shows in this collection yet..." />
+            }
+            loading={<EmptyState heading="Loading..." />}
+        >
+            <FlatList
+                contentInsetAdjustmentBehavior="automatic"
+                data={collection?.entries ?? []}
+                keyExtractor={(show) => show.showId.toString()}
+                style={styles.list}
+                refreshControl={
+                    <RefreshControl
+                        refreshing={false}
+                        onRefresh={() => {
+                            void refetch();
+                        }}
+                    />
+                }
+                renderItem={({ item }) => (
+                    <SwipeActionContainer
+                        actions={[
+                            <SwipeAction
+                                label="Delete"
+                                key="delete"
+                                iconSet={Octicons}
+                                iconName="dash"
+                                onPress={() =>
+                                    deleteCollectionEntry({
+                                        collectionId,
+                                        showId: item.showId,
+                                    })
+                                }
+                                variant="destructive"
+                            />,
+                        ]}
+                    >
+                        <Link
+                            href={{
+                                pathname: "/shows/[showId]",
+                                params: { showId: item.showId },
+                            }}
+                            asChild
+                        >
+                            <Link.Menu title={item.name}>
+                                <Link.MenuAction
+                                    title="Open show"
+                                    onPress={() =>
+                                        router.push({
+                                            pathname: "/shows/[showId]",
+                                            params: {
+                                                showId: item.showId,
+                                            },
+                                        })
+                                    }
+                                    icon="chevron.right"
+                                />
+                            </Link.Menu>
+                            <Link.Trigger>
+                                <PosterCard
+                                    asLink
+                                    heading={item.name}
+                                    imageUri={item.posterPath}
+                                    subHeading={item.status}
+                                />
+                            </Link.Trigger>
+                            <Link.Preview />
+                        </Link>
+                    </SwipeActionContainer>
+                )}
+            />
+        </ScreenLayout>
+    );
+};
+
+export default Collection;
+
+const createStyles = defineStyles(({ palette }) => ({
+    list: {
+        backgroundColor: palette.color.background,
+    },
+}));

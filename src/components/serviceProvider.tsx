@@ -1,5 +1,6 @@
-import { type FC, type PropsWithChildren, useMemo } from "react";
+import type { FC, PropsWithChildren } from "react";
 
+import { parseHost } from "@/helpers/host";
 import { ServiceContext, type ServiceContextType } from "@/hooks";
 import { useSession } from "@/modules/auth";
 
@@ -9,6 +10,7 @@ import {
     Configuration,
     LoggerMiddleware,
     MetaApi,
+    type Middleware,
     MovieApi,
     MovieCollectionApi,
     MovieReviewApi,
@@ -26,32 +28,43 @@ import {
 const BASE_URL = process.env.EXPO_PUBLIC_BASE_URL;
 
 export const ServiceProvider: FC<PropsWithChildren> = ({ children }) => {
-    const { session, host } = useSession();
+    const { session, host, signOut } = useSession();
 
-    const services: ServiceContextType = useMemo(() => {
-        const serviceConfiguration = new Configuration({
-            accessToken: session || undefined,
-            basePath: host || BASE_URL,
-            middleware: [LoggerMiddleware, SignalMiddleware],
-        });
+    const unauthorizedMiddleware: Middleware = {
+        post: (context) => {
+            if (context.response?.status === 401) {
+                signOut();
+            }
+            return Promise.resolve(context.response);
+        },
+    };
 
-        return {
-            administration: new AdministrationApi(serviceConfiguration),
-            company: new CompanyApi(serviceConfiguration),
-            meta: new MetaApi(serviceConfiguration),
-            movieCollections: new MovieCollectionApi(serviceConfiguration),
-            movieReviews: new MovieReviewApi(serviceConfiguration),
-            movies: new MovieApi(serviceConfiguration),
-            movieWatchlist: new MovieWatchlistApi(serviceConfiguration),
-            seasonReviews: new SeasonReviewApi(serviceConfiguration),
-            seasons: new SeasonApi(serviceConfiguration),
-            showCollections: new ShowCollectionApi(serviceConfiguration),
-            showReviews: new ShowReviewApi(serviceConfiguration),
-            shows: new ShowApi(serviceConfiguration),
-            showWatchlist: new ShowWatchlistApi(serviceConfiguration),
-            users: new UserApi(serviceConfiguration),
-        };
-    }, [session, host]);
+    const serviceConfiguration = new Configuration({
+        accessToken: session || undefined,
+        basePath: parseHost(host).value ?? BASE_URL,
+        middleware: [
+            LoggerMiddleware,
+            SignalMiddleware,
+            unauthorizedMiddleware,
+        ],
+    });
+
+    const services: ServiceContextType = {
+        administration: new AdministrationApi(serviceConfiguration),
+        company: new CompanyApi(serviceConfiguration),
+        meta: new MetaApi(serviceConfiguration),
+        movieCollections: new MovieCollectionApi(serviceConfiguration),
+        movieReviews: new MovieReviewApi(serviceConfiguration),
+        movies: new MovieApi(serviceConfiguration),
+        movieWatchlist: new MovieWatchlistApi(serviceConfiguration),
+        seasonReviews: new SeasonReviewApi(serviceConfiguration),
+        seasons: new SeasonApi(serviceConfiguration),
+        showCollections: new ShowCollectionApi(serviceConfiguration),
+        showReviews: new ShowReviewApi(serviceConfiguration),
+        shows: new ShowApi(serviceConfiguration),
+        showWatchlist: new ShowWatchlistApi(serviceConfiguration),
+        users: new UserApi(serviceConfiguration),
+    };
 
     return (
         <ServiceContext.Provider value={services}>
