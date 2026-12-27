@@ -5,7 +5,7 @@ import { Undefined } from "@reillymc/es-utils";
 import { ScreenLayout } from "@/components";
 import { MediaType } from "@/constants/mediaTypes";
 import { useCompany } from "@/modules/company";
-import { useMovieReviews } from "@/modules/movieReview";
+import { useMoviesReviews } from "@/modules/movieReview";
 import {
     AbsoluteRatingScale,
     FilterableReviewList,
@@ -39,7 +39,7 @@ const Reviews: FC = () => {
         data: reviews,
         refetch,
         fetchNextPage,
-    } = useMovieReviews({
+    } = useMoviesReviews({
         atVenue,
         withCompany,
         ratingMax,

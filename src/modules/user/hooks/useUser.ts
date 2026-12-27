@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { skipToken, useQuery } from "@tanstack/react-query";
 
 import { useFramerateServices } from "@/hooks";
 
@@ -10,9 +10,9 @@ export const useUser = (userId: string | undefined) => {
 
     return useQuery({
         queryKey: UserKeys.details(userId),
-        enabled: !!users && !!userId,
-        // biome-ignore lint/style/noNonNullAssertion: userId is guaranteed to be defined by the enabled flag
-        queryFn: ({ signal }) => users!.find({ userId: userId! }, { signal }),
+        queryFn: userId
+            ? ({ signal }) => users.find({ userId }, { signal })
+            : skipToken,
         select: (data) => ({
             ...data,
             configuration: ParseConfiguration(data.configuration),

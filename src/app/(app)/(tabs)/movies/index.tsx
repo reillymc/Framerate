@@ -32,7 +32,7 @@ import {
     useSearchMovies,
 } from "@/modules/movie";
 import { useMovieCollections } from "@/modules/movieCollection";
-import { useMovieReviews } from "@/modules/movieReview";
+import { useMoviesReviews } from "@/modules/movieReview";
 import {
     MovieEntriesChart,
     MovieEntriesSummary,
@@ -46,7 +46,7 @@ import { defineStyles, useStyles } from "@/theme";
 
 const Movies: FC = () => {
     const router = useRouter();
-    const { data: reviews } = useMovieReviews();
+    const { data: reviews } = useMoviesReviews();
 
     const styles = useStyles(createStyles);
     const palette = usePalette();

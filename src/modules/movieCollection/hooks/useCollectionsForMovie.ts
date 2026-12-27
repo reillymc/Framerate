@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { skipToken, useQuery } from "@tanstack/react-query";
 
 import { useFramerateServices } from "@/hooks";
 
@@ -9,9 +9,10 @@ export const useCollectionsForMovie = (movieId: number | undefined) => {
 
     return useQuery({
         queryKey: MovieCollectionKeys.byMovie(movieId),
-        enabled: !!movieCollections,
-        queryFn: ({ signal }) =>
-            // biome-ignore lint/style/noNonNullAssertion: variables guaranteed to be defined by the enabled flag
-            movieCollections!.findByMovie({ movieId: movieId! }, { signal }),
+        queryFn:
+            movieId === undefined
+                ? skipToken
+                : ({ signal }) =>
+                      movieCollections.findByMovie({ movieId }, { signal }),
     });
 };

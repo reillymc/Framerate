@@ -11,4 +11,5 @@ export {
     useSaveShowReview,
     useShowReview,
     useShowReviews,
+    useShowsReviews,
 } from "./hooks";

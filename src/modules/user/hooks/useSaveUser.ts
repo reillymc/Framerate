@@ -4,7 +4,7 @@ import { useFramerateServices } from "@/hooks";
 import type { UserApiUpdateRequest } from "@/services";
 
 import type { User } from "../models";
-import { UserKeys } from "./keys";
+import { UserKeys, UserMutationScope } from "./keys";
 
 type UserUpdateRequest = Pick<UserApiUpdateRequest, "userId"> &
     UserApiUpdateRequest["updatedUser"];
@@ -20,46 +20,40 @@ export const useSaveUser = () => {
         { previousUserDetails?: User }
     >({
         mutationKey: UserKeys.mutate,
+        scope: UserMutationScope,
         mutationFn: ({ userId, ...updatedUser }) =>
-            // biome-ignore lint/style/noNonNullAssertion: service should never be called without authentication
-            users!.update({ userId, updatedUser }),
+            users.update({ userId, updatedUser }),
+        onMutate: async (params) => {
+            const queryKey = UserKeys.details(params.userId);
+
+            await queryClient.cancelQueries({ queryKey });
+
+            const previousUserDetails =
+                queryClient.getQueryData<User>(queryKey);
+
+            queryClient.setQueryData<User>(queryKey, (current) =>
+                current ? { ...current, ...params } : current,
+            );
+
+            return { previousUserDetails };
+        },
         onError: (error, params, context) => {
             console.warn(error);
-
-            if (!context) return;
+            if (!context?.previousUserDetails) return;
 
             queryClient.setQueryData<User>(
                 UserKeys.details(params.userId),
                 context.previousUserDetails,
             );
         },
-        onSuccess: (_response, params) => {
-            queryClient.invalidateQueries({
-                queryKey: UserKeys.details(params.userId),
-            });
-            queryClient.invalidateQueries({
-                queryKey: UserKeys.list(),
-            });
-        },
-        onMutate: (params) => {
-            // Snapshot the previous value
-            const previousUserDetails = queryClient.getQueryData<User>(
-                UserKeys.details(params.userId),
-            );
-
-            // Optimistically update to the new value
-            if (previousUserDetails) {
-                queryClient.setQueryData<User>(
-                    UserKeys.details(params.userId),
-                    {
-                        ...previousUserDetails,
-                        ...params,
-                    },
-                );
-            }
-
-            // Return snapshot so we can rollback in case of failure
-            return { previousUserDetails };
-        },
+        onSettled: (_data, _error, params) =>
+            Promise.all([
+                queryClient.invalidateQueries({
+                    queryKey: UserKeys.details(params.userId),
+                }),
+                queryClient.invalidateQueries({
+                    queryKey: UserKeys.list(),
+                }),
+            ]),
     });
 };

@@ -7,7 +7,7 @@ import type {
 } from "@/services";
 
 import type { MovieCollection } from "../models";
-import { MovieCollectionKeys } from "./keys";
+import { MovieCollectionKeys, MovieCollectionMutationScope } from "./keys";
 
 type Context = {
     previousCollection?: MovieCollection;
@@ -24,46 +24,41 @@ export const useDeleteMovieCollectionEntry = () => {
         MovieCollectionApiDeleteEntryRequest,
         Context
     >({
-        // biome-ignore lint/style/noNonNullAssertion: service should never be called without authentication
-        mutationFn: (params) => movieCollections!.deleteEntry(params),
-        onSuccess: (_response) =>
-            queryClient.invalidateQueries({
-                queryKey: MovieCollectionKeys.base,
-            }),
-        onMutate: ({ collectionId, movieId }) => {
-            // Snapshot the previous value
+        scope: MovieCollectionMutationScope,
+        mutationFn: (params) => movieCollections.deleteEntry(params),
+        onMutate: async ({ collectionId, movieId }) => {
+            await Promise.all([
+                queryClient.cancelQueries({
+                    queryKey: MovieCollectionKeys.collection(collectionId),
+                }),
+                queryClient.cancelQueries({
+                    queryKey: MovieCollectionKeys.byMovie(movieId),
+                }),
+            ]);
+
             const previousCollection =
                 queryClient.getQueryData<MovieCollection>(
                     MovieCollectionKeys.collection(collectionId),
                 );
-
             const previousMovieCollections = queryClient.getQueryData<string[]>(
                 MovieCollectionKeys.byMovie(movieId),
             );
 
-            // Optimistically delete the entry
-            if (previousCollection?.entries) {
-                queryClient.setQueryData<MovieCollection>(
-                    MovieCollectionKeys.collection(collectionId),
-                    {
-                        ...previousCollection,
-                        entries: previousCollection.entries.filter(
+            queryClient.setQueryData<MovieCollection>(
+                MovieCollectionKeys.collection(collectionId),
+                (current) =>
+                    current && {
+                        ...current,
+                        entries: current.entries?.filter(
                             (movie) => movie.movieId !== movieId,
                         ),
                     },
-                );
-            }
+            );
+            queryClient.setQueryData<string[]>(
+                MovieCollectionKeys.byMovie(movieId),
+                (current) => current?.filter((id) => id !== collectionId),
+            );
 
-            if (previousMovieCollections) {
-                queryClient.setQueryData<string[]>(
-                    MovieCollectionKeys.byMovie(movieId),
-                    previousMovieCollections.filter(
-                        (collection) => collection !== collectionId,
-                    ),
-                );
-            }
-
-            // Return snapshot so we can rollback in case of failure
             return { previousCollection, previousMovieCollections };
         },
         onError: (error, params, context) => {
@@ -74,11 +69,14 @@ export const useDeleteMovieCollectionEntry = () => {
                 MovieCollectionKeys.collection(params.collectionId),
                 context.previousCollection,
             );
-
             queryClient.setQueryData<string[]>(
                 MovieCollectionKeys.byMovie(params.movieId),
                 context.previousMovieCollections,
             );
         },
+        onSettled: () =>
+            queryClient.invalidateQueries({
+                queryKey: MovieCollectionKeys.base,
+            }),
     });
 };

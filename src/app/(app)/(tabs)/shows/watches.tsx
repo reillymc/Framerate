@@ -12,7 +12,7 @@ import {
     type ReviewSort,
     ReviewSummaryCard,
 } from "@/modules/review";
-import { useShowReviews } from "@/modules/showReview";
+import { useShowsReviews } from "@/modules/showReview";
 import { useCurrentUserConfig } from "@/modules/user";
 
 const Reviews: FC = () => {
@@ -39,7 +39,7 @@ const Reviews: FC = () => {
         data: reviews,
         refetch,
         fetchNextPage,
-    } = useShowReviews({
+    } = useShowsReviews({
         atVenue,
         withCompany,
         ratingMax,

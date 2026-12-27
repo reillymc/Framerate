@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
+import { skipToken, useQuery } from "@tanstack/react-query";
 
+import { SEARCH_STALE_TIME } from "@/constants/query";
 import { useFramerateServices } from "@/hooks";
 import { useDebounce } from "@/hooks/useDebounce";
 
@@ -11,9 +12,11 @@ export const useSearchShows = (query: string) => {
 
     return useQuery({
         queryKey: ShowKeys.search(searchQuery),
-        enabled: !!shows && searchQuery.length > 2,
-        queryFn: ({ signal }) =>
-            // biome-ignore lint/style/noNonNullAssertion: userId is guaranteed to be defined by the enabled flag
-            shows!.search({ query: searchQuery }, { signal }),
+        queryFn:
+            searchQuery.length > 2
+                ? ({ signal }) =>
+                      shows.search({ query: searchQuery }, { signal })
+                : skipToken,
+        staleTime: SEARCH_STALE_TIME,
     });
 };

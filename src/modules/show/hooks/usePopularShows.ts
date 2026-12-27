@@ -9,8 +9,6 @@ export const usePopularShows = () => {
 
     return useQuery({
         queryKey: ShowKeys.popular(),
-        enabled: !!shows,
-        // biome-ignore lint/style/noNonNullAssertion: userId is guaranteed to be defined by the enabled flag
-        queryFn: ({ signal }) => shows!.popular({ signal }),
+        queryFn: ({ signal }) => shows.popular({ signal }),
     });
 };

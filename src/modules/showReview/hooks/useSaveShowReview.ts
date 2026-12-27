@@ -13,7 +13,7 @@ import type {
 } from "@/services";
 
 import type { ShowReview } from "../models";
-import { ShowReviewKeys } from "./keys";
+import { ShowReviewKeys, ShowReviewMutationScope } from "./keys";
 
 type ShowReviewSaveRequest = BuildSaveRequest<
     ShowReviewApiCreateRequest,
@@ -35,63 +35,62 @@ export const useSaveShowReview = () => {
         ShowReviewSaveRequest,
         { previousEntry?: ShowReview }
     >({
+        scope: ShowReviewMutationScope,
         mutationFn: ({ reviewId, showId, ...params }) =>
             reviewId
-                ? // biome-ignore lint/style/noNonNullAssertion: service should never be called without authentication
-                  showReviews!.update({
+                ? showReviews.update({
                       reviewId,
                       showId,
                       saveShowReviewRequest: params,
                   })
-                : // biome-ignore lint/style/noNonNullAssertion: service should never be called without authentication
-                  showReviews!.create({
+                : showReviews.create({
                       showId,
                       saveShowReviewRequest: params,
                   }),
-        onSuccess: () =>
-            queryClient.invalidateQueries({
-                queryKey: ShowReviewKeys.base,
-            }),
-        onMutate: ({ reviewId, showId, ...params }) => {
+        onMutate: async ({ reviewId, showId, ...params }) => {
             if (!reviewId) return {};
-            // Snapshot the previous value
+
+            await queryClient.cancelQueries({
+                queryKey: ShowReviewKeys.details(reviewId),
+            });
+
             const previousEntry = queryClient.getQueryData<ShowReview>(
                 ShowReviewKeys.details(reviewId),
             );
-
             const showDetails = queryClient.getQueryData<Show>(
                 ShowKeys.details(showId),
             );
-
             const companyList = queryClient.getQueryData<Company[]>(
                 CompanyKeys.list(),
             );
 
             if (showDetails) {
-                // Optimistically update to the new value
+                const company = params.company?.map((companyItem) => {
+                    const matchedCompany = companyList?.find(
+                        ({ companyId }) => companyId === companyItem.companyId,
+                    );
+
+                    return {
+                        ...companyItem,
+                        firstName: matchedCompany?.firstName ?? "...",
+                        lastName: matchedCompany?.lastName ?? "...",
+                    };
+                });
+
                 queryClient.setQueryData<ShowReview>(
                     ShowReviewKeys.details(reviewId),
-                    {
-                        ...params,
-                        reviewId,
-                        userId,
-                        show: showDetails,
-                        company: params.company?.map((companyItem) => {
-                            const matchedCompany = companyList?.find(
-                                ({ companyId }) =>
-                                    companyId === companyItem.companyId,
-                            );
-                            return {
-                                ...companyItem,
-                                firstName: matchedCompany?.firstName ?? "...",
-                                lastName: matchedCompany?.lastName ?? "...",
-                            };
-                        }),
-                    } satisfies ShowReview,
+                    (current) =>
+                        current && {
+                            ...current,
+                            ...params,
+                            reviewId,
+                            userId,
+                            show: showDetails,
+                            company,
+                        },
                 );
             }
 
-            // Return snapshot so we can rollback in case of failure
             return { previousEntry };
         },
         onError: (error, params, context) => {
@@ -103,5 +102,9 @@ export const useSaveShowReview = () => {
                 context.previousEntry,
             );
         },
+        onSettled: () =>
+            queryClient.invalidateQueries({
+                queryKey: ShowReviewKeys.base,
+            }),
     });
 };

@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
+import { skipToken, useQuery } from "@tanstack/react-query";
 
+import { SEARCH_STALE_TIME } from "@/constants/query";
 import { useFramerateServices } from "@/hooks";
 import { useDebounce } from "@/hooks/useDebounce";
 
@@ -11,9 +12,11 @@ export const useSearchMovies = (query: string) => {
 
     return useQuery({
         queryKey: MovieKeys.search(searchQuery),
-        enabled: !!movies && searchQuery.length > 2,
-        queryFn: ({ signal }) =>
-            // biome-ignore lint/style/noNonNullAssertion: movies is guaranteed by the enabled flag
-            movies!.search({ query: searchQuery }, { signal }),
+        queryFn:
+            searchQuery.length > 2
+                ? ({ signal }) =>
+                      movies.search({ query: searchQuery }, { signal })
+                : skipToken,
+        staleTime: SEARCH_STALE_TIME,
     });
 };

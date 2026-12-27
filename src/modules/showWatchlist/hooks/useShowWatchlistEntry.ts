@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useFramerateServices } from "@/hooks";
 
@@ -11,10 +11,11 @@ export const useShowWatchlistEntry = (showId: number | undefined) => {
 
     return useQuery({
         queryKey: ShowWatchlistKeys.entry(showId),
-        enabled: !!showWatchlist && !!showId,
-        queryFn: ({ signal }) =>
-            // biome-ignore lint/style/noNonNullAssertion: variables guaranteed to be defined by the enabled flag
-            showWatchlist!.findEntry({ showId: showId! }, { signal }),
+        queryFn:
+            showId === undefined
+                ? skipToken
+                : ({ signal }) =>
+                      showWatchlist.findEntry({ showId }, { signal }),
         placeholderData: (_) =>
             queryClient
                 .getQueryData<ShowWatchlist>(ShowWatchlistKeys.base)

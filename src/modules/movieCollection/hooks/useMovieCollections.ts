@@ -9,8 +9,6 @@ export const useMovieCollections = () => {
 
     return useQuery({
         queryKey: MovieCollectionKeys.base,
-        enabled: !!movieCollections,
-        // biome-ignore lint/style/noNonNullAssertion: variables guaranteed to be defined by the enabled flag
-        queryFn: ({ signal }) => movieCollections!.findAll({ signal }),
+        queryFn: ({ signal }) => movieCollections.findAll({ signal }),
     });
 };

@@ -6,7 +6,7 @@ import { MovieKeys } from "@/modules/movie/hooks/keys";
 import type { MovieWatchlistApiCreateEntryRequest } from "@/services";
 
 import type { MovieWatchlist, MovieWatchlistEntry } from "../models";
-import { MovieWatchlistKeys } from "./keys";
+import { MovieWatchlistKeys, MovieWatchlistMutationScope } from "./keys";
 
 type Context = {
     previousWatchlist?: MovieWatchlist;
@@ -26,19 +26,22 @@ export const useSaveMovieWatchlistEntry = () => {
         MovieWatchlistEntrySaveRequest,
         Context
     >({
+        scope: MovieWatchlistMutationScope,
         mutationFn: (saveMovieWatchlistEntryRequest) =>
-            // biome-ignore lint/style/noNonNullAssertion: service should never be called without authentication
-            movieWatchlist!.createEntry({ saveMovieWatchlistEntryRequest }),
-        onSuccess: (_response) =>
-            queryClient.invalidateQueries({
-                queryKey: MovieWatchlistKeys.base,
-            }),
-        onMutate: ({ movieId }) => {
-            // Snapshot the previous value
+            movieWatchlist.createEntry({ saveMovieWatchlistEntryRequest }),
+        onMutate: async ({ movieId }) => {
+            await Promise.all([
+                queryClient.cancelQueries({
+                    queryKey: MovieWatchlistKeys.base,
+                }),
+                queryClient.cancelQueries({
+                    queryKey: MovieWatchlistKeys.entry(movieId),
+                }),
+            ]);
+
             const previousWatchlist = queryClient.getQueryData<MovieWatchlist>(
                 MovieWatchlistKeys.base,
             );
-
             const previousEntry = queryClient.getQueryData<MovieWatchlistEntry>(
                 MovieWatchlistKeys.entry(movieId),
             );
@@ -60,26 +63,25 @@ export const useSaveMovieWatchlistEntry = () => {
                 title: movieDetails?.title ?? "Loading...",
             } satisfies MovieWatchlistEntry;
 
-            // Optimistically update to the new value
-            if (previousWatchlist) {
-                queryClient.setQueryData<MovieWatchlist>(
-                    MovieWatchlistKeys.base,
-                    {
-                        ...previousWatchlist,
+            queryClient.setQueryData<MovieWatchlist>(
+                MovieWatchlistKeys.base,
+                (current) =>
+                    current && {
+                        ...current,
                         entries: [
-                            ...(previousWatchlist.entries ?? []),
+                            ...(current.entries ?? []).filter(
+                                (entry) => entry.movieId !== movieId,
+                            ),
                             newEntry,
                         ],
                     },
-                );
-            }
+            );
 
             queryClient.setQueryData<MovieWatchlistEntry>(
                 MovieWatchlistKeys.entry(movieId),
                 newEntry,
             );
 
-            // Return snapshot so we can rollback in case of failure
             return { previousWatchlist, previousEntry };
         },
         onError: (error, params, context) => {
@@ -90,11 +92,14 @@ export const useSaveMovieWatchlistEntry = () => {
                 MovieWatchlistKeys.base,
                 context.previousWatchlist,
             );
-
             queryClient.setQueryData<MovieWatchlistEntry>(
                 MovieWatchlistKeys.entry(params.movieId),
                 context.previousEntry,
             );
         },
+        onSettled: () =>
+            queryClient.invalidateQueries({
+                queryKey: MovieWatchlistKeys.base,
+            }),
     });
 };

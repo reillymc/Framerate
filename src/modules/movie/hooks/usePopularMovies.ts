@@ -9,8 +9,6 @@ export const usePopularMovies = () => {
 
     return useQuery({
         queryKey: MovieKeys.popular(),
-        enabled: !!movies,
-        // biome-ignore lint/style/noNonNullAssertion: userId is guaranteed to be defined by the enabled flag
-        queryFn: ({ signal }) => movies!.popular({ signal }),
+        queryFn: ({ signal }) => movies.popular({ signal }),
     });
 };

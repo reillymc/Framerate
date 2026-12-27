@@ -28,7 +28,7 @@ import {
     useSearchShows,
 } from "@/modules/show";
 import { useShowCollections } from "@/modules/showCollection";
-import { useShowReviews } from "@/modules/showReview";
+import { useShowsReviews } from "@/modules/showReview";
 import {
     ShowUpNextList,
     useDeleteShowWatchlistEntry,
@@ -39,7 +39,7 @@ import { useCurrentUserConfig } from "@/modules/user";
 import { defineStyles, useStyles } from "@/theme";
 
 const Shows: FC = () => {
-    const { data: reviews } = useShowReviews();
+    const { data: reviews } = useShowsReviews();
 
     const styles = useStyles(createStyles);
     const palette = usePalette();

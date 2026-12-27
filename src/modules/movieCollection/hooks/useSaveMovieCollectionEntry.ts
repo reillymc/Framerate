@@ -7,7 +7,7 @@ import { MovieKeys } from "@/modules/movie/hooks/keys";
 import type { MovieCollectionApiCreateEntryRequest } from "@/services";
 
 import type { MovieCollection, MovieEntry } from "../models";
-import { MovieCollectionKeys } from "./keys";
+import { MovieCollectionKeys, MovieCollectionMutationScope } from "./keys";
 
 type Context = {
     previousCollection?: MovieCollection;
@@ -31,23 +31,26 @@ export const useSaveMovieCollectionEntry = () => {
         MovieCollectionEntrySaveRequest,
         Context
     >({
+        scope: MovieCollectionMutationScope,
         mutationFn: (params) =>
-            // biome-ignore lint/style/noNonNullAssertion: service should never be called without authentication
-            movieCollections!.createEntry({
+            movieCollections.createEntry({
                 ...params,
                 saveMovieCollectionEntryRequest: params,
             }),
-        onSuccess: (_response) =>
-            queryClient.invalidateQueries({
-                queryKey: MovieCollectionKeys.base,
-            }),
-        onMutate: ({ collectionId, movieId }) => {
-            // Snapshot the previous value
+        onMutate: async ({ collectionId, movieId }) => {
+            await Promise.all([
+                queryClient.cancelQueries({
+                    queryKey: MovieCollectionKeys.collection(collectionId),
+                }),
+                queryClient.cancelQueries({
+                    queryKey: MovieCollectionKeys.byMovie(movieId),
+                }),
+            ]);
+
             const previousCollection =
                 queryClient.getQueryData<MovieCollection>(
                     MovieCollectionKeys.collection(collectionId),
                 );
-
             const previousMovieCollections = queryClient.getQueryData<string[]>(
                 MovieCollectionKeys.byMovie(movieId),
             );
@@ -71,26 +74,27 @@ export const useSaveMovieCollectionEntry = () => {
                 title: movieDetails?.title ?? "Loading...",
             };
 
-            // Optimistically update to the new value
-            if (previousCollection) {
-                queryClient.setQueryData<MovieCollection>(
-                    MovieCollectionKeys.collection(collectionId),
-                    {
-                        ...previousCollection,
+            queryClient.setQueryData<MovieCollection>(
+                MovieCollectionKeys.collection(collectionId),
+                (current) =>
+                    current && {
+                        ...current,
                         entries: [
-                            ...(previousCollection.entries ?? []),
+                            ...(current.entries ?? []).filter(
+                                (entry) => entry.movieId !== movieId,
+                            ),
                             newEntry,
                         ],
                     },
-                );
-            }
-
+            );
             queryClient.setQueryData<string[]>(
                 MovieCollectionKeys.byMovie(movieId),
-                [...(previousMovieCollections ?? []), collectionId],
+                (current) => [
+                    ...(current ?? []).filter((id) => id !== collectionId),
+                    collectionId,
+                ],
             );
 
-            // Return snapshot so we can rollback in case of failure
             return { previousCollection, previousMovieCollections };
         },
         onError: (error, params, context) => {
@@ -101,11 +105,14 @@ export const useSaveMovieCollectionEntry = () => {
                 MovieCollectionKeys.collection(params.collectionId),
                 context.previousCollection,
             );
-
             queryClient.setQueryData<string[]>(
                 MovieCollectionKeys.byMovie(params.movieId),
                 context.previousMovieCollections,
             );
         },
+        onSettled: () =>
+            queryClient.invalidateQueries({
+                queryKey: MovieCollectionKeys.base,
+            }),
     });
 };

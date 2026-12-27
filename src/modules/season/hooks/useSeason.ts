@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useFramerateServices } from "@/hooks";
 
@@ -14,14 +14,11 @@ export const useSeason = (
 
     return useQuery({
         queryKey: SeasonKeys.details(showId, seasonNumber),
-        enabled: !!seasons && !!showId && seasonNumber !== undefined,
-        queryFn: ({ signal }) =>
-            // biome-ignore lint/style/noNonNullAssertion: userId is guaranteed to be defined by the enabled flag
-            seasons!.details(
-                // biome-ignore lint/style/noNonNullAssertion: userId is guaranteed to be defined by the enabled flag
-                { showId: showId!, seasonNumber: seasonNumber! },
-                { signal },
-            ),
+        queryFn:
+            showId !== undefined && seasonNumber !== undefined
+                ? ({ signal }) =>
+                      seasons.details({ showId, seasonNumber }, { signal })
+                : skipToken,
         placeholderData: (_previousData) =>
             findCachedSeasonSummary(queryClient, showId, seasonNumber),
     });

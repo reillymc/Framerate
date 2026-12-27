@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useFramerateServices } from "@/hooks";
 
@@ -11,10 +11,10 @@ export const useSeasonReview = (reviewId: string | undefined) => {
 
     return useQuery({
         queryKey: SeasonReviewKeys.details(reviewId),
-        enabled: !!seasonReviews && !!reviewId,
-        queryFn: ({ signal }) =>
-            // biome-ignore lint/style/noNonNullAssertion: reviewId is guaranteed to be defined by the enabled flag
-            seasonReviews!.findByReviewId({ reviewId: reviewId! }, { signal }),
+        queryFn: reviewId
+            ? ({ signal }) =>
+                  seasonReviews.findByReviewId({ reviewId }, { signal })
+            : skipToken,
         placeholderData: (_) =>
             queryClient
                 .getQueryData<SeasonReview[]>(SeasonReviewKeys.base)

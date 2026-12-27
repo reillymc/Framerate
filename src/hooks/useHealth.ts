@@ -1,13 +1,12 @@
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 
 import { parseHost } from "@/helpers/host";
 import { useSession } from "@/modules/auth";
 
-export const useHealth = () => {
-    const { session, host, defaultHost } = useSession();
-
-    return useQuery({
-        queryKey: ["health"],
+const healthQueryOptions = (url: string, session: string | null) =>
+    queryOptions({
+        queryKey: ["health"] as const,
+        staleTime: 0,
         queryFn: async ({ signal }) => {
             const options = {
                 method: "GET",
@@ -20,8 +19,6 @@ export const useHealth = () => {
                 signal,
             };
 
-            const url = `${parseHost(host).value ?? defaultHost}/health`;
-
             const response = await fetch(url, options);
 
             if (!response.ok) {
@@ -33,4 +30,10 @@ export const useHealth = () => {
             return version ?? null;
         },
     });
+
+export const useHealth = () => {
+    const { session, host, defaultHost } = useSession();
+    const url = `${parseHost(host).value ?? defaultHost}/health`;
+
+    return useQuery(healthQueryOptions(url, session));
 };

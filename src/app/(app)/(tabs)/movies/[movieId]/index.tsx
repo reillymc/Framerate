@@ -55,7 +55,7 @@ const Movie: FC = () => {
     const { data: movie } = useMovie(movieId);
     const { configuration } = useCurrentUserConfig();
     const { data: clientConfig } = useClientConfig();
-    const { data: reviews } = useMovieReviews({ movieId });
+    const { data: reviews } = useMovieReviews(movieId);
     const { data: watchlistEntry } = useMovieWatchlistEntry(movieId);
     const { mutate: deleteWatchlistEntry } = useDeleteMovieWatchlistEntry();
     const { mutate: saveWatchlistEntry } = useSaveMovieWatchlistEntry();

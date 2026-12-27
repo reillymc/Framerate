@@ -7,7 +7,7 @@ import type {
 } from "@/services";
 
 import type { ShowCollection } from "../models";
-import { ShowCollectionKeys } from "./keys";
+import { ShowCollectionKeys, ShowCollectionMutationScope } from "./keys";
 
 type Context = {
     previousCollections?: ShowCollection[];
@@ -23,27 +23,26 @@ export const useDeleteShowCollection = () => {
         ShowCollectionApiDeleteRequest,
         Context
     >({
-        // biome-ignore lint/style/noNonNullAssertion: service should never be called without authentication
-        mutationFn: (params) => showCollections!._delete(params),
-        onSuccess: (_response) =>
-            queryClient.invalidateQueries({
+        scope: ShowCollectionMutationScope,
+        mutationFn: (params) => showCollections._delete(params),
+        onMutate: async ({ collectionId }) => {
+            await queryClient.cancelQueries({
                 queryKey: ShowCollectionKeys.base,
-            }),
-        onMutate: ({ collectionId }) => {
-            // Snapshot the previous value
+            });
+
             const previousCollections = queryClient.getQueryData<
                 ShowCollection[]
             >(ShowCollectionKeys.base);
 
-            // Optimistically update to the new value
             queryClient.setQueryData<ShowCollection[]>(
                 ShowCollectionKeys.base,
-                previousCollections?.filter(
-                    (collection) => collection.collectionId !== collectionId,
-                ),
+                (current) =>
+                    current?.filter(
+                        (collection) =>
+                            collection.collectionId !== collectionId,
+                    ),
             );
 
-            // Return snapshot so we can rollback in case of failure
             return { previousCollections };
         },
         onError: (error, _, context) => {
@@ -55,5 +54,9 @@ export const useDeleteShowCollection = () => {
                 context.previousCollections,
             );
         },
+        onSettled: () =>
+            queryClient.invalidateQueries({
+                queryKey: ShowCollectionKeys.base,
+            }),
     });
 };

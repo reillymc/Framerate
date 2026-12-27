@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { useFramerateServices } from "@/hooks";
-import { useSession } from "@/modules/auth";
 import type {
     BuildSaveRequest,
     ShowCollectionApiCreateRequest,
@@ -9,7 +8,7 @@ import type {
 } from "@/services";
 
 import type { ShowCollection } from "../models";
-import { ShowCollectionKeys } from "./keys";
+import { ShowCollectionKeys, ShowCollectionMutationScope } from "./keys";
 
 type Context = {
     previousCollections?: ShowCollection[];
@@ -28,7 +27,6 @@ type ShowCollectionSaveRequest = BuildSaveRequest<
 export const useSaveShowCollection = () => {
     const queryClient = useQueryClient();
     const { showCollections } = useFramerateServices();
-    const { userId = "" } = useSession();
 
     return useMutation<
         ShowCollection | null,
@@ -36,87 +34,71 @@ export const useSaveShowCollection = () => {
         ShowCollectionSaveRequest,
         Context
     >({
+        scope: ShowCollectionMutationScope,
         mutationFn: ({ collectionId, ...collection }) =>
             collectionId
-                ? // biome-ignore lint/style/noNonNullAssertion: service should never be called without authentication
-                  showCollections!.update({
+                ? showCollections.update({
                       collectionId,
                       updatedCollection: collection,
                   })
-                : // biome-ignore lint/style/noNonNullAssertion: service should never be called without authentication
-                  showCollections!.create({ newShowCollection: collection }),
-        onSuccess: (_response) =>
-            queryClient.invalidateQueries({
-                queryKey: ShowCollectionKeys.base,
-            }),
-        onMutate: (params) => {
-            // Snapshot the previous value
+                : showCollections.create({ newShowCollection: collection }),
+        onMutate: async ({ collectionId, ...collection }) => {
+            if (!collectionId) return {};
+
+            await Promise.all([
+                queryClient.cancelQueries({
+                    queryKey: ShowCollectionKeys.base,
+                }),
+                queryClient.cancelQueries({
+                    queryKey: ShowCollectionKeys.collection(collectionId),
+                }),
+            ]);
+
             const previousCollections = queryClient.getQueryData<
                 ShowCollection[]
             >(ShowCollectionKeys.base);
-
             const previousCollection = queryClient.getQueryData<ShowCollection>(
-                ShowCollectionKeys.collection(params.collectionId),
+                ShowCollectionKeys.collection(collectionId),
             );
 
-            // Optimistically update to the new value
-            if (previousCollection) {
-                queryClient.setQueryData<ShowCollection>(
-                    ShowCollectionKeys.collection(params.collectionId),
-                    { ...previousCollection, ...params },
-                );
+            queryClient.setQueryData<ShowCollection>(
+                ShowCollectionKeys.collection(collectionId),
+                (current) =>
+                    current ? { ...current, ...collection } : current,
+            );
+            queryClient.setQueryData<ShowCollection[]>(
+                ShowCollectionKeys.base,
+                (current) =>
+                    current?.map((existing) =>
+                        existing.collectionId === collectionId
+                            ? { ...existing, ...collection }
+                            : existing,
+                    ),
+            );
 
-                queryClient.setQueryData<ShowCollection[]>(
-                    ShowCollectionKeys.base,
-                    previousCollections
-                        ? previousCollections.map((collection) => {
-                              if (
-                                  collection.collectionId ===
-                                  params.collectionId
-                              ) {
-                                  return { ...previousCollection, ...params };
-                              }
-                              return collection;
-                          })
-                        : [{ ...previousCollection, ...params }],
-                );
-            } else {
-                queryClient.setQueryData<ShowCollection[]>(
-                    ShowCollectionKeys.base,
-                    previousCollections
-                        ? previousCollections.map((collection) => {
-                              if (
-                                  collection.collectionId ===
-                                  params.collectionId
-                              ) {
-                                  return {
-                                      collectionId: "",
-                                      userId,
-                                      ...params,
-                                  };
-                              }
-                              return collection;
-                          })
-                        : [{ collectionId: "", userId, ...params }],
-                );
-            }
-
-            // Return snapshot so we can rollback in case of failure
             return { previousCollections, previousCollection };
         },
         onError: (error, params, context) => {
             console.warn(error);
             if (!context) return;
 
-            queryClient.setQueryData<ShowCollection[]>(
-                ShowCollectionKeys.base,
-                context.previousCollections,
-            );
+            const { collectionId } = params;
+            if (!collectionId) return;
 
+            if (context.previousCollections) {
+                queryClient.setQueryData<ShowCollection[]>(
+                    ShowCollectionKeys.base,
+                    context.previousCollections,
+                );
+            }
             queryClient.setQueryData<ShowCollection>(
-                ShowCollectionKeys.collection(params.collectionId),
+                ShowCollectionKeys.collection(collectionId),
                 context.previousCollection,
             );
         },
+        onSettled: () =>
+            queryClient.invalidateQueries({
+                queryKey: ShowCollectionKeys.base,
+            }),
     });
 };

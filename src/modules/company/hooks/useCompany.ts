@@ -9,8 +9,6 @@ export const useCompany = () => {
 
     return useQuery({
         queryKey: CompanyKeys.list(),
-        enabled: !!company,
-        // biome-ignore lint/style/noNonNullAssertion: variables guaranteed to be defined by the enabled flag
-        queryFn: ({ signal }) => company!.findAll({ signal }),
+        queryFn: ({ signal }) => company.findAll({ signal }),
     });
 };

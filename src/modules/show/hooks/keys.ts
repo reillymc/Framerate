@@ -1,7 +1,10 @@
 const baseKey = "shows";
+
 export const ShowKeys = {
-    details: (showId: number | undefined) => [baseKey, "details", showId],
-    popular: () => [baseKey, "popular"],
-    searchBase: () => [baseKey, "search"],
-    search: (query: string) => [baseKey, "search", query],
-};
+    base: [baseKey] as const,
+    details: (showId: number | undefined) =>
+        [baseKey, "details", showId] as const,
+    popular: () => [baseKey, "popular"] as const,
+    searchBase: () => [baseKey, "search"] as const,
+    search: (query: string) => [baseKey, "search", query] as const,
+} as const;

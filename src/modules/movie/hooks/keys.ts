@@ -1,7 +1,10 @@
 const baseKey = "movies";
+
 export const MovieKeys = {
-    details: (movieId: number | undefined) => [baseKey, "details", movieId],
-    popular: () => [baseKey, "popular"],
-    searchBase: () => [baseKey, "search"],
-    search: (query: string) => [baseKey, "search", query],
-};
+    base: [baseKey] as const,
+    details: (movieId: number | undefined) =>
+        [baseKey, "details", movieId] as const,
+    popular: () => [baseKey, "popular"] as const,
+    searchBase: () => [baseKey, "search"] as const,
+    search: (query: string) => [baseKey, "search", query] as const,
+} as const;

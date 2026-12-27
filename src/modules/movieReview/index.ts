@@ -10,5 +10,6 @@
 export {
     useMovieReview,
     useMovieReviews,
+    useMoviesReviews,
     useSaveMovieReview,
 } from "./hooks";

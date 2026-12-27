@@ -49,7 +49,7 @@ const Show: FC = () => {
     const { data: show } = useShow(showId);
     const { configuration } = useCurrentUserConfig();
     const { data: clientConfig } = useClientConfig();
-    const { data: reviews, refetch } = useShowReviews({ showId });
+    const { data: reviews, refetch } = useShowReviews(showId);
     const { data: watchlistEntry } = useShowWatchlistEntry(showId);
     const { mutate: deleteWatchlistEntry } = useDeleteShowWatchlistEntry();
     const { mutate: saveWatchlistEntry } = useSaveShowWatchlistEntry();

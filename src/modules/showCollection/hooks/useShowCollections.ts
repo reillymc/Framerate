@@ -9,8 +9,6 @@ export const useShowCollections = () => {
 
     return useQuery({
         queryKey: ShowCollectionKeys.base,
-        enabled: !!showCollections,
-        // biome-ignore lint/style/noNonNullAssertion: variables guaranteed to be defined by the enabled flag
-        queryFn: ({ signal }) => showCollections!.findAll({ signal }),
+        queryFn: ({ signal }) => showCollections.findAll({ signal }),
     });
 };

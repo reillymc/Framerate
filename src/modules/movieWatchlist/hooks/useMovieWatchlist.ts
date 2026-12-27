@@ -9,8 +9,6 @@ export const useMovieWatchlist = () => {
 
     return useQuery({
         queryKey: MovieWatchlistKeys.base,
-        enabled: !!movieWatchlist,
-        // biome-ignore lint/style/noNonNullAssertion: service should never be called without authentication
-        queryFn: ({ signal }) => movieWatchlist!.find({ signal }),
+        queryFn: ({ signal }) => movieWatchlist.find({ signal }),
     });
 };

@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useFramerateServices } from "@/hooks";
 
@@ -11,10 +11,9 @@ export const useShowCollection = (collectionId: string | undefined) => {
 
     return useQuery({
         queryKey: ShowCollectionKeys.collection(collectionId),
-        enabled: !!showCollections && !!collectionId,
-        queryFn: ({ signal }) =>
-            // biome-ignore lint/style/noNonNullAssertion: variables guaranteed to be defined by the enabled flag
-            showCollections!.find({ collectionId: collectionId! }, { signal }),
+        queryFn: collectionId
+            ? ({ signal }) => showCollections.find({ collectionId }, { signal })
+            : skipToken,
         placeholderData: (_) =>
             queryClient
                 .getQueryData<ShowCollection[]>(ShowCollectionKeys.base)

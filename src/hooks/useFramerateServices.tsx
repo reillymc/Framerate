@@ -1,4 +1,4 @@
-import { createContext, useContext } from "react";
+import { createContext, use } from "react";
 
 import type {
     AdministrationApiInterface,
@@ -33,6 +33,19 @@ export type ServiceContextType = {
     showWatchlist: ShowWatchlistApiInterface;
     users: UserApiInterface;
 };
-export const ServiceContext = createContext<Partial<ServiceContextType>>({});
 
-export const useFramerateServices = () => useContext(ServiceContext);
+export const ServiceContext = createContext<ServiceContextType | undefined>(
+    undefined,
+);
+
+export const useFramerateServices = () => {
+    const services = use(ServiceContext);
+
+    if (!services) {
+        throw new Error(
+            "useFramerateServices must be used within ServiceProvider",
+        );
+    }
+
+    return services;
+};

@@ -7,7 +7,7 @@ import type {
 } from "@/services";
 
 import type { MovieWatchlist, MovieWatchlistEntry } from "../models";
-import { MovieWatchlistKeys } from "./keys";
+import { MovieWatchlistKeys, MovieWatchlistMutationScope } from "./keys";
 
 type Context = {
     previousWatchlist?: MovieWatchlist;
@@ -24,38 +24,40 @@ export const useDeleteMovieWatchlistEntry = () => {
         MovieWatchlistApiDeleteEntryRequest,
         Context
     >({
-        // biome-ignore lint/style/noNonNullAssertion: service should never be called without authentication
-        mutationFn: (params) => movieWatchlist!.deleteEntry(params),
-        onSuccess: (_response) =>
-            queryClient.invalidateQueries({
-                queryKey: MovieWatchlistKeys.base,
-            }),
-        onMutate: ({ movieId }) => {
-            // Snapshot the previous value
+        scope: MovieWatchlistMutationScope,
+        mutationFn: (params) => movieWatchlist.deleteEntry(params),
+        onMutate: async ({ movieId }) => {
+            await Promise.all([
+                queryClient.cancelQueries({
+                    queryKey: MovieWatchlistKeys.base,
+                }),
+                queryClient.cancelQueries({
+                    queryKey: MovieWatchlistKeys.entry(movieId),
+                }),
+            ]);
+
             const previousWatchlist = queryClient.getQueryData<MovieWatchlist>(
                 MovieWatchlistKeys.base,
             );
-
             const previousEntry = queryClient.getQueryData<MovieWatchlistEntry>(
                 MovieWatchlistKeys.entry(movieId),
             );
 
-            // Optimistically delete the entry
-            if (previousWatchlist?.entries) {
-                queryClient.setQueryData<MovieWatchlist>(
-                    MovieWatchlistKeys.base,
-                    {
-                        ...previousWatchlist,
-                        entries: previousWatchlist.entries.filter(
+            queryClient.setQueryData<MovieWatchlist>(
+                MovieWatchlistKeys.base,
+                (current) =>
+                    current && {
+                        ...current,
+                        entries: current.entries?.filter(
                             (movie) => movie.movieId !== movieId,
                         ),
                     },
-                );
-            }
+            );
+            queryClient.setQueryData<MovieWatchlistEntry | null>(
+                MovieWatchlistKeys.entry(movieId),
+                null,
+            );
 
-            queryClient.setQueryData(MovieWatchlistKeys.entry(movieId), null);
-
-            // Return snapshot so we can rollback in case of failure
             return { previousWatchlist, previousEntry };
         },
         onError: (error, params, context) => {
@@ -66,11 +68,14 @@ export const useDeleteMovieWatchlistEntry = () => {
                 MovieWatchlistKeys.base,
                 context.previousWatchlist,
             );
-
             queryClient.setQueryData<MovieWatchlistEntry>(
                 MovieWatchlistKeys.entry(params.movieId),
                 context.previousEntry,
             );
         },
+        onSettled: () =>
+            queryClient.invalidateQueries({
+                queryKey: MovieWatchlistKeys.base,
+            }),
     });
 };

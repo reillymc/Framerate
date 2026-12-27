@@ -1,6 +1,11 @@
 const baseKey = "users";
+
+export const UserMutationScope = { id: baseKey } as const;
+
 export const UserKeys = {
-    mutate: [baseKey],
-    list: () => [baseKey, "list"],
-    details: (userId: string | undefined) => [baseKey, "details", userId],
-};
+    base: [baseKey] as const,
+    mutate: [baseKey] as const,
+    list: () => [baseKey, "list"] as const,
+    details: (userId: string | undefined) =>
+        [baseKey, "details", userId] as const,
+} as const;
