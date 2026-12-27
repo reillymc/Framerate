@@ -51,6 +51,28 @@ const getMessageForStatus = (status: number, serverMessage?: string) => {
     return "Something went wrong. Please try again.";
 };
 
+export const getErrorSummary = (error: unknown) => {
+    if (isAbortError(error)) {
+        return "The request timed out. Please try again.";
+    }
+
+    const status = getErrorStatus(error);
+    const name =
+        error && typeof error === "object" && "name" in error
+            ? error.name
+            : undefined;
+
+    if (status === undefined) {
+        if (name === "FetchError" || error instanceof TypeError) {
+            return "Unable to connect to the server. Check your connection and try again.";
+        }
+
+        return "Something went wrong. Please try again.";
+    }
+
+    return getMessageForStatus(status);
+};
+
 const getServerMessage = async (error: unknown) => {
     if (!error || typeof error !== "object") return undefined;
 
@@ -78,26 +100,13 @@ const getServerMessage = async (error: unknown) => {
 };
 
 export const getErrorMessage = async (error: unknown) => {
-    if (isAbortError(error)) {
-        return "The request timed out. Please try again.";
-    }
-
+    const summary = getErrorSummary(error);
     const status = getErrorStatus(error);
-    const name =
-        error && typeof error === "object" && "name" in error
-            ? error.name
-            : undefined;
 
-    if (status === undefined) {
-        if (name === "FetchError" || error instanceof TypeError) {
-            return "Unable to connect to the server. Check your connection and try again.";
-        }
+    if (status === undefined || status >= 500) return summary;
 
-        return "Something went wrong. Please try again.";
-    }
-
-    const serverMessage =
-        status < 500 ? await getServerMessage(error) : undefined;
+    const serverMessage = await getServerMessage(error);
+    if (!serverMessage) return summary;
 
     return getMessageForStatus(status, serverMessage);
 };

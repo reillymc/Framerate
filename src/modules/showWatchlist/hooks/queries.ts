@@ -22,5 +22,7 @@ export const showWatchlistQueries = {
                     : ({ signal }) =>
                           showWatchlist.findEntry({ showId }, { signal }),
             retry: false,
+            // Missing entries are a normal result.
+            throwOnError: false,
         }),
 };

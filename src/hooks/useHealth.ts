@@ -9,6 +9,7 @@ const healthQueries = {
         queryOptions({
             queryKey: ["health"] as const,
             staleTime: 0,
+            throwOnError: false,
             queryFn: async ({ signal }) => {
                 const options = {
                     method: "GET",

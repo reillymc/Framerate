@@ -37,6 +37,9 @@ const queryClientConfig = {
             staleTime: 1000 * 60 * 15,
             gcTime: QUERY_CACHE_MAX_AGE_MS,
             retry: shouldRetryQuery,
+            throwOnError: (error, query) =>
+                getErrorStatus(error) !== 401 &&
+                query.state.data === undefined,
         },
     },
 } satisfies QueryClientConfig;

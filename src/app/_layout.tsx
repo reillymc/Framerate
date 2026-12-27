@@ -15,6 +15,7 @@ import {
     focusManager,
     onlineManager,
     type QueryClient,
+    QueryErrorResetBoundary,
     useIsRestoring,
     useQueryClient,
 } from "@tanstack/react-query";
@@ -25,7 +26,11 @@ import {
 } from "expo-router/react-navigation";
 import { Stack } from "expo-router/stack";
 
-import { ServiceProvider, ToastProvider } from "@/components";
+import {
+    RouteErrorBoundary,
+    ServiceProvider,
+    ToastProvider,
+} from "@/components";
 import { useColorScheme } from "@/hooks";
 import { useAppFonts } from "@/hooks/useAppFonts";
 import { SessionProvider, useSession } from "@/modules/auth";
@@ -42,6 +47,12 @@ import {
 
 import appConfig from "../../app.json" with { type: "json" };
 import { Dosis } from "../../assets/fonts/fonts.json" with { type: "json" };
+
+// biome-ignore lint/style/useComponentExportOnlyModules: Expo Router configuration export
+// biome-ignore lint/style/useNamingConvention: Expo Router reserved export name
+export const unstable_settings = {
+    screenErrorBoundary: RouteErrorBoundary,
+};
 
 setOptions({
     duration: 250,
@@ -89,12 +100,14 @@ const PersistedRoot: FC<{
                 },
             }}
         >
-            <ServiceProvider>
-                <RootNavigator
-                    colorScheme={colorScheme}
-                    fontsLoaded={fontsLoaded}
-                />
-            </ServiceProvider>
+            <QueryErrorResetBoundary>
+                <ServiceProvider>
+                    <RootNavigator
+                        colorScheme={colorScheme}
+                        fontsLoaded={fontsLoaded}
+                    />
+                </ServiceProvider>
+            </QueryErrorResetBoundary>
             {__DEV__ && <QueryDevTools />}
         </PersistQueryClientProvider>
     );

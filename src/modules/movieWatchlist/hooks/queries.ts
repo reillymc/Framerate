@@ -22,5 +22,7 @@ export const movieWatchlistQueries = {
                     : ({ signal }) =>
                           movieWatchlist.findEntry({ movieId }, { signal }),
             retry: false,
+            // Missing entries are a normal result.
+            throwOnError: false,
         }),
 };

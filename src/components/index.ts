@@ -16,6 +16,7 @@ export { Poster } from "./poster";
 export { PosterCard } from "./posterCard";
 export { RecentSearchList } from "./recentSearchList";
 export { ResponsiveFlatList } from "./responsiveFlatList";
+export { RouteErrorBoundary } from "./routeErrorBoundary";
 export { ScreenLayout } from "./screenLayout";
 export { Section, SectionContent } from "./section";
 export { SegmentedControl } from "./segmentedControl";
