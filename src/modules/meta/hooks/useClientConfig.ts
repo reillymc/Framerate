@@ -9,9 +9,7 @@ export const useClientConfig = () => {
 
     return useQuery({
         queryKey: MetaKeys.clientConfig,
-        enabled: !!meta,
-        // biome-ignore lint/style/noNonNullAssertion: userId is guaranteed to be defined by the enabled flag
-        queryFn: ({ signal }) => meta!.getClientConfig({ signal }),
-        staleTime: 1000 * 60 * 60 * 7,
+        queryFn: ({ signal }) => meta.getClientConfig({ signal }),
+        staleTime: 1000 * 60 * 60 * 24,
     });
 };

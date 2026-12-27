@@ -28,7 +28,8 @@ const RegisterScreen: FC = () => {
         email: string;
     }>();
 
-    const { register, error, isSigningIn, clearError, host } = useSession();
+    const { register, error, isUpdatingSession, clearError, host } =
+        useSession();
 
     const styles = useStyles(createStyles);
 
@@ -60,13 +61,13 @@ const RegisterScreen: FC = () => {
     };
 
     useEffect(() => {
-        if (isSigningIn) {
+        if (isUpdatingSession) {
             clearError();
             return;
         }
 
         setPassword("");
-    }, [isSigningIn, clearError]);
+    }, [isUpdatingSession, clearError]);
 
     return (
         <ScreenLayout

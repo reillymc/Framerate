@@ -1,6 +1,6 @@
 import type { FC, PropsWithChildren } from "react";
 
-import { parseHost } from "@/helpers/host";
+import { resolveBaseUrl } from "@/helpers/host";
 import { ServiceContext, type ServiceContextType } from "@/hooks";
 import { useSession } from "@/modules/auth";
 
@@ -25,8 +25,6 @@ import {
     UserApi,
 } from "../services";
 
-const BASE_URL = process.env.EXPO_PUBLIC_BASE_URL;
-
 export const ServiceProvider: FC<PropsWithChildren> = ({ children }) => {
     const { session, host, signOut } = useSession();
 
@@ -41,7 +39,7 @@ export const ServiceProvider: FC<PropsWithChildren> = ({ children }) => {
 
     const serviceConfiguration = new Configuration({
         accessToken: session || undefined,
-        basePath: parseHost(host).value ?? BASE_URL,
+        basePath: resolveBaseUrl(host),
         middleware: [
             LoggerMiddleware,
             SignalMiddleware,

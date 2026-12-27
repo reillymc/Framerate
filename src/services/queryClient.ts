@@ -1,32 +1,63 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
-import { QueryClient } from "@tanstack/react-query";
+import { type QueryClientConfig, QueryClient } from "@tanstack/react-query";
 
-import { version } from "../../package.json";
+const CACHE_KEY = "FRAMERATE-QUERY-CACHE";
+export const QUERY_CACHE_MAX_AGE_MS = 1000 * 60 * 60 * 24; // 24 hours
+const MAX_QUERY_RETRIES = 2;
 
-export const queryClient = new QueryClient({
+type ErrorWithResponse = {
+    response?: {
+        status?: number;
+    };
+};
+
+const getHttpStatus = (error: unknown) => {
+    if (!error || typeof error !== "object") return undefined;
+
+    const { response } = error as ErrorWithResponse;
+    return typeof response?.status === "number" ? response.status : undefined;
+};
+
+const isAbortError = (error: unknown) =>
+    typeof error === "object" &&
+    error !== null &&
+    "name" in error &&
+    error.name === "AbortError";
+
+/**
+ * Retries transient network and server failures, but not ordinary client
+ * errors or cancelled requests.
+ */
+const shouldRetryQuery = (failureCount: number, error: unknown) => {
+    if (failureCount >= MAX_QUERY_RETRIES || isAbortError(error)) return false;
+
+    const status = getHttpStatus(error);
+    if (status === undefined || status === 408 || status === 429) return true;
+
+    return status >= 500;
+};
+
+const queryClientConfig = {
     defaultOptions: {
         queries: {
             staleTime: 1000 * 60 * 15,
-            gcTime: 1000 * 60 * 60 * 24, // 24 hours
-            refetchOnMount: true,
-            refetchOnWindowFocus: false,
-            refetchOnReconnect: false,
+            gcTime: QUERY_CACHE_MAX_AGE_MS,
+            retry: shouldRetryQuery,
         },
     },
-});
+} satisfies QueryClientConfig;
+
+export const queryClient = new QueryClient(queryClientConfig);
 
 export const persister = createAsyncStoragePersister({
     storage: AsyncStorage,
-    // Clear cache when app version is updated (avoid cache causing issues when breaking changes are introduced)
-    key: `FRAMERATE-${version}-RQ-CACHE`,
+    key: CACHE_KEY,
     throttleTime: 3000,
 });
 
 /**
- * Clears both the in-memory cache and the persisted cache. This is important
- * when signing out, deleting an account, switching hosts, or receiving a 401 so
- * that one user's data is never visible to the next.
+ * Clears the active in-memory cache and its persisted counterpart.
  */
 export const clearQueryCache = async () => {
     queryClient.clear();

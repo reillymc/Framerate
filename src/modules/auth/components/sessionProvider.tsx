@@ -1,7 +1,6 @@
 import { type FC, type PropsWithChildren, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 
-import { parseHost } from "@/helpers/host";
+import { DEFAULT_BASE_URL, parseHost, resolveBaseUrl } from "@/helpers/host";
 import {
     AuthenticationApi,
     type AuthUser,
@@ -16,8 +15,6 @@ import { clearQueryCache } from "@/services/queryClient";
 import { SessionContext } from "../context";
 import { useAuthStorage } from "../hooks";
 
-const BASE_URL = process.env.EXPO_PUBLIC_BASE_URL;
-
 export const SessionProvider: FC<PropsWithChildren> = ({ children }) => {
     const {
         host,
@@ -28,8 +25,6 @@ export const SessionProvider: FC<PropsWithChildren> = ({ children }) => {
         setCredentials: setStoredCredentials,
         clearCredentials,
     } = useAuthStorage();
-
-    const queryClient = useQueryClient();
 
     const [error, setError] = useState<string>();
     const [loading, setLoading] = useState(false);
@@ -52,7 +47,7 @@ export const SessionProvider: FC<PropsWithChildren> = ({ children }) => {
         },
     };
 
-    const basePath = parseHost(host).value ?? BASE_URL;
+    const basePath = resolveBaseUrl(host);
 
     const authenticationService = new AuthenticationApi(
         new Configuration({
@@ -61,13 +56,17 @@ export const SessionProvider: FC<PropsWithChildren> = ({ children }) => {
         }),
     );
 
-    const clearLocalSession = () => {
-        clearCredentials();
-        setError(undefined);
+    const clearCache = async () => {
+        try {
+            await clearQueryCache();
+        } catch (error) {
+            console.warn("Unable to clear persisted query cache:", error);
+        }
     };
 
-    const setCredentials = (token: string, nextUserId: string) => {
-        setStoredCredentials(token, nextUserId);
+    const applyCredentials = async (token: string, nextUserId: string) => {
+        await clearCache();
+        await setStoredCredentials(token, nextUserId);
         setError(undefined);
     };
 
@@ -75,11 +74,10 @@ export const SessionProvider: FC<PropsWithChildren> = ({ children }) => {
         setLoading(true);
         return authenticationService
             .login({ authUser })
-            .then((response) => {
+            .then(async (response) => {
                 if (!response) return;
 
-                queryClient.clear();
-                setCredentials(response.token, response.userId);
+                await applyCredentials(response.token, response.userId);
             })
             .catch(() => null)
             .finally(() => {
@@ -91,11 +89,10 @@ export const SessionProvider: FC<PropsWithChildren> = ({ children }) => {
         setLoading(true);
         return authenticationService
             .register({ registeringUser })
-            .then((response) => {
+            .then(async (response) => {
                 if (!response) return;
 
-                queryClient.clear();
-                setCredentials(response.token, response.userId);
+                await applyCredentials(response.token, response.userId);
             })
             .catch(() => null)
             .finally(() => {
@@ -103,22 +100,37 @@ export const SessionProvider: FC<PropsWithChildren> = ({ children }) => {
             });
     };
 
+    const runSessionUpdate = async (
+        update: () => Promise<void>,
+        failureMessage: string,
+    ) => {
+        setLoading(true);
+        setError(undefined);
+
+        try {
+            await clearCache();
+            await update();
+        } catch (error) {
+            console.error(failureMessage, error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     const signOut = () => {
-        clearLocalSession();
-        void clearQueryCache();
+        void runSessionUpdate(clearCredentials, "Unable to complete sign out:");
     };
 
     const setHost = (nextHost: string) => {
         const parsed = parseHost(nextHost);
+        const nextValue = parsed.value;
 
-        if (parsed.error) return;
+        if (parsed.error || !nextValue || nextValue === host) return;
 
-        setStoredHost(parsed.value);
-
-        if (parsed.value !== host) {
-            clearLocalSession();
-            void clearQueryCache();
-        }
+        void runSessionUpdate(
+            () => setStoredHost(nextValue),
+            "Unable to update server host:",
+        );
     };
 
     const clearError = () => {
@@ -127,12 +139,12 @@ export const SessionProvider: FC<PropsWithChildren> = ({ children }) => {
 
     const value = {
         host,
-        defaultHost: BASE_URL,
+        defaultHost: DEFAULT_BASE_URL,
         session,
         userId: userId ?? undefined,
         error,
         isLoading: isLoadingStorage,
-        isSigningIn: loading,
+        isUpdatingSession: loading,
         signIn,
         register,
         signOut,

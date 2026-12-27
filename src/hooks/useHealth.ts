@@ -1,6 +1,6 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
 
-import { parseHost } from "@/helpers/host";
+import { resolveBaseUrl } from "@/helpers/host";
 import { useSession } from "@/modules/auth";
 
 const healthQueryOptions = (url: string, session: string | null) =>
@@ -32,8 +32,8 @@ const healthQueryOptions = (url: string, session: string | null) =>
     });
 
 export const useHealth = () => {
-    const { session, host, defaultHost } = useSession();
-    const url = `${parseHost(host).value ?? defaultHost}/health`;
+    const { session, host } = useSession();
+    const url = `${resolveBaseUrl(host) ?? ""}/health`;
 
     return useQuery(healthQueryOptions(url, session));
 };

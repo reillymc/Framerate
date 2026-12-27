@@ -9,7 +9,6 @@ import { Icon } from "@reillymc/react-native-components/icons";
 import { ContextMenu } from "@reillymc/react-native-components/overlays";
 import { usePalette } from "@reillymc/react-native-components/theme";
 import { Text } from "@reillymc/react-native-components/typography";
-import { useQueryClient } from "@tanstack/react-query";
 
 import {
     CollapsiblePanel,
@@ -35,6 +34,7 @@ import {
     useSaveUser,
     useUser,
 } from "@/modules/user";
+import { clearQueryCache } from "@/services/queryClient";
 import { defineStyles, useStyles } from "@/theme";
 
 import { expo } from "../../../app.json" with { type: "json" };
@@ -44,8 +44,6 @@ const Profile: FC = () => {
     const styles = useStyles(createStyles);
     const palette = usePalette();
     const { signOut } = useSession();
-
-    const queryClient = useQueryClient();
 
     const { userId } = useSession();
     const { data: serverVersion } = useHealth();
@@ -421,7 +419,7 @@ const Profile: FC = () => {
                         />
                         <Action
                             label="Clear cache"
-                            onPress={() => queryClient.clear()}
+                            onPress={() => void clearQueryCache()}
                         />
                         <Text variant="caption">
                             Client: {expo.version} / Server: {serverVersion}

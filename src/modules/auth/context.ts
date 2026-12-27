@@ -13,7 +13,7 @@ export const SessionContext = createContext<{
     session: string | null;
     userId: string | undefined;
     isLoading: boolean;
-    isSigningIn: boolean;
+    isUpdatingSession: boolean;
     error: string | undefined;
 }>({
     signIn: () => null,
@@ -26,6 +26,6 @@ export const SessionContext = createContext<{
     session: null,
     userId: undefined,
     isLoading: false,
-    isSigningIn: false,
+    isUpdatingSession: false,
     error: undefined,
 });

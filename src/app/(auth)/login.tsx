@@ -26,7 +26,7 @@ import { defineStyles, useStyles } from "@/theme";
 
 const LoginScreen: FC = () => {
     const router = useRouter();
-    const { signIn, error, host, clearError, isLoading, isSigningIn } =
+    const { signIn, error, host, clearError, isLoading, isUpdatingSession } =
         useSession();
 
     const styles = useStyles(createStyles);
@@ -50,13 +50,13 @@ const LoginScreen: FC = () => {
     };
 
     useEffect(() => {
-        if (isSigningIn) {
+        if (isUpdatingSession) {
             clearError();
             return;
         }
 
         setPassword("");
-    }, [isSigningIn, clearError]);
+    }, [isUpdatingSession, clearError]);
 
     return (
         <ScreenLayout
@@ -105,7 +105,7 @@ const LoginScreen: FC = () => {
                             clearButtonMode="while-editing"
                             submitBehavior="submit"
                             maxLength={40}
-                            disabled={isSigningIn}
+                            disabled={isUpdatingSession}
                             value={email}
                             onChangeText={setEmail}
                             onFocus={handleHideLogo}
@@ -119,7 +119,7 @@ const LoginScreen: FC = () => {
                             clearButtonMode="while-editing"
                             maxLength={40}
                             secureTextEntry
-                            disabled={isSigningIn}
+                            disabled={isUpdatingSession}
                             value={password}
                             onFocus={handleHideLogo}
                             onBlur={() => setHideLogo(false)}
@@ -132,7 +132,9 @@ const LoginScreen: FC = () => {
                             onPress={handleLogin}
                             style={styles.confirmButton}
                             disabled={
-                                !(email && password) || isLoading || isSigningIn
+                                !(email && password) ||
+                                isLoading ||
+                                isUpdatingSession
                             }
                         />
                         <View style={styles.signUpContainer}>

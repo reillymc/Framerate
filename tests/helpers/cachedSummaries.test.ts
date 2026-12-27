@@ -55,7 +55,7 @@ describe("cached media summary helpers", () => {
                 reviewId: "review-3",
                 userId: "user-1",
             };
-            queryClient.setQueryData(MovieReviewKeys.list({ movieId: 3 }), {
+            queryClient.setQueryData(MovieReviewKeys.byMovie(3), {
                 pages: [[review]],
                 pageParams: [1],
             });
@@ -154,7 +154,7 @@ describe("cached media summary helpers", () => {
                 reviewId: "review-3",
                 userId: "user-1",
             };
-            queryClient.setQueryData(ShowReviewKeys.list({ showId: 3 }), {
+            queryClient.setQueryData(ShowReviewKeys.byShow(3), {
                 pages: [[review]],
                 pageParams: [1],
             });

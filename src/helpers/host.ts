@@ -1,3 +1,5 @@
+export const DEFAULT_BASE_URL = process.env.EXPO_PUBLIC_BASE_URL;
+
 export type ParsedHost = {
     value: string | null;
     error?: string;
@@ -48,6 +50,9 @@ export const parseHost = (input: string | null | undefined): ParsedHost => {
         isInsecure: url.protocol === "http:" && !isLocalHost(url.hostname),
     };
 };
+
+export const resolveBaseUrl = (host: string | null | undefined) =>
+    parseHost(host).value ?? DEFAULT_BASE_URL;
 
 const isLocalHost = (hostname: string) =>
     hostname === "localhost" ||

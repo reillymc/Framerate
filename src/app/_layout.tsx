@@ -1,7 +1,7 @@
 import "react-native-reanimated";
 
 import { type FC, StrictMode, useEffect } from "react";
-import { useWindowDimensions } from "react-native";
+import { AppState, Platform, useWindowDimensions } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import {
     hideAsync,
@@ -11,7 +11,13 @@ import {
 import { StatusBar } from "expo-status-bar";
 import NetInfo from "@react-native-community/netinfo";
 import { usePalette } from "@reillymc/react-native-components/theme";
-import { onlineManager } from "@tanstack/react-query";
+import {
+    focusManager,
+    onlineManager,
+    type QueryClient,
+    useIsRestoring,
+    useQueryClient,
+} from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import {
     type Theme as RnTheme,
@@ -23,13 +29,18 @@ import { ServiceProvider } from "@/components";
 import { useColorScheme } from "@/hooks";
 import { useAppFonts } from "@/hooks/useAppFonts";
 import { SessionProvider, useSession } from "@/modules/auth";
-import { persister, queryClient } from "@/services/queryClient";
+import {
+    persister,
+    QUERY_CACHE_MAX_AGE_MS,
+    queryClient,
+} from "@/services/queryClient";
 import {
     AppThemeProvider,
     createAppPaletteOverrides,
     createAppThemeOverrides,
 } from "@/theme";
 
+import appConfig from "../../app.json" with { type: "json" };
 import { Dosis } from "../../assets/fonts/fonts.json" with { type: "json" };
 
 setOptions({
@@ -41,7 +52,7 @@ preventAutoHideAsync().catch(() => {
     // Splash screen control is not available in every environment (for example web).
 });
 
-let DevToolsBubble: FC<{ queryClient: typeof queryClient }> | undefined;
+let DevToolsBubble: FC<{ queryClient: QueryClient }> | undefined;
 if (__DEV__) {
     try {
         DevToolsBubble =
@@ -51,12 +62,51 @@ if (__DEV__) {
     }
 }
 
+const QueryDevTools: FC = () => {
+    const queryClient = useQueryClient();
+    return DevToolsBubble ? <DevToolsBubble queryClient={queryClient} /> : null;
+};
+
+const PersistedRoot: FC<{
+    colorScheme: "light" | "dark";
+    fontsLoaded: boolean;
+}> = ({ colorScheme, fontsLoaded }) => {
+    const { isLoading } = useSession();
+
+    if (isLoading) return null;
+
+    return (
+        <PersistQueryClientProvider
+            client={queryClient}
+            persistOptions={{
+                persister,
+                buster: appConfig.expo.version,
+                maxAge: QUERY_CACHE_MAX_AGE_MS,
+                // Paused mutations need registered defaults to survive a
+                // restart. Only query data is persisted for now.
+                dehydrateOptions: {
+                    shouldDehydrateMutation: () => false,
+                },
+            }}
+        >
+            <ServiceProvider>
+                <RootNavigator
+                    colorScheme={colorScheme}
+                    fontsLoaded={fontsLoaded}
+                />
+            </ServiceProvider>
+            {__DEV__ && <QueryDevTools />}
+        </PersistQueryClientProvider>
+    );
+};
+
 const RootNavigator: FC<{
     colorScheme: "light" | "dark";
     fontsLoaded: boolean;
 }> = ({ colorScheme, fontsLoaded }) => {
     const palette = usePalette();
     const { session, userId, isLoading } = useSession();
+    const isRestoring = useIsRestoring();
 
     const navigationTheme: RnTheme = {
         dark: colorScheme === "dark",
@@ -91,14 +141,14 @@ const RootNavigator: FC<{
     const isAuthenticated = Boolean(session && userId);
 
     useEffect(() => {
-        if (fontsLoaded && !isLoading) {
+        if (fontsLoaded && !isLoading && !isRestoring) {
             hideAsync().catch(() => {
                 // Splash screen control is not available in every environment.
             });
         }
-    }, [fontsLoaded, isLoading]);
+    }, [fontsLoaded, isLoading, isRestoring]);
 
-    if (!fontsLoaded || isLoading) {
+    if (!fontsLoaded || isLoading || isRestoring) {
         return null;
     }
 
@@ -134,10 +184,24 @@ export default function RootLayout() {
     const fontsLoaded = useAppFonts();
 
     useEffect(() => {
-        return NetInfo.addEventListener((state) => {
-            const status = !!state.isConnected;
-            onlineManager.setOnline(status);
+        return onlineManager.setEventListener((setOnline) =>
+            NetInfo.addEventListener((state) => {
+                setOnline(!!state.isConnected);
+            }),
+        );
+    }, []);
+
+    useEffect(() => {
+        if (Platform.OS === "web") return;
+
+        const subscription = AppState.addEventListener("change", (state) => {
+            focusManager.setFocused(state === "active");
         });
+
+        return () => {
+            subscription.remove();
+            focusManager.setFocused(undefined);
+        };
     }, []);
 
     const scheme = colorScheme === "dark" ? "dark" : "light";
@@ -149,29 +213,17 @@ export default function RootLayout() {
 
     return (
         <StrictMode>
-            <PersistQueryClientProvider
-                client={queryClient}
-                persistOptions={{ persister }}
-                onSuccess={() => queryClient.resumePausedMutations()}
-            >
-                <SessionProvider>
-                    <ServiceProvider>
-                        <AppThemeProvider
-                            palette={palette}
-                            theme={createAppThemeOverrides}
-                        >
-                            <RootNavigator
-                                colorScheme={scheme}
-                                fontsLoaded={fontsLoaded}
-                            />
-                        </AppThemeProvider>
-                    </ServiceProvider>
-                </SessionProvider>
-
-                {__DEV__ && DevToolsBubble && (
-                    <DevToolsBubble queryClient={queryClient} />
-                )}
-            </PersistQueryClientProvider>
+            <SessionProvider>
+                <AppThemeProvider
+                    palette={palette}
+                    theme={createAppThemeOverrides}
+                >
+                    <PersistedRoot
+                        colorScheme={scheme}
+                        fontsLoaded={fontsLoaded}
+                    />
+                </AppThemeProvider>
+            </SessionProvider>
         </StrictMode>
     );
 }

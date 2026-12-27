@@ -31,21 +31,26 @@ export const useAuthStorage = () => {
         };
     }, []);
 
-    const setHost = (nextHost: string | null) => {
-        setHostState(nextHost);
-        void writeHost(nextHost);
-    };
+    const setHost = async (nextHost: string | null) => {
+        await Promise.all([writeHost(nextHost), writeCredentials(null, null)]);
 
-    const setCredentials = (token: string, nextUserId: string) => {
-        setSessionState(token);
-        setUserIdState(nextUserId);
-        void writeCredentials(token, nextUserId);
-    };
-
-    const clearCredentials = () => {
         setSessionState(null);
         setUserIdState(null);
-        void writeCredentials(null, null);
+        setHostState(nextHost);
+    };
+
+    const setCredentials = async (token: string, nextUserId: string) => {
+        await writeCredentials(token, nextUserId);
+
+        setUserIdState(nextUserId);
+        setSessionState(token);
+    };
+
+    const clearCredentials = async () => {
+        await writeCredentials(null, null);
+
+        setSessionState(null);
+        setUserIdState(null);
     };
 
     return {
