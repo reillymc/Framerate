@@ -23,3 +23,4 @@ export { SelectionPicker } from "./selectionPicker";
 export { ServiceProvider } from "./serviceProvider";
 export { StatusIndicator } from "./statusIndicator";
 export { TmdbImage } from "./tmdbImage";
+export { ToastProvider } from "./toastProvider";

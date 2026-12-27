@@ -2,6 +2,7 @@ import { queryOptions, useQuery } from "@tanstack/react-query";
 
 import { resolveBaseUrl } from "@/helpers/host";
 import { useSession } from "@/modules/auth";
+import { ApiError } from "@/services/errors";
 
 const healthQueries = {
     status: (url: string, session: string | null) =>
@@ -24,7 +25,7 @@ const healthQueries = {
                 const response = await fetch(url, options);
 
                 if (!response.ok) {
-                    return null;
+                    throw new ApiError(response.status);
                 }
 
                 const version = response.headers.get("version");

@@ -53,9 +53,7 @@ export const useSaveCompany = () => {
 
             return { previousCompanyList };
         },
-        onError: (error, _, context) => {
-            console.warn(error);
-
+        onError: (_error, _, context) => {
             if (!context?.previousCompanyList) return;
 
             queryClient.setQueryData<Company[]>(

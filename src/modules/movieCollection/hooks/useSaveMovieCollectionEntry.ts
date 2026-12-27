@@ -97,8 +97,7 @@ export const useSaveMovieCollectionEntry = () => {
 
             return { previousCollection, previousMovieCollections };
         },
-        onError: (error, params, context) => {
-            console.warn(error);
+        onError: (_error, params, context) => {
             if (!context) return;
 
             queryClient.setQueryData<MovieCollection>(

@@ -60,8 +60,7 @@ export const useDeleteShowCollectionEntry = () => {
 
             return { previousCollection, previousShowCollections };
         },
-        onError: (error, params, context) => {
-            console.warn(error);
+        onError: (_error, params, context) => {
             if (!context) return;
 
             queryClient.setQueryData<ShowCollection>(

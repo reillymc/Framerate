@@ -95,8 +95,7 @@ export const useSaveSeasonReview = () => {
 
             return { previousEntry };
         },
-        onError: (error, params, context) => {
-            console.warn(error);
+        onError: (_error, params, context) => {
             if (!(context && params.reviewId)) return;
 
             queryClient.setQueryData<SeasonReview>(

@@ -45,8 +45,7 @@ export const useDeleteMovieCollection = () => {
 
             return { previousCollections };
         },
-        onError: (error, _, context) => {
-            console.warn(error);
+        onError: (_error, _, context) => {
             if (!context) return;
 
             queryClient.setQueryData<MovieCollection[]>(

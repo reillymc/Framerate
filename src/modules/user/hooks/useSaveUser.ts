@@ -37,8 +37,7 @@ export const useSaveUser = () => {
 
             return { previousUserDetails };
         },
-        onError: (error, params, context) => {
-            console.warn(error);
+        onError: (_error, params, context) => {
             if (!context?.previousUserDetails) return;
 
             queryClient.setQueryData<User>(

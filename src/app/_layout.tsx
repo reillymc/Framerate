@@ -25,7 +25,7 @@ import {
 } from "expo-router/react-navigation";
 import { Stack } from "expo-router/stack";
 
-import { ServiceProvider } from "@/components";
+import { ServiceProvider, ToastProvider } from "@/components";
 import { useColorScheme } from "@/hooks";
 import { useAppFonts } from "@/hooks/useAppFonts";
 import { SessionProvider, useSession } from "@/modules/auth";
@@ -218,10 +218,12 @@ export default function RootLayout() {
                     palette={palette}
                     theme={createAppThemeOverrides}
                 >
-                    <PersistedRoot
-                        colorScheme={scheme}
-                        fontsLoaded={fontsLoaded}
-                    />
+                    <ToastProvider>
+                        <PersistedRoot
+                            colorScheme={scheme}
+                            fontsLoaded={fontsLoaded}
+                        />
+                    </ToastProvider>
                 </AppThemeProvider>
             </SessionProvider>
         </StrictMode>

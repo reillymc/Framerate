@@ -35,8 +35,7 @@ export const useSaveClientConfig = () => {
 
             return { previousEntry };
         },
-        onError: (error, _, context) => {
-            console.warn(error);
+        onError: (_error, _, context) => {
             if (!context) return;
 
             queryClient.setQueryData<ClientConfig>(
