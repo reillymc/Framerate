@@ -121,7 +121,6 @@ export const WebDropdownMenu: FC<WebDropdownMenuProps> = ({
                                         iconName={
                                             item.selected ? "check" : undefined
                                         }
-                                        highlighted={item.selected}
                                         role="menuitem"
                                         onPress={() => {
                                             setVisible(false);

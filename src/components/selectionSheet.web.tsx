@@ -205,7 +205,6 @@ export const SelectionSheet: FC<SelectionSheetProps> = ({
                                         iconName={
                                             selected ? "check" : undefined
                                         }
-                                        highlighted={selected}
                                         role="menuitem"
                                         onPress={() => onSelectItem(item)}
                                     />
