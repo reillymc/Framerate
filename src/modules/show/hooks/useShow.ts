@@ -1,20 +1,16 @@
-import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useFramerateServices } from "@/hooks";
 
 import { findCachedShowSummary } from "../helpers/cachedShow";
-import { ShowKeys } from "./keys";
+import { showQueries } from "./queries";
 
 export const useShow = (id: number | undefined) => {
     const queryClient = useQueryClient();
     const { shows } = useFramerateServices();
 
     return useQuery({
-        queryKey: ShowKeys.details(id),
-        queryFn:
-            id === undefined
-                ? skipToken
-                : ({ signal }) => shows.details({ showId: id }, { signal }),
+        ...showQueries.details(shows, id),
         placeholderData: (_previousData) =>
             findCachedShowSummary(queryClient, id),
     });

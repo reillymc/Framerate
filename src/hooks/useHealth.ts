@@ -3,37 +3,40 @@ import { queryOptions, useQuery } from "@tanstack/react-query";
 import { resolveBaseUrl } from "@/helpers/host";
 import { useSession } from "@/modules/auth";
 
-const healthQueryOptions = (url: string, session: string | null) =>
-    queryOptions({
-        queryKey: ["health"] as const,
-        staleTime: 0,
-        queryFn: async ({ signal }) => {
-            const options = {
-                method: "GET",
-                headers: {
-                    "Content-Type": "application/json",
-                    accept: "application/json",
-                    // biome-ignore lint/style/useNamingConvention: unknown value
-                    ...(session ? { Authorization: `Bearer ${session}` } : {}),
-                },
-                signal,
-            };
+const healthQueries = {
+    status: (url: string, session: string | null) =>
+        queryOptions({
+            queryKey: ["health"] as const,
+            staleTime: 0,
+            queryFn: async ({ signal }) => {
+                const options = {
+                    method: "GET",
+                    headers: {
+                        "Content-Type": "application/json",
+                        accept: "application/json",
+                        ...(session
+                            ? { authorization: `Bearer ${session}` }
+                            : {}),
+                    },
+                    signal,
+                };
 
-            const response = await fetch(url, options);
+                const response = await fetch(url, options);
 
-            if (!response.ok) {
-                return null;
-            }
+                if (!response.ok) {
+                    return null;
+                }
 
-            const version = response.headers.get("version");
+                const version = response.headers.get("version");
 
-            return version ?? null;
-        },
-    });
+                return version ?? null;
+            },
+        }),
+};
 
 export const useHealth = () => {
     const { session, host } = useSession();
     const url = `${resolveBaseUrl(host) ?? ""}/health`;
 
-    return useQuery(healthQueryOptions(url, session));
+    return useQuery(healthQueries.status(url, session));
 };

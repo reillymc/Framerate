@@ -1,18 +1,11 @@
-import { skipToken, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 
 import { useFramerateServices } from "@/hooks";
 
-import { ShowCollectionKeys } from "./keys";
+import { showCollectionQueries } from "./queries";
 
 export const useCollectionsForShow = (showId: number | undefined) => {
     const { showCollections } = useFramerateServices();
 
-    return useQuery({
-        queryKey: ShowCollectionKeys.byShow(showId),
-        queryFn:
-            showId === undefined
-                ? skipToken
-                : ({ signal }) =>
-                      showCollections.findByShow({ showId }, { signal }),
-    });
+    return useQuery(showCollectionQueries.byShow(showCollections, showId));
 };

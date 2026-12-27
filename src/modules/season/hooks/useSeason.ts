@@ -1,9 +1,9 @@
-import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useFramerateServices } from "@/hooks";
 
 import { findCachedSeasonSummary } from "../helpers/cachedSeason";
-import { SeasonKeys } from "./keys";
+import { seasonQueries } from "./queries";
 
 export const useSeason = (
     showId: number | undefined,
@@ -13,12 +13,7 @@ export const useSeason = (
     const { seasons } = useFramerateServices();
 
     return useQuery({
-        queryKey: SeasonKeys.details(showId, seasonNumber),
-        queryFn:
-            showId !== undefined && seasonNumber !== undefined
-                ? ({ signal }) =>
-                      seasons.details({ showId, seasonNumber }, { signal })
-                : skipToken,
+        ...seasonQueries.details(seasons, showId, seasonNumber),
         placeholderData: (_previousData) =>
             findCachedSeasonSummary(queryClient, showId, seasonNumber),
     });
