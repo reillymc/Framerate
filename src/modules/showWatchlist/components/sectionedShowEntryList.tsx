@@ -1,13 +1,5 @@
 import { type FC, type ReactElement, type ReactNode, useRef } from "react";
-import {
-    Platform,
-    SectionList,
-    type SectionListData,
-    StyleSheet,
-    View,
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BlurView } from "expo-blur";
+import { SectionList, type SectionListData, View } from "react-native";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { Undefined } from "@reillymc/es-utils";
 import { SwipeAction } from "@reillymc/react-native-components/actions";
@@ -27,7 +19,7 @@ import { ShowEntryConstants } from "../../showWatchlist/constants";
 import { SortEntriesByLastAirDate, SortEntriesByNextAirDate } from "../helpers";
 import type { ShowWatchlistEntry } from "../models";
 
-const HEADER_HEIGHT = 48;
+const LIST_HEADER_HEIGHT = 48;
 const SECTION_HEADER_HEIGHT = 44;
 const SECTION_FOOTER_HEIGHT = 32;
 
@@ -51,11 +43,11 @@ export const SectionedShowEntryList: FC<SectionedShowEntryListProps> = ({
     onRefresh,
 }) => {
     const listRef = useRef<SectionList<ShowWatchlistEntry> | null>(null);
-    const { top } = useSafeAreaInsets();
+    const pendingScrollRef = useRef(true);
     const palette = usePalette();
     const { height } = usePosterDimensions({ size: "tiny" });
 
-    const styles = useStyles(createStyles, { top });
+    const styles = useStyles(createStyles);
 
     const itemHeight = height + palette.spacing.medium;
 
@@ -63,6 +55,7 @@ export const SectionedShowEntryList: FC<SectionedShowEntryListProps> = ({
         getItemHeight: itemHeight,
         getSectionHeaderHeight: SECTION_HEADER_HEIGHT,
         getSectionFooterHeight: SECTION_FOOTER_HEIGHT,
+        getListHeaderHeight: LIST_HEADER_HEIGHT,
     });
 
     const renderEntry = (item: ShowWatchlistEntry, subHeading: ReactNode) => (
@@ -174,7 +167,10 @@ export const SectionedShowEntryList: FC<SectionedShowEntryListProps> = ({
     ].filter(Undefined);
 
     const scrollToCurrentSection = () => {
+        if (!pendingScrollRef.current) return;
         if (!(listRef.current && sectionData.length)) return;
+
+        pendingScrollRef.current = false;
 
         const currentSectionIndex = sectionData.findIndex(
             ({ title }) => title === "Current",
@@ -198,79 +194,57 @@ export const SectionedShowEntryList: FC<SectionedShowEntryListProps> = ({
             stickySectionHeadersEnabled
             keyExtractor={(item) => item.showId.toString()}
             contentInsetAdjustmentBehavior="automatic"
-            contentInset={
-                Platform.OS === "ios" ? { top: top + HEADER_HEIGHT } : undefined
-            }
             contentContainerStyle={styles.container}
             getItemLayout={getItemHeight}
             onLayout={scrollToCurrentSection}
             refreshing={false}
             onRefresh={onRefresh}
             renderSectionHeader={({ section }) => (
-                <BlurView
-                    intensity={50}
-                    tint="default"
-                    style={styles.sectionHeaderContainer}
-                >
-                    <View style={styles.sectionHeaderInnerContainer} />
+                <View style={styles.sectionHeaderContainer}>
                     <Text variant="title" style={styles.monthHeading}>
                         {section.monthTitle}
                     </Text>
                     <Text variant="display" style={styles.yearHeading}>
                         {section.yearTitle}
                     </Text>
-                </BlurView>
+                </View>
             )}
             renderSectionFooter={() => (
                 <View style={{ height: SECTION_FOOTER_HEIGHT }} />
             )}
             ListHeaderComponent={
-                <View style={styles.headerContainer}>
-                    <Text
-                        variant="body"
-                        style={styles.header}
-                    >{`${entries.length} items on watchlist`}</Text>
-                </View>
+                <Text
+                    variant="body"
+                    style={styles.header}
+                >{`${entries.length} items on watchlist`}</Text>
             }
         />
     );
 };
 
-const createStyles = defineStyles(
-    ({ palette, appTheme, theme }, { top }: { top: number }) => ({
-        container: {
-            paddingBottom: palette.spacing.large,
-            backgroundColor: palette.color.background,
-        },
-        sectionHeaderContainer: {
-            flexDirection: "row",
-            justifyContent: "space-between",
-            alignItems: "flex-end",
-            height: SECTION_HEADER_HEIGHT,
-            paddingHorizontal: appTheme.page.horizontal,
-            borderBottomWidth: palette.border.width.thin,
-            borderBottomColor: palette.color.border,
-            backgroundColor:
-                Platform.OS === "android" ? palette.color.surface : undefined,
-        },
-        sectionHeaderInnerContainer: {
-            ...StyleSheet.absoluteFill,
-            backgroundColor: palette.color.background,
-            opacity: 0.9,
-        },
-        yearHeading: {
-            lineHeight: theme.text.font.display.size,
-        },
-        monthHeading: {
-            lineHeight: theme.text.font.display.size,
-        },
-        headerContainer: {
-            marginTop: -(top + HEADER_HEIGHT),
-            height: top + HEADER_HEIGHT,
-        },
-        header: {
-            paddingHorizontal: appTheme.page.horizontal,
-            paddingTop: palette.spacing.large,
-        },
-    }),
-);
+const createStyles = defineStyles(({ palette, appTheme, theme }) => ({
+    container: {
+        paddingBottom: palette.spacing.large,
+        backgroundColor: palette.color.background,
+    },
+    sectionHeaderContainer: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "flex-end",
+        height: SECTION_HEADER_HEIGHT,
+        paddingHorizontal: appTheme.page.horizontal,
+        borderBottomWidth: palette.border.width.thin,
+        borderBottomColor: palette.color.border,
+        backgroundColor: palette.color.background,
+    },
+    yearHeading: {
+        lineHeight: theme.text.font.display.size,
+    },
+    monthHeading: {
+        lineHeight: theme.text.font.display.size,
+    },
+    header: {
+        paddingHorizontal: appTheme.page.horizontal,
+        paddingTop: palette.spacing.large,
+    },
+}));

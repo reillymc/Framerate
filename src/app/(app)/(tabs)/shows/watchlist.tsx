@@ -1,5 +1,6 @@
 import type { FC } from "react";
 import { Link, useRouter } from "expo-router";
+import { usePalette } from "@reillymc/react-native-components/theme";
 
 import { EmptyState, ScreenLayout } from "@/components";
 import {
@@ -10,6 +11,7 @@ import {
 
 const Watchlist: FC = () => {
     const router = useRouter();
+    const palette = usePalette();
     const { data: watchlist, isLoading, refetch } = useShowWatchlist();
     const { mutate: deleteEntry } = useDeleteShowWatchlistEntry();
 
@@ -17,8 +19,13 @@ const Watchlist: FC = () => {
         <ScreenLayout
             options={{
                 title: watchlist?.name ?? "Loading...",
+                headerTransparent: false,
+                headerShadowVisible: false,
+                headerStyle: {
+                    backgroundColor: palette.color.background,
+                },
                 scrollEdgeEffects: {
-                    top: "hard",
+                    top: "hidden",
                 },
             }}
             isLoading={isLoading}
@@ -37,6 +44,8 @@ const Watchlist: FC = () => {
                         }}
                         asChild
                     >
+                        <Link.Trigger>{children}</Link.Trigger>
+                        <Link.Preview />
                         <Link.Menu title="Menu">
                             <Link.MenuAction
                                 title="Add Watch"
@@ -58,7 +67,6 @@ const Watchlist: FC = () => {
                                 icon="eye.slash"
                             />
                         </Link.Menu>
-                        <Link.Trigger>{children}</Link.Trigger>
                     </Link>
                 )}
                 onRefresh={refetch}
