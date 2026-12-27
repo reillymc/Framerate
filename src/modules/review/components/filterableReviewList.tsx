@@ -1,7 +1,8 @@
-import { type ListRenderItem, View } from "react-native";
+import type { ListRenderItem } from "react-native";
 import { Text } from "@reillymc/react-native-components/typography";
 
 import { EmptyState, ResponsiveFlatList } from "@/components";
+import { PaddedCell } from "@/components/paddedCell";
 import type { MediaType } from "@/constants/mediaTypes";
 import type { Company } from "@/modules/company";
 import { defineStyles, useStyles } from "@/theme";
@@ -85,15 +86,7 @@ export const FilterableReviewList = <T extends { reviewId: string }>({
             data={reviews}
             contentInsetAdjustmentBehavior="automatic"
             minColumnWidth={380}
-            CellRendererComponent={({ children, cellKey, onLayout }) => (
-                <View
-                    key={cellKey}
-                    onLayout={onLayout}
-                    style={styles.pageElement}
-                >
-                    {children}
-                </View>
-            )}
+            CellRendererComponent={PaddedCell}
             onRefresh={onRefresh}
             onEndReached={onFetchNextPage}
             onEndReachedThreshold={0.5}

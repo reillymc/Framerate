@@ -1,8 +1,9 @@
 import type { FC } from "react";
-import { FlatList, View } from "react-native";
+import { FlatList } from "react-native";
 import { Link, useRouter } from "expo-router";
 
 import { Poster, ScreenLayout } from "@/components";
+import { PaddedCell } from "@/components/paddedCell";
 import { usePosterDimensions } from "@/hooks";
 import { usePopularMovies } from "@/modules/movie";
 import {
@@ -34,15 +35,7 @@ const Browse: FC = () => {
                 data={movies}
                 contentInsetAdjustmentBehavior="automatic"
                 contentContainerStyle={styles.list}
-                CellRendererComponent={({ children, cellKey, onLayout }) => (
-                    <View
-                        key={cellKey}
-                        onLayout={onLayout}
-                        style={styles.pageElement}
-                    >
-                        {children}
-                    </View>
-                )}
+                CellRendererComponent={PaddedCell}
                 key={displayCount}
                 numColumns={displayCount}
                 keyExtractor={(item) => item.id.toString()}
@@ -105,12 +98,9 @@ const Browse: FC = () => {
 
 export default Browse;
 
-const createStyles = defineStyles(({ palette, appTheme }) => ({
+const createStyles = defineStyles(({ palette }) => ({
     list: {
         paddingTop: palette.spacing.medium,
         paddingBottom: palette.spacing.large,
-    },
-    pageElement: {
-        paddingHorizontal: appTheme.page.horizontal,
     },
 }));

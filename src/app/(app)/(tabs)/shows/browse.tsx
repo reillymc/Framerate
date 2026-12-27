@@ -1,8 +1,9 @@
 import type { FC } from "react";
-import { FlatList, RefreshControl, View } from "react-native";
+import { FlatList, RefreshControl } from "react-native";
 import { Link, useRouter } from "expo-router";
 
 import { ScreenLayout } from "@/components";
+import { PaddedCell } from "@/components/paddedCell";
 import { Poster } from "@/components/poster";
 import { usePosterDimensions } from "@/hooks";
 import { usePopularShows } from "@/modules/show";
@@ -35,15 +36,7 @@ const Browse: FC = () => {
                 data={shows}
                 contentInsetAdjustmentBehavior="automatic"
                 contentContainerStyle={styles.list}
-                CellRendererComponent={({ children, cellKey, onLayout }) => (
-                    <View
-                        key={cellKey}
-                        onLayout={onLayout}
-                        style={styles.pageElement}
-                    >
-                        {children}
-                    </View>
-                )}
+                CellRendererComponent={PaddedCell}
                 refreshControl={
                     <RefreshControl
                         refreshing={false}
@@ -112,12 +105,9 @@ const Browse: FC = () => {
 
 export default Browse;
 
-const createStyles = defineStyles(({ palette, appTheme }) => ({
+const createStyles = defineStyles(({ palette }) => ({
     list: {
         paddingTop: palette.spacing.medium,
         paddingBottom: palette.spacing.large,
-    },
-    pageElement: {
-        paddingHorizontal: appTheme.page.horizontal,
     },
 }));

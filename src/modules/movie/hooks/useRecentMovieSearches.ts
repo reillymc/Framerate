@@ -4,7 +4,7 @@ import { useSession } from "@/modules/auth";
 export const useRecentMovieSearches = () => {
     const { userId } = useSession();
 
-    const storageKey = userId ? `${userId}-show-searches` : undefined;
+    const storageKey = userId ? `${userId}-movie-searches` : undefined;
 
     return useRecentSearches(storageKey);
 };

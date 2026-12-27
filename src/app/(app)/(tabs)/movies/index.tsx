@@ -23,6 +23,7 @@ import {
     ScreenLayout,
     Section,
 } from "@/components";
+import { PaddedCell } from "@/components/paddedCell";
 import { displayYear } from "@/helpers/dateHelper";
 import { usePosterDimensions } from "@/hooks";
 import {
@@ -428,15 +429,7 @@ const Movies: FC = () => {
                     </>
                 }
                 data={reviewList}
-                CellRendererComponent={({ children, cellKey, onLayout }) => (
-                    <View
-                        key={cellKey}
-                        onLayout={onLayout}
-                        style={styles.pageElement}
-                    >
-                        {children}
-                    </View>
-                )}
+                CellRendererComponent={PaddedCell}
                 renderItem={({ item }) => (
                     <Link
                         key={item.reviewId}
