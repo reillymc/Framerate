@@ -194,6 +194,7 @@ const createStyles = defineStyles(({ palette, appTheme }) => ({
     webFilterButtons: {
         flexDirection: "row",
         justifyContent: "space-between",
+        gap: palette.spacing.small,
     },
     sortIcon: {
         transform: [{ rotateZ: "90deg" }],
