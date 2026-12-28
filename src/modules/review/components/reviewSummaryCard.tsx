@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { Rating } from "@reillymc/react-native-components/display";
 import { Text } from "@reillymc/react-native-components/typography";
 
@@ -9,6 +9,7 @@ import { defineStyles, useStyles } from "@/theme";
 
 import { ratingToStars } from "../helpers";
 import { AbsoluteRatingScale, type Review } from "../models";
+import { ReviewSummaryCardScaffold } from "./reviewSummaryCardScaffold";
 
 interface ReviewSummaryCardProps {
     review: Review;
@@ -42,16 +43,20 @@ export const ReviewSummaryCard: FC<ReviewSummaryCardProps> = ({
         : undefined;
 
     const hasRating = ratingDisplayValue !== undefined;
+
     return (
-        <Pressable onPress={onPress} style={styles.container}>
-            <View style={styles.topContainer}>
+        <ReviewSummaryCardScaffold
+            onPress={onPress}
+            poster={
                 <Poster
                     imageUri={mediaPosterPath}
                     size="tiny"
                     asLink
                     removeMargin
                 />
-                <View style={styles.headingContainer}>
+            }
+            header={
+                <>
                     <View style={styles.headingTitleContainer}>
                         <Text
                             variant="heading"
@@ -91,52 +96,60 @@ export const ReviewSummaryCard: FC<ReviewSummaryCardProps> = ({
                             </Text>
                         </View>
                     )}
-                </View>
-            </View>
-            {!!review.description && (
-                <View style={styles.body}>
-                    <View style={styles.bodyDecoration}>
-                        <Text
-                            variant="heading"
-                            adjustsFontSizeToFit
-                            numberOfLines={1}
-                            style={styles.numericRating}
-                        >
-                            {ratingDisplayValue
-                                ? `${ratingDisplayValue}/${starCount}`
-                                : "Watched"}
-                        </Text>
-                    </View>
-                    <Text numberOfLines={3} style={styles.description}>
-                        {review.description}
-                    </Text>
-                </View>
-            )}
-            {hasRating && (
-                <View style={styles.informationSection}>
-                    {review.description ? (
-                        <View />
-                    ) : (
-                        <View style={styles.altInformationInnerContainer}>
+                </>
+            }
+            body={
+                review.description ? (
+                    <View style={styles.body}>
+                        <View style={styles.bodyDecoration}>
                             <Text
                                 variant="heading"
                                 adjustsFontSizeToFit
                                 numberOfLines={1}
-                                style={[styles.numericRating, styles.altRating]}
+                                style={styles.numericRating}
                             >
                                 {ratingDisplayValue
                                     ? `${ratingDisplayValue}/${starCount}`
                                     : "Watched"}
                             </Text>
                         </View>
-                    )}
+                        <Text numberOfLines={3} style={styles.description}>
+                            {review.description}
+                        </Text>
+                    </View>
+                ) : undefined
+            }
+            footer={
+                hasRating ? (
+                    <View style={styles.informationSection}>
+                        {review.description ? (
+                            <View />
+                        ) : (
+                            <View style={styles.altInformationInnerContainer}>
+                                <Text
+                                    variant="heading"
+                                    adjustsFontSizeToFit
+                                    numberOfLines={1}
+                                    style={[
+                                        styles.numericRating,
+                                        styles.altRating,
+                                    ]}
+                                >
+                                    {ratingDisplayValue
+                                        ? `${ratingDisplayValue}/${starCount}`
+                                        : "Watched"}
+                                </Text>
+                            </View>
+                        )}
 
-                    <Text variant="caption">
-                        {review.date && new Date(review.date).toDateString()}
-                    </Text>
-                </View>
-            )}
-        </Pressable>
+                        <Text variant="caption">
+                            {review.date &&
+                                new Date(review.date).toDateString()}
+                        </Text>
+                    </View>
+                ) : undefined
+            }
+        />
     );
 };
 
@@ -148,24 +161,6 @@ const createStyles = defineStyles(
             posterWidth,
         }: Pick<ReviewSummaryCardProps, "starCount"> & { posterWidth: number },
     ) => ({
-        container: {
-            flex: 1,
-            marginTop: palette.spacing.tiny,
-            marginBottom: palette.spacing.small,
-            backgroundColor: palette.color.surface,
-            borderRadius: palette.border.radius.loose,
-            padding: palette.spacing.small,
-        },
-        topContainer: {
-            flexDirection: "row",
-            alignItems: "center",
-        },
-        headingContainer: {
-            flex: 1,
-            gap: palette.spacing.small,
-            marginLeft: palette.spacing.small,
-            marginRight: palette.spacing.tiny,
-        },
         headingTitleContainer: {
             flexDirection: "row",
             alignItems: "flex-end",
@@ -180,7 +175,6 @@ const createStyles = defineStyles(
             justifyContent: starCount >= 10 ? "space-between" : "flex-start",
         },
         body: {
-            marginTop: palette.spacing.small,
             flexDirection: "row",
         },
         bodyDecoration: {

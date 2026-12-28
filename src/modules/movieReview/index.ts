@@ -7,6 +7,7 @@
  * - Company
  */
 
+export { MovieReviewLink } from "./components";
 export {
     useMovieReview,
     useMovieReviews,

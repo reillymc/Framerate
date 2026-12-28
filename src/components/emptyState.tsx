@@ -26,12 +26,13 @@ export const EmptyState: FC<EmptyStateProps> = ({ heading, action, style }) => {
     );
 };
 
-const createStyles = defineStyles(({ palette }) => ({
+const createStyles = defineStyles(({ palette, appTheme }) => ({
     container: {
         alignItems: "center",
         justifyContent: "center",
         gap: 16,
         flex: 1,
+        paddingHorizontal: appTheme.page.horizontal,
         paddingBottom: 80,
         backgroundColor: palette.color.background,
     },

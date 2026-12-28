@@ -7,6 +7,7 @@
  * - Show
  */
 
+export { ShowReviewLink } from "./components";
 export {
     useSaveShowReview,
     useShowReview,

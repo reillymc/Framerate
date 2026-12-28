@@ -1,19 +1,30 @@
 import { type FC, useState } from "react";
-import { Link, useRouter } from "expo-router";
 import { Undefined } from "@reillymc/es-utils";
+import type { ValueItem } from "@reillymc/react-native-components/forms";
 
 import { ScreenLayout } from "@/components";
-import { MediaType } from "@/constants/mediaTypes";
 import { useCompany } from "@/modules/company";
-import { useMoviesReviews } from "@/modules/movieReview";
+import { MovieReviewLink, useMoviesReviews } from "@/modules/movieReview";
 import {
     AbsoluteRatingScale,
-    FilterableReviewList,
+    createCompanyFilter,
+    createRatingFilter,
+    createVenueFilter,
+    ReviewList,
+    ReviewListEmptyState,
+    ReviewListHeader,
+    ReviewListSummary,
     type ReviewOrder,
     type ReviewSort,
-    ReviewSummaryCard,
 } from "@/modules/review";
 import { useCurrentUserConfig } from "@/modules/user";
+
+const MovieReviewOrderOptions: ValueItem<ReviewOrder>[] = [
+    { value: "date", label: "Review Date" },
+    { value: "rating", label: "Review Rating" },
+    { value: "mediaTitle", label: "Movie Title" },
+    { value: "mediaReleaseDate", label: "Movie Release Date" },
+];
 
 const Reviews: FC = () => {
     const [atVenue, setAtVenue] = useState<string | undefined>(undefined);
@@ -24,19 +35,25 @@ const Reviews: FC = () => {
     const [orderBy, setOrderBy] = useState<ReviewOrder>("date");
     const [sort, setSort] = useState<ReviewSort>("desc");
 
-    const router = useRouter();
-
     const { configuration } = useCurrentUserConfig();
+    const starCount = configuration.ratings.starCount;
 
     let ratingMax: number | undefined;
     if (rating !== undefined) {
-        ratingMax =
-            rating + AbsoluteRatingScale / configuration.ratings.starCount - 1;
+        ratingMax = rating + AbsoluteRatingScale / starCount - 1;
     }
     if (rating === -1) ratingMax = -1;
 
     const {
         data: reviews,
+        error,
+        isError,
+        isLoading,
+        isRefetching,
+        isFetchingNextPage,
+        hasNextPage,
+        isFetching,
+        isPaused,
         refetch,
         fetchNextPage,
     } = useMoviesReviews({
@@ -51,10 +68,26 @@ const Reviews: FC = () => {
     const { data: company = [] } = useCompany();
 
     const reviewList = reviews?.pages?.flat().filter(Undefined);
-
     const selectedCompany = company.find(
         ({ companyId }) => companyId === withCompany,
     );
+    const filters = [
+        createRatingFilter({
+            rating,
+            starCount,
+            onChange: setRating,
+        }),
+        createVenueFilter({
+            venue: atVenue,
+            venueOptions: configuration.venues.knownVenueNames,
+            onChange: setAtVenue,
+        }),
+        createCompanyFilter({
+            company: selectedCompany,
+            companyOptions: company,
+            onChange: setWithCompany,
+        }),
+    ].filter(Undefined);
 
     return (
         <ScreenLayout
@@ -66,8 +99,8 @@ const Reviews: FC = () => {
                         type: "menu" as const,
                         label: "Sort & Filter",
                         icon: {
-                            type: "sfSymbol",
-                            name: "arrow.up.arrow.down",
+                            type: "sfSymbol" as const,
+                            name: "arrow.up.arrow.down" as const,
                         },
                         menu: {
                             title: "Sort by",
@@ -135,60 +168,37 @@ const Reviews: FC = () => {
                 ],
             }}
         >
-            <FilterableReviewList
+            <ReviewList
                 reviews={reviewList}
-                venueOptions={configuration.venues.knownVenueNames}
-                starCount={configuration.ratings.starCount}
-                companyOptions={company}
-                filters={{
-                    company: selectedCompany,
-                    rating,
-                    venue: atVenue,
-                    onChangeCompany: setWithCompany,
-                    onChangeRating: setRating,
-                    onChangeVenue: setAtVenue,
-                }}
-                order={orderBy}
-                sort={sort}
-                onChangeOrder={setOrderBy}
-                mediaType={MediaType.Movie}
-                onChangeSort={setSort}
+                header={
+                    <ReviewListHeader
+                        filters={filters}
+                        orderOptions={MovieReviewOrderOptions}
+                        order={orderBy}
+                        sort={sort}
+                        onChangeOrder={setOrderBy}
+                        onChangeSort={setSort}
+                    />
+                }
+                empty={<ReviewListEmptyState filters={filters} />}
+                footer={
+                    <ReviewListSummary
+                        count={reviewList?.length}
+                        filters={filters}
+                    />
+                }
+                isLoading={isLoading}
+                isRefetching={isRefetching}
+                isFetchingNextPage={isFetchingNextPage}
+                hasNextPage={hasNextPage}
+                isFetching={isFetching}
+                isPaused={isPaused}
+                isError={isError}
+                error={error}
                 onRefresh={refetch}
                 onFetchNextPage={() => fetchNextPage()}
                 renderItem={({ item }) => (
-                    <Link
-                        href={{
-                            pathname: "/movies/[movieId]",
-                            params: { movieId: item.movie.id },
-                        }}
-                        asChild
-                    >
-                        <Link.Menu title={item.title}>
-                            <Link.MenuAction
-                                title="Open Watch"
-                                onPress={() =>
-                                    router.push({
-                                        pathname: "/movies/watches/[reviewId]",
-                                        params: {
-                                            reviewId: item.reviewId,
-                                        },
-                                    })
-                                }
-                                icon="book"
-                            />
-                        </Link.Menu>
-                        <Link.Trigger>
-                            <ReviewSummaryCard
-                                key={item.reviewId}
-                                review={item}
-                                mediaTitle={item.movie.title}
-                                mediaPosterPath={item.movie.posterPath}
-                                mediaDate={item.movie.releaseDate}
-                                starCount={configuration.ratings.starCount}
-                            />
-                        </Link.Trigger>
-                        <Link.Preview />
-                    </Link>
+                    <MovieReviewLink review={item} starCount={starCount} />
                 )}
             />
         </ScreenLayout>

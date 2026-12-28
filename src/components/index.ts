@@ -13,7 +13,12 @@ export { Logo } from "./logo";
 export { MediaHeaderButtons } from "./mediaHeaderButtons";
 export { MediaLinks } from "./mediaLinks";
 export { ParallaxScrollView } from "./parallaxScrollView";
-export { Poster, PosterGrid, PosterGridSkeleton } from "./poster";
+export {
+    Poster,
+    PosterGrid,
+    PosterGridSkeleton,
+    PosterSkeleton,
+} from "./poster";
 export { PosterCard } from "./posterCard";
 export { RecentSearchList } from "./recentSearchList";
 export { ResponsiveFlatList } from "./responsiveFlatList";
@@ -24,5 +29,6 @@ export { SegmentedControl } from "./segmentedControl";
 export { SelectionPicker } from "./selectionPicker";
 export { ServiceProvider } from "./serviceProvider";
 export { StatusIndicator } from "./statusIndicator";
+export { TextSkeleton } from "./textSkeleton";
 export { TmdbImage } from "./tmdbImage";
 export { ToastProvider } from "./toastProvider";
