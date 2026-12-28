@@ -1,6 +1,7 @@
 export { CollapsiblePanel } from "./collapsiblePanel";
 export { CustomTabBar } from "./customTabBar";
 export { EmptyState } from "./emptyState";
+export { ErrorState } from "./errorState";
 export { Fade } from "./fade";
 export { HeaderCloseAction } from "./headerCloseAction";
 export { HeaderDoneAction } from "./headerDoneAction";
@@ -12,7 +13,7 @@ export { Logo } from "./logo";
 export { MediaHeaderButtons } from "./mediaHeaderButtons";
 export { MediaLinks } from "./mediaLinks";
 export { ParallaxScrollView } from "./parallaxScrollView";
-export { Poster } from "./poster";
+export { Poster, PosterGrid, PosterGridSkeleton } from "./poster";
 export { PosterCard } from "./posterCard";
 export { RecentSearchList } from "./recentSearchList";
 export { ResponsiveFlatList } from "./responsiveFlatList";

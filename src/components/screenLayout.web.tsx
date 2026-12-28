@@ -157,18 +157,14 @@ export const ScreenLayout: FC<ScreenLayoutProps> = ({
     };
 
     let content = children;
-
-    if (isSearching) {
-        content = search;
-    }
-    if (isEmpty) {
-        content = empty;
-    }
-    if (isErrored) {
-        content = errored;
-    }
     if (isLoading) {
-        content = loading;
+        content = loading ?? children;
+    } else if (isErrored && isEmpty) {
+        content = errored ?? children;
+    } else if (isEmpty) {
+        content = empty ?? children;
+    } else if (isSearching) {
+        content = search ?? children;
     }
 
     return (

@@ -10,7 +10,7 @@ import { usePalette } from "@reillymc/react-native-components/theme";
 import { Text } from "@reillymc/react-native-components/typography";
 import { addDays, isBefore, isSameDay, subDays } from "date-fns";
 
-import { Poster } from "@/components/poster";
+import { Poster } from "@/components";
 import { ActiveStatuses, type ShowStatus } from "@/modules/show";
 import { defineStyles, useStyles } from "@/theme";
 

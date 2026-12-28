@@ -5,6 +5,7 @@
  * - Auth
  */
 
+export { ShowPosterLink } from "./components";
 export { ActiveStatuses, ShowStatus } from "./constants";
 export {
     usePopularShows,

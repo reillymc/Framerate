@@ -5,6 +5,7 @@
  * - Auth
  */
 
+export { MoviePosterLink } from "./components";
 export {
     useMovie,
     usePopularMovies,

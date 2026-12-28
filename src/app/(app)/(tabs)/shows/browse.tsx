@@ -1,22 +1,30 @@
 import type { FC } from "react";
-import { FlatList, RefreshControl } from "react-native";
-import { Link, useRouter } from "expo-router";
+import { Button } from "@reillymc/react-native-components/actions";
 
-import { ScreenLayout } from "@/components";
-import { PaddedCell } from "@/components/paddedCell";
-import { Poster } from "@/components/poster";
-import { usePosterDimensions } from "@/hooks";
-import { usePopularShows } from "@/modules/show";
+import {
+    EmptyState,
+    ErrorState,
+    PosterGrid,
+    PosterGridSkeleton,
+    ScreenLayout,
+} from "@/components";
+import { type Show, ShowPosterLink, usePopularShows } from "@/modules/show";
 import {
     useDeleteShowWatchlistEntry,
     useSaveShowWatchlistEntry,
     useShowWatchlist,
 } from "@/modules/showWatchlist";
-import { defineStyles, useStyles } from "@/theme";
+import { getErrorSummary } from "@/services/errors";
 
 const Browse: FC = () => {
-    const router = useRouter();
-    const { data: shows, refetch } = usePopularShows();
+    const {
+        data: shows,
+        error,
+        isError,
+        isLoading,
+        isRefetching,
+        refetch,
+    } = usePopularShows();
     const { data: watchlist } = useShowWatchlist();
     const watchlistIds = new Set(
         watchlist?.entries?.map(({ showId }) => showId) ?? [],
@@ -24,90 +32,57 @@ const Browse: FC = () => {
     const { mutate: saveEntry } = useSaveShowWatchlistEntry();
     const { mutate: deleteEntry } = useDeleteShowWatchlistEntry();
 
-    const { displayCount, configuration } = usePosterDimensions({
-        size: "medium",
-    });
+    const toggleWatchlist = (show: Show) => {
+        if (watchlistIds.has(show.id)) {
+            deleteEntry({ showId: show.id });
+            return;
+        }
 
-    const styles = useStyles(createStyles);
+        saveEntry({ showId: show.id });
+    };
 
     return (
-        <ScreenLayout options={{ title: "Popular Shows" }}>
-            <FlatList
-                data={shows}
-                contentInsetAdjustmentBehavior="automatic"
-                contentContainerStyle={styles.list}
-                CellRendererComponent={PaddedCell}
-                refreshControl={
-                    <RefreshControl
-                        refreshing={false}
-                        onRefresh={() => {
-                            void refetch();
-                        }}
+        <ScreenLayout
+            options={{ title: "Popular Shows" }}
+            isLoading={isLoading}
+            loading={<PosterGridSkeleton />}
+            isErrored={isError}
+            errored={
+                <ErrorState
+                    message={getErrorSummary(error)}
+                    onRetry={() => void refetch()}
+                />
+            }
+            isEmpty={!shows?.length}
+            empty={
+                <EmptyState
+                    heading="No popular shows available"
+                    action={
+                        <Button
+                            label="Refresh"
+                            onPress={() => void refetch()}
+                        />
+                    }
+                />
+            }
+        >
+            <PosterGrid
+                data={shows ?? []}
+                size="medium"
+                isRefreshing={isRefetching}
+                onRefresh={() => void refetch()}
+                keyExtractor={(show) => show.id.toString()}
+                renderItem={(show, posterConfiguration) => (
+                    <ShowPosterLink
+                        show={show}
+                        posterConfiguration={posterConfiguration}
+                        isOnWatchlist={watchlistIds.has(show.id)}
+                        onToggleWatchlist={toggleWatchlist}
                     />
-                }
-                key={displayCount}
-                numColumns={displayCount}
-                keyExtractor={(item) => item.id.toString()}
-                renderItem={({ item }) => {
-                    const onWatchlist = watchlistIds.has(item.id);
-
-                    return (
-                        <Link
-                            href={{
-                                pathname: "/shows/[showId]",
-                                params: { showId: item.id },
-                            }}
-                            asChild
-                        >
-                            <Link.Menu title={item.name}>
-                                <Link.MenuAction
-                                    title="Add Watch"
-                                    onPress={() =>
-                                        router.push({
-                                            pathname:
-                                                "/shows/[showId]/watches/new",
-                                            params: { showId: item.id },
-                                        })
-                                    }
-                                    icon="plus"
-                                />
-                                <Link.MenuAction
-                                    title={
-                                        onWatchlist
-                                            ? "Remove from Watchlist"
-                                            : "Add to Watchlist"
-                                    }
-                                    onPress={() =>
-                                        onWatchlist
-                                            ? deleteEntry({ showId: item.id })
-                                            : saveEntry({ showId: item.id })
-                                    }
-                                    icon={onWatchlist ? "eye.slash" : "eye"}
-                                />
-                            </Link.Menu>
-                            <Link.Trigger>
-                                <Poster
-                                    key={item.id}
-                                    heading={item.name}
-                                    {...configuration}
-                                    asLink
-                                    imageUri={item.posterPath}
-                                />
-                            </Link.Trigger>
-                            <Link.Preview />
-                        </Link>
-                    );
-                }}
+                )}
             />
         </ScreenLayout>
     );
 };
 
 export default Browse;
-
-const createStyles = defineStyles(({ palette }) => ({
-    list: {
-        paddingTop: palette.spacing.medium,
-        paddingBottom: palette.spacing.large,
-    },
-}));

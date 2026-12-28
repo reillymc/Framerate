@@ -1,73 +1,63 @@
-import type { FC, PropsWithChildren } from "react";
+import type { FC, ReactNode } from "react";
 import { Pressable, type StyleProp, View, type ViewStyle } from "react-native";
-import { Link } from "expo-router";
 import { usePalette } from "@reillymc/react-native-components/theme";
-import { Text } from "@reillymc/react-native-components/typography";
 
 import { type PosterSize, usePosterDimensions } from "@/hooks";
 import { defineStyles, useStyles } from "@/theme";
 
-import { TmdbImage } from "./tmdbImage";
-
-export interface PosterProps {
-    imageUri?: string;
-    heading?: string;
-    subHeading?: string;
-    removeMargin?: boolean;
-    teaseSpacing?: boolean;
-    style?: StyleProp<ViewStyle>;
-    size?: PosterSize;
-    asLink?: boolean;
-    onPress?: () => void;
+interface PosterArtworkState {
+    width: number;
+    height: number;
+    radius: number;
+    pressed: boolean;
 }
 
-export const Poster: FC<PosterProps> = ({
+interface PosterScaffoldProps {
+    size?: PosterSize;
+    teaseSpacing?: boolean;
+    removeMargin?: boolean;
+    style?: StyleProp<ViewStyle>;
+    onPress?: () => void;
+    renderArtwork: (state: PosterArtworkState) => ReactNode;
+    heading?: ReactNode;
+    subHeading?: ReactNode;
+}
+
+export const PosterScaffold: FC<PosterScaffoldProps> = ({
+    size = "large",
+    teaseSpacing = false,
+    removeMargin = false,
+    style,
+    onPress,
+    renderArtwork,
     heading,
     subHeading,
-    style,
-    imageUri,
-    removeMargin = false,
-    teaseSpacing = false,
-    size = "large",
-    asLink,
-    onPress,
 }) => {
+    const palette = usePalette();
     const { height, width, gap } = usePosterDimensions({ size, teaseSpacing });
-
+    const radius = ["small", "tiny"].includes(size)
+        ? palette.border.radius.regular
+        : palette.border.radius.loose;
     const styles = useStyles(createStyles, {
         width,
-        size,
         gap,
+        radius,
         removeMargin,
     });
-    const palette = usePalette();
 
     return (
         <Pressable
             onPress={onPress}
             disabled={!onPress}
             style={({ pressed }) => [
-                styles.pressableContainer,
+                styles.container,
                 style,
                 pressed && { backgroundColor: palette.color.background },
             ]}
         >
             {({ pressed }) => (
                 <>
-                    <Wrapper asLink={asLink}>
-                        <TmdbImage
-                            path={imageUri}
-                            type="poster"
-                            size={size}
-                            style={{
-                                height,
-                                width,
-                                borderRadius:
-                                    styles.pressableContainer.borderRadius,
-                                opacity: pressed ? 0.85 : 1,
-                            }}
-                        />
-                    </Wrapper>
+                    {renderArtwork({ width, height, radius, pressed })}
                     {!!heading && (
                         <View>
                             <View
@@ -82,14 +72,7 @@ export const Poster: FC<PosterProps> = ({
                                     pressed && { opacity: 0.5 },
                                 ]}
                             >
-                                <Text
-                                    variant={
-                                        size === "large" ? "heading" : "label"
-                                    }
-                                    numberOfLines={2}
-                                >
-                                    {heading}
-                                </Text>
+                                {heading}
                             </View>
                         </View>
                     )}
@@ -107,9 +90,7 @@ export const Poster: FC<PosterProps> = ({
                                     pressed && { opacity: 0.5 },
                                 ]}
                             >
-                                <Text variant="caption" numberOfLines={2}>
-                                    {subHeading}
-                                </Text>
+                                {subHeading}
                             </View>
                         </View>
                     )}
@@ -119,33 +100,28 @@ export const Poster: FC<PosterProps> = ({
     );
 };
 
-const Wrapper: FC<PropsWithChildren<{ asLink?: boolean }>> = ({
-    asLink,
-    children,
-}) => (asLink ? <Link.AppleZoom>{children}</Link.AppleZoom> : children);
-
 const createStyles = defineStyles(
     (
         { palette },
         {
             width,
-            size,
-            removeMargin,
             gap,
-        }: { width: number; gap: number } & Pick<
-            Required<PosterProps>,
-            "size" | "removeMargin"
-        >,
+            radius,
+            removeMargin,
+        }: {
+            width: number;
+            gap: number;
+            radius: number;
+            removeMargin: boolean;
+        },
     ) => ({
-        pressableContainer: {
+        container: {
             marginBottom: removeMargin
                 ? undefined
                 : palette.spacing.small + palette.spacing.tiny,
             width,
             marginRight: removeMargin ? undefined : gap,
-            borderRadius: ["small", "tiny"].includes(size)
-                ? palette.border.radius.regular
-                : palette.border.radius.loose,
+            borderRadius: radius,
         },
         contentContainer: {
             paddingTop: palette.spacing.small,

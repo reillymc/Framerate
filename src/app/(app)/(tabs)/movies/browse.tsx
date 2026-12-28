@@ -1,21 +1,30 @@
 import type { FC } from "react";
-import { FlatList } from "react-native";
-import { Link, useRouter } from "expo-router";
+import { Button } from "@reillymc/react-native-components/actions";
 
-import { Poster, ScreenLayout } from "@/components";
-import { PaddedCell } from "@/components/paddedCell";
-import { usePosterDimensions } from "@/hooks";
-import { usePopularMovies } from "@/modules/movie";
+import {
+    EmptyState,
+    ErrorState,
+    PosterGrid,
+    PosterGridSkeleton,
+    ScreenLayout,
+} from "@/components";
+import { type Movie, MoviePosterLink, usePopularMovies } from "@/modules/movie";
 import {
     useDeleteMovieWatchlistEntry,
     useMovieWatchlist,
     useSaveMovieWatchlistEntry,
 } from "@/modules/movieWatchlist";
-import { defineStyles, useStyles } from "@/theme";
+import { getErrorSummary } from "@/services/errors";
 
 const Browse: FC = () => {
-    const router = useRouter();
-    const { data: movies } = usePopularMovies();
+    const {
+        data: movies,
+        error,
+        isError,
+        isLoading,
+        isRefetching,
+        refetch,
+    } = usePopularMovies();
     const { data: watchlist } = useMovieWatchlist();
     const watchlistIds = new Set(
         watchlist?.entries?.map(({ movieId }) => movieId) ?? [],
@@ -23,84 +32,57 @@ const Browse: FC = () => {
     const { mutate: saveEntry } = useSaveMovieWatchlistEntry();
     const { mutate: deleteEntry } = useDeleteMovieWatchlistEntry();
 
-    const { displayCount, configuration } = usePosterDimensions({
-        size: "medium",
-    });
+    const toggleWatchlist = (movie: Movie) => {
+        if (watchlistIds.has(movie.id)) {
+            deleteEntry({ movieId: movie.id });
+            return;
+        }
 
-    const styles = useStyles(createStyles);
+        saveEntry({ movieId: movie.id });
+    };
 
     return (
-        <ScreenLayout options={{ title: "Popular Movies" }}>
-            <FlatList
-                data={movies}
-                contentInsetAdjustmentBehavior="automatic"
-                contentContainerStyle={styles.list}
-                CellRendererComponent={PaddedCell}
-                key={displayCount}
-                numColumns={displayCount}
-                keyExtractor={(item) => item.id.toString()}
-                renderItem={({ item }) => {
-                    const onWatchlist = watchlistIds.has(item.id);
-
-                    return (
-                        <Link
-                            href={{
-                                pathname: "/movies/[movieId]",
-                                params: { movieId: item.id },
-                            }}
-                            asChild
-                        >
-                            <Link.Menu title={item.title}>
-                                <Link.MenuAction
-                                    title="Add Watch"
-                                    onPress={() =>
-                                        router.push({
-                                            pathname:
-                                                "/movies/[movieId]/watches/new",
-                                            params: {
-                                                movieId: item.id,
-                                            },
-                                        })
-                                    }
-                                    icon="plus"
-                                />
-                                <Link.MenuAction
-                                    title={
-                                        onWatchlist
-                                            ? "Remove from Watchlist"
-                                            : "Add to Watchlist"
-                                    }
-                                    onPress={() =>
-                                        onWatchlist
-                                            ? deleteEntry({ movieId: item.id })
-                                            : saveEntry({ movieId: item.id })
-                                    }
-                                    icon={onWatchlist ? "eye.slash" : "eye"}
-                                />
-                            </Link.Menu>
-                            <Link.Trigger>
-                                <Poster
-                                    key={item.id}
-                                    heading={item.title}
-                                    {...configuration}
-                                    asLink
-                                    imageUri={item.posterPath}
-                                />
-                            </Link.Trigger>
-                            <Link.Preview />
-                        </Link>
-                    );
-                }}
+        <ScreenLayout
+            options={{ title: "Popular Movies" }}
+            isLoading={isLoading}
+            loading={<PosterGridSkeleton />}
+            isErrored={isError}
+            errored={
+                <ErrorState
+                    message={getErrorSummary(error)}
+                    onRetry={refetch}
+                />
+            }
+            isEmpty={!movies?.length}
+            empty={
+                <EmptyState
+                    heading="No popular movies available"
+                    action={
+                        <Button
+                            label="Refresh"
+                            onPress={() => void refetch()}
+                        />
+                    }
+                />
+            }
+        >
+            <PosterGrid
+                data={movies ?? []}
+                size="medium"
+                isRefreshing={isRefetching}
+                onRefresh={refetch}
+                keyExtractor={(movie) => movie.id.toString()}
+                renderItem={(movie, posterConfiguration) => (
+                    <MoviePosterLink
+                        movie={movie}
+                        posterConfiguration={posterConfiguration}
+                        isOnWatchlist={watchlistIds.has(movie.id)}
+                        onToggleWatchlist={toggleWatchlist}
+                    />
+                )}
             />
         </ScreenLayout>
     );
 };
 
 export default Browse;
-
-const createStyles = defineStyles(({ palette }) => ({
-    list: {
-        paddingTop: palette.spacing.medium,
-        paddingBottom: palette.spacing.large,
-    },
-}));

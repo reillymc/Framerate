@@ -5,7 +5,7 @@ import { Text } from "@reillymc/react-native-components/typography";
 
 import { useAppTheme } from "@/theme";
 
-import { Poster, type PosterProps } from "./poster";
+import { Poster, type PosterProps } from "./poster/poster";
 
 interface PosterCardProps
     extends Pick<PosterProps, "onPress" | "heading" | "asLink"> {
