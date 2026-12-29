@@ -14,14 +14,7 @@ import { Tag } from "@reillymc/react-native-components/display";
 import { usePalette } from "@reillymc/react-native-components/theme";
 import { Text } from "@reillymc/react-native-components/typography";
 
-import {
-    HeaderIconAction,
-    Poster,
-    ResponsiveFlatList,
-    ScreenLayout,
-    Section,
-} from "@/components";
-import { PaddedCell } from "@/components/paddedCell";
+import { HeaderIconAction, ScreenLayout, Section } from "@/components";
 import { usePosterDimensions } from "@/hooks";
 import {
     type Movie,
@@ -40,13 +33,19 @@ import {
     useMovieWatchlist,
     useSaveMovieWatchlistEntry,
 } from "@/modules/movieWatchlist";
-import { ReviewSummaryCard } from "@/modules/review";
+import { ReviewList } from "@/modules/review";
 import { useCurrentUserConfig } from "@/modules/user";
 import { defineStyles, useStyles } from "@/theme";
 
 const Movies: FC = () => {
     const router = useRouter();
-    const { data: reviews } = useMoviesReviews();
+    const {
+        data: reviews,
+        error: reviewsError,
+        isError: isReviewsError,
+        isLoading: isReviewsLoading,
+        refetch: refetchReviews,
+    } = useMoviesReviews();
 
     const styles = useStyles(createStyles);
     const palette = usePalette();
@@ -145,10 +144,13 @@ const Movies: FC = () => {
                 />
             }
         >
-            <ResponsiveFlatList
-                contentInsetAdjustmentBehavior="automatic"
-                minColumnWidth={380}
-                ListHeaderComponent={
+            <ReviewList
+                reviews={reviewList}
+                isLoading={isReviewsLoading}
+                isError={isReviewsError}
+                error={reviewsError}
+                onRefresh={refetchReviews}
+                header={
                     <>
                         <Section title="Watchlist" href="/movies/watchlist">
                             <View style={styles.watchlistSectionContainer}>
@@ -292,13 +294,13 @@ const Movies: FC = () => {
                         starCount={configuration.ratings.starCount}
                     />
                 )}
-                ListEmptyComponent={
+                empty={
                     <Text style={styles.reviewsEmptyMessage}>
                         Nothing here yet. To log a watch search or pick a movie
                         then 'Add Watch'
                     </Text>
                 }
-                ListFooterComponent={
+                footer={
                     reviewList.length ? (
                         <Link href="/movies/watches" asChild>
                             <IconAction

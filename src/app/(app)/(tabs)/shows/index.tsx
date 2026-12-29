@@ -9,16 +9,9 @@ import { Tag } from "@reillymc/react-native-components/display";
 import { usePalette } from "@reillymc/react-native-components/theme";
 import { Text } from "@reillymc/react-native-components/typography";
 
-import {
-    HeaderIconAction,
-    Poster,
-    ResponsiveFlatList,
-    ScreenLayout,
-    Section,
-} from "@/components";
-import { PaddedCell } from "@/components/paddedCell";
+import { HeaderIconAction, ScreenLayout, Section } from "@/components";
 import { usePosterDimensions } from "@/hooks";
-import { ReviewSummaryCard } from "@/modules/review";
+import { ReviewList } from "@/modules/review";
 import {
     type Show,
     ShowPosterLink,
@@ -39,7 +32,13 @@ import { useCurrentUserConfig } from "@/modules/user";
 import { defineStyles, useStyles } from "@/theme";
 
 const Shows: FC = () => {
-    const { data: reviews } = useShowsReviews();
+    const {
+        data: reviews,
+        error: reviewsError,
+        isError: isReviewsError,
+        isLoading: isReviewsLoading,
+        refetch: refetchReviews,
+    } = useShowsReviews();
 
     const styles = useStyles(createStyles);
     const palette = usePalette();
@@ -133,10 +132,13 @@ const Shows: FC = () => {
                 />
             }
         >
-            <ResponsiveFlatList
-                contentInsetAdjustmentBehavior="automatic"
-                minColumnWidth={380}
-                ListHeaderComponent={
+            <ReviewList
+                reviews={reviewList}
+                isLoading={isReviewsLoading}
+                isError={isReviewsError}
+                error={reviewsError}
+                onRefresh={refetchReviews}
+                header={
                     <>
                         <Section title="Watchlist" href="/shows/watchlist">
                             <ShowUpNextList
@@ -209,13 +211,13 @@ const Shows: FC = () => {
                         starCount={configuration.ratings.starCount}
                     />
                 )}
-                ListEmptyComponent={
+                empty={
                     <Text style={styles.reviewsEmptyMessage}>
                         Nothing here yet. To log a watch or save a review,
                         search or pick a show then 'Add Watch'
                     </Text>
                 }
-                ListFooterComponent={
+                footer={
                     reviewList.length ? (
                         <Link href="/shows/watches" asChild>
                             <IconAction
