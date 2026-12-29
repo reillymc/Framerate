@@ -12,11 +12,12 @@ export const PageEmptyState: FC<EmptyStateProps> = ({ style, ...props }) => {
     return <EmptyState {...props} style={[styles.container, style]} />;
 };
 
-const createStyles = defineStyles(({ appTheme }) => ({
+const createStyles = defineStyles(({ appTheme, palette }) => ({
     container: {
         alignItems: "center",
         justifyContent: "center",
         flex: 1,
         paddingHorizontal: appTheme.page.horizontal,
+        backgroundColor: palette.color.background,
     },
 }));

@@ -1,21 +1,22 @@
 import type { FC } from "react";
 import { FlatList, RefreshControl } from "react-native-gesture-handler";
-import { Link, useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
-import { SwipeAction } from "@reillymc/react-native-components/actions";
-import { SwipeActionContainer } from "@reillymc/react-native-components/layout";
 
 import {
+    ErrorState,
     HeaderIconAction,
     PageEmptyState,
-    PosterCard,
+    PageSkeletonContainer,
+    PosterCardListSkeleton,
     ScreenLayout,
 } from "@/components";
-import { displayFullNumeric } from "@/helpers/dateHelper";
 import {
+    MovieCollectionEntryLink,
     useDeleteMovieCollectionEntry,
     useMovieCollection,
 } from "@/modules/movieCollection";
+import { getErrorSummary } from "@/services/errors";
 import { defineStyles, useStyles } from "@/theme";
 
 const Collection: FC = () => {
@@ -25,10 +26,17 @@ const Collection: FC = () => {
     const router = useRouter();
     const {
         data: collection,
+        error,
+        isError,
+        isFetching,
         isLoading,
+        isPlaceholderData,
+        isRefetching,
         refetch,
     } = useMovieCollection(collectionId);
     const { mutate: deleteCollectionEntry } = useDeleteMovieCollectionEntry();
+    const isCollectionLoading =
+        isLoading || (isPlaceholderData && isFetching && !collection?.entries);
 
     return (
         <ScreenLayout
@@ -51,12 +59,23 @@ const Collection: FC = () => {
                     />
                 ),
             }}
-            isLoading={isLoading}
+            isLoading={isCollectionLoading}
+            loading={
+                <PageSkeletonContainer>
+                    <PosterCardListSkeleton />
+                </PageSkeletonContainer>
+            }
+            isErrored={isError}
+            errored={
+                <ErrorState
+                    message={getErrorSummary(error)}
+                    onRetry={() => void refetch()}
+                />
+            }
             isEmpty={!collection?.entries?.length}
             empty={
                 <PageEmptyState heading="There are no movies in this collection yet..." />
             }
-            loading={<PageEmptyState heading="Loading..." />}
         >
             <FlatList
                 contentInsetAdjustmentBehavior="automatic"
@@ -65,83 +84,23 @@ const Collection: FC = () => {
                 style={styles.list}
                 refreshControl={
                     <RefreshControl
-                        refreshing={false}
+                        refreshing={isRefetching}
                         onRefresh={() => {
                             void refetch();
                         }}
                     />
                 }
                 renderItem={({ item }) => (
-                    <SwipeActionContainer
-                        actions={[
-                            <SwipeAction
-                                label="Delete"
-                                iconSet={Octicons}
-                                key="delete"
-                                iconName="dash"
-                                onPress={() =>
-                                    deleteCollectionEntry({
-                                        collectionId,
-                                        movieId: item.movieId,
-                                    })
-                                }
-                                variant="destructive"
-                            />,
-                        ]}
-                    >
-                        <Link
-                            href={{
-                                pathname: "/movies/[movieId]",
-                                params: { movieId: item.movieId },
-                            }}
-                            asChild
-                        >
-                            <Link.Menu title={item.title}>
-                                <Link.MenuAction
-                                    title="Add Watch"
-                                    onPress={() =>
-                                        router.push({
-                                            pathname:
-                                                "/movies/[movieId]/watches/new",
-                                            params: {
-                                                movieId: item.movieId,
-                                            },
-                                        })
-                                    }
-                                    icon="plus"
-                                />
-                                <Link.MenuAction
-                                    title={`Remove from ${collection?.name}`}
-                                    onPress={() =>
-                                        deleteCollectionEntry({
-                                            collectionId,
-                                            movieId: item.movieId,
-                                        })
-                                    }
-                                    icon="trash"
-                                />
-                            </Link.Menu>
-                            <Link.Trigger>
-                                <PosterCard
-                                    heading={item.title}
-                                    imageUri={item.posterPath}
-                                    subHeading={displayFullNumeric(
-                                        item.releaseDate,
-                                    )}
-                                    asLink
-                                    onPress={() =>
-                                        router.push({
-                                            pathname: "/movies/[movieId]",
-                                            params: {
-                                                movieId: item.movieId,
-                                            },
-                                        })
-                                    }
-                                />
-                            </Link.Trigger>
-                            <Link.Preview />
-                        </Link>
-                    </SwipeActionContainer>
+                    <MovieCollectionEntryLink
+                        collectionName={collection?.name}
+                        entry={item}
+                        onDelete={() =>
+                            deleteCollectionEntry({
+                                collectionId,
+                                movieId: item.movieId,
+                            })
+                        }
+                    />
                 )}
             />
         </ScreenLayout>

@@ -1,20 +1,22 @@
 import type { FC } from "react";
 import { FlatList, RefreshControl } from "react-native-gesture-handler";
-import { Link, useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
-import { SwipeAction } from "@reillymc/react-native-components/actions";
-import { SwipeActionContainer } from "@reillymc/react-native-components/layout";
 
 import {
+    ErrorState,
     HeaderIconAction,
     PageEmptyState,
-    PosterCard,
+    PageSkeletonContainer,
+    PosterCardListSkeleton,
     ScreenLayout,
 } from "@/components";
 import {
+    ShowCollectionEntryLink,
     useDeleteShowCollectionEntry,
     useShowCollection,
 } from "@/modules/showCollection";
+import { getErrorSummary } from "@/services/errors";
 import { defineStyles, useStyles } from "@/theme";
 
 const Collection: FC = () => {
@@ -24,10 +26,17 @@ const Collection: FC = () => {
     const router = useRouter();
     const {
         data: collection,
+        error,
+        isError,
+        isFetching,
         isLoading,
+        isPlaceholderData,
+        isRefetching,
         refetch,
     } = useShowCollection(collectionId);
     const { mutate: deleteCollectionEntry } = useDeleteShowCollectionEntry();
+    const isCollectionLoading =
+        isLoading || (isPlaceholderData && isFetching && !collection?.entries);
 
     return (
         <ScreenLayout
@@ -50,12 +59,23 @@ const Collection: FC = () => {
                     />
                 ),
             }}
-            isLoading={isLoading}
+            isLoading={isCollectionLoading}
+            loading={
+                <PageSkeletonContainer>
+                    <PosterCardListSkeleton />
+                </PageSkeletonContainer>
+            }
+            isErrored={isError}
+            errored={
+                <ErrorState
+                    message={getErrorSummary(error)}
+                    onRetry={() => void refetch()}
+                />
+            }
             isEmpty={!collection?.entries?.length}
             empty={
                 <PageEmptyState heading="There are no shows in this collection yet..." />
             }
-            loading={<PageEmptyState heading="Loading..." />}
         >
             <FlatList
                 contentInsetAdjustmentBehavior="automatic"
@@ -64,62 +84,22 @@ const Collection: FC = () => {
                 style={styles.list}
                 refreshControl={
                     <RefreshControl
-                        refreshing={false}
+                        refreshing={isRefetching}
                         onRefresh={() => {
                             void refetch();
                         }}
                     />
                 }
                 renderItem={({ item }) => (
-                    <SwipeActionContainer
-                        actions={[
-                            <SwipeAction
-                                label="Delete"
-                                key="delete"
-                                iconSet={Octicons}
-                                iconName="dash"
-                                onPress={() =>
-                                    deleteCollectionEntry({
-                                        collectionId,
-                                        showId: item.showId,
-                                    })
-                                }
-                                variant="destructive"
-                            />,
-                        ]}
-                    >
-                        <Link
-                            href={{
-                                pathname: "/shows/[showId]",
-                                params: { showId: item.showId },
-                            }}
-                            asChild
-                        >
-                            <Link.Menu title={item.name}>
-                                <Link.MenuAction
-                                    title="Open show"
-                                    onPress={() =>
-                                        router.push({
-                                            pathname: "/shows/[showId]",
-                                            params: {
-                                                showId: item.showId,
-                                            },
-                                        })
-                                    }
-                                    icon="chevron.right"
-                                />
-                            </Link.Menu>
-                            <Link.Trigger>
-                                <PosterCard
-                                    asLink
-                                    heading={item.name}
-                                    imageUri={item.posterPath}
-                                    subHeading={item.status}
-                                />
-                            </Link.Trigger>
-                            <Link.Preview />
-                        </Link>
-                    </SwipeActionContainer>
+                    <ShowCollectionEntryLink
+                        entry={item}
+                        onDelete={() =>
+                            deleteCollectionEntry({
+                                collectionId,
+                                showId: item.showId,
+                            })
+                        }
+                    />
                 )}
             />
         </ScreenLayout>

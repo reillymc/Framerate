@@ -7,6 +7,10 @@
  */
 
 export {
+    MovieCollectionEntryLink,
+    MovieCollectionLink,
+} from "./components";
+export {
     useDeleteMovieCollection,
     useDeleteMovieCollectionEntry,
     useFilteredMovieCollections,

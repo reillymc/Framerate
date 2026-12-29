@@ -1,21 +1,34 @@
 import type { FC } from "react";
 import { Alert, RefreshControl } from "react-native";
 import { FlatList } from "react-native-gesture-handler";
-import { Link, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
-import { SwipeAction } from "@reillymc/react-native-components/actions";
-import { ListItem } from "@reillymc/react-native-components/display";
 
-import { HeaderIconAction, PageEmptyState, ScreenLayout } from "@/components";
 import {
+    ErrorState,
+    HeaderIconAction,
+    ListItemListSkeleton,
+    PageEmptyState,
+    ScreenLayout,
+} from "@/components";
+import {
+    ShowCollectionLink,
     useDeleteShowCollection,
     useShowCollections,
 } from "@/modules/showCollection";
+import { getErrorSummary } from "@/services/errors";
 import { defineStyles, useStyles } from "@/theme";
 
 const Collections: FC = () => {
     const router = useRouter();
-    const { data: collections, isLoading, refetch } = useShowCollections();
+    const {
+        data: collections,
+        error,
+        isError,
+        isLoading,
+        isRefetching,
+        refetch,
+    } = useShowCollections();
     const { mutate: deleteCollection } = useDeleteShowCollection();
     const styles = useStyles(createStyles);
 
@@ -50,9 +63,18 @@ const Collections: FC = () => {
                 ),
             }}
             isLoading={isLoading}
+            loading={
+                <ListItemListSkeleton contentContainerStyle={styles.list} />
+            }
+            isErrored={isError}
+            errored={
+                <ErrorState
+                    message={getErrorSummary(error)}
+                    onRetry={() => void refetch()}
+                />
+            }
             isEmpty={!collections?.length}
             empty={<PageEmptyState heading="No collections" />}
-            loading={<PageEmptyState heading="Loading..." />}
         >
             <FlatList
                 contentInsetAdjustmentBehavior="automatic"
@@ -60,38 +82,14 @@ const Collections: FC = () => {
                 keyExtractor={(collection) => collection.collectionId}
                 contentContainerStyle={styles.list}
                 renderItem={({ item }) => (
-                    <Link
-                        href={{
-                            pathname: "/shows/collections/[collectionId]",
-                            params: { collectionId: item.collectionId },
-                        }}
-                        asChild
-                    >
-                        <Link.Trigger>
-                            <ListItem
-                                heading={item.name}
-                                actions={[
-                                    <SwipeAction
-                                        label="Delete"
-                                        key="delete"
-                                        iconSet={Octicons}
-                                        iconName="dash"
-                                        onPress={() =>
-                                            handleDeleteCollection(
-                                                item.collectionId,
-                                            )
-                                        }
-                                        variant="destructive"
-                                    />,
-                                ]}
-                            />
-                        </Link.Trigger>
-                        <Link.Preview />
-                    </Link>
+                    <ShowCollectionLink
+                        collection={item}
+                        onDelete={handleDeleteCollection}
+                    />
                 )}
                 refreshControl={
                     <RefreshControl
-                        refreshing={false}
+                        refreshing={isRefetching}
                         onRefresh={() => {
                             void refetch();
                         }}
@@ -106,7 +104,7 @@ export default Collections;
 
 const createStyles = defineStyles(({ palette, appTheme }) => ({
     list: {
-        paddingTop: palette.spacing.small,
+        gap: palette.spacing.small,
         paddingHorizontal: appTheme.page.horizontal,
     },
 }));
