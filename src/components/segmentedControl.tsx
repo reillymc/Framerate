@@ -34,7 +34,7 @@ export const SegmentedControl = <T extends string | number>({
     return (
         <Field {...fieldProps}>
             <TypedSegmentedControl
-                enabled={!fieldProps.disabled}
+                enabled={!(fieldProps.disabled || fieldProps.readOnly)}
                 values={options.map((option) => option.label)}
                 selectedIndex={selectedIndex}
                 fontStyle={{

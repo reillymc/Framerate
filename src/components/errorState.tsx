@@ -1,7 +1,6 @@
 import type { FC } from "react";
-import { View } from "react-native";
-import { Button } from "@reillymc/react-native-components/actions";
-import { Text } from "@reillymc/react-native-components/typography";
+import { Action } from "@reillymc/react-native-components/actions";
+import { EmptyState } from "@reillymc/react-native-components/feedback";
 
 import { defineStyles, useStyles } from "@/theme";
 
@@ -23,38 +22,28 @@ export const ErrorState: FC<ErrorStateProps> = ({
     const styles = useStyles(createStyles);
 
     return (
-        <View
+        <EmptyState
+            heading={title}
+            description={message}
+            action={<Action label={actionLabel} onPress={onRetry} />}
             style={
                 variant === "inline" ? styles.inlineContainer : styles.container
             }
-        >
-            <Text variant={variant === "inline" ? "heading" : "title"}>
-                {title}
-            </Text>
-            <Text variant="body" style={styles.message}>
-                {message}
-            </Text>
-            <Button label={actionLabel} onPress={onRetry} />
-        </View>
+        />
     );
 };
 
 const createStyles = defineStyles(({ palette }) => ({
     container: {
         flex: 1,
-        alignItems: "center",
+        alignSelf: "stretch",
         justifyContent: "center",
-        gap: palette.spacing.medium,
         padding: palette.spacing.large,
         backgroundColor: palette.color.background,
     },
     inlineContainer: {
-        alignItems: "center",
+        alignSelf: "stretch",
         justifyContent: "center",
-        gap: palette.spacing.medium,
         padding: palette.spacing.large,
-    },
-    message: {
-        textAlign: "center",
     },
 }));

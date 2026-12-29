@@ -276,6 +276,7 @@ const createStyles = defineStyles(
             position: "absolute",
             top: -(posterHeight / (7 / 4)),
             left: appTheme.page.horizontal + palette.spacing.small,
+            backgroundColor: palette.color.surface,
             shadowColor: systems.shadow.color,
             shadowOffset: {
                 width: 0,

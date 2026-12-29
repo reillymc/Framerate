@@ -1,7 +1,7 @@
 import type { FC } from "react";
-import { EmptyState } from "@reillymc/react-native-components/feedback";
 import { Text } from "@reillymc/react-native-components/typography";
 
+import { PageEmptyState } from "@/components";
 import { defineStyles, useStyles } from "@/theme";
 
 import type { ReviewFilter } from "../models";
@@ -19,7 +19,7 @@ interface ReviewListEmptyStateProps {
 
 export const ReviewListEmptyState: FC<ReviewListEmptyStateProps> = ({
     filters,
-}) => <EmptyState heading={`No watches${getSummarySuffix(filters)}`} />;
+}) => <PageEmptyState heading={`No watches${getSummarySuffix(filters)}`} />;
 
 interface ReviewListSummaryProps {
     count: number | undefined;

@@ -22,6 +22,7 @@ const lightPaletteColors: Palette["color"] = {
     secondaryForeground: "#F4EDEA",
     destructive: "#ff382e",
     destructiveForeground: "#F4EDEA",
+    error: "#d63333",
     success: "#4ed633",
     warning: "#f5c61d",
     muted: "#f7f3f2",
@@ -49,6 +50,7 @@ const darkPaletteColors: Palette["color"] = {
     secondaryForeground: "#12263A",
     destructive: "#ff382e",
     destructiveForeground: "#F4EDEA",
+    error: "#d63333",
     success: "#4ed633",
     warning: "#f5c61d",
     muted: "#20252a",
@@ -108,7 +110,6 @@ export const { AppThemeProvider, defineStyles, useStyles, useAppTheme } =
 
 export const createAppThemeOverrides: ThemeOverridesFactory = (palette) => ({
     menuItem: { paddingVertical: palette.spacing.small },
-    status: { color: { danger: "#d63333" } },
     swipeActionContainer: { margin: palette.spacing.tiny },
     text: { font: { title: { weight: "700" } } },
     highlightedText: { highlight: { weight: { body: "600" } } },

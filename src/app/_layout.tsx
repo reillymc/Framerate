@@ -172,14 +172,14 @@ const RootNavigator: FC<{
                 <Stack screenOptions={{ headerShown: false }}>
                     <Stack.Protected
                         guard={isAuthenticated}
-                        redirectTo="/login"
+                        redirectTo={{ name: "(auth)" }}
                     >
                         <Stack.Screen name="index" />
                         <Stack.Screen name="(app)" />
                     </Stack.Protected>
                     <Stack.Protected
                         guard={!isAuthenticated}
-                        redirectTo="/movies"
+                        redirectTo={{ name: "(app)" }}
                     >
                         <Stack.Screen name="(auth)" />
                     </Stack.Protected>

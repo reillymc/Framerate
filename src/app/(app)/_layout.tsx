@@ -34,7 +34,7 @@ const AppLayoutNavigator = () => {
             />
             <Stack.Protected
                 guard={isAdmin || isLoadingUser}
-                redirectTo="/movies"
+                redirectTo={{ name: "(tabs)" }}
             >
                 <Stack.Screen
                     name="administration"

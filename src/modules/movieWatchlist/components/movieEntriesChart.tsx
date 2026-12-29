@@ -97,7 +97,6 @@ export const MovieEntriesChart: FC<MovieEntriesChartProps> = ({
                 scheduleOnRN(handlePressDate, result);
             }
         },
-        [],
     );
 
     if (!(chartData.length && largestCount)) return null;

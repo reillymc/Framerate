@@ -1,4 +1,5 @@
 import type { FC } from "react";
+import { useIsPreview } from "expo-router";
 import { Stack } from "expo-router/stack";
 
 import type { ScreenLayoutProps } from "./screenLayout.types";
@@ -16,7 +17,9 @@ export const ScreenLayout: FC<ScreenLayoutProps> = ({
     isLoading,
     isSearching,
 }) => {
-    const meta = options ? <Stack.Screen options={options} /> : null;
+    const isPreview = useIsPreview();
+    const meta =
+        options && !isPreview ? <Stack.Screen options={options} /> : null;
 
     let content = children;
     if (isLoading) {

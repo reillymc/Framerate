@@ -68,7 +68,7 @@ const Profile: FC = () => {
                     {status === "errored" && (
                         <Status
                             message="An error occurred when generating the invite link"
-                            tone="danger"
+                            tone="error"
                             iconSet={Octicons}
                             iconName="x-circle-fill"
                         />

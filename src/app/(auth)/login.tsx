@@ -102,7 +102,7 @@ const LoginScreen: FC = () => {
                         {error && (
                             <Status
                                 message={error}
-                                tone="danger"
+                                tone="error"
                                 iconSet={Octicons}
                                 iconName="x-circle-fill"
                             />

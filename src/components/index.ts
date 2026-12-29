@@ -1,4 +1,3 @@
-export { CustomTabBar } from "./customTabBar";
 export { ErrorState } from "./errorState";
 export { Fade } from "./fade";
 export { HeaderCloseAction } from "./headerCloseAction";
