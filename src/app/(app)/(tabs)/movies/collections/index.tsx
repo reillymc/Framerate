@@ -6,7 +6,7 @@ import Octicons from "@react-native-vector-icons/octicons/static";
 import { SwipeAction } from "@reillymc/react-native-components/actions";
 import { ListItem } from "@reillymc/react-native-components/display";
 
-import { EmptyState, HeaderIconAction, ScreenLayout } from "@/components";
+import { HeaderIconAction, PageEmptyState, ScreenLayout } from "@/components";
 import {
     useDeleteMovieCollection,
     useMovieCollections,
@@ -51,8 +51,8 @@ const Collections: FC = () => {
             }}
             isLoading={isLoading}
             isEmpty={!collections?.length}
-            empty={<EmptyState heading="No collections" />}
-            loading={<EmptyState heading="Loading..." />}
+            empty={<PageEmptyState heading="No collections" />}
+            loading={<PageEmptyState heading="Loading..." />}
         >
             <FlatList
                 contentInsetAdjustmentBehavior="automatic"

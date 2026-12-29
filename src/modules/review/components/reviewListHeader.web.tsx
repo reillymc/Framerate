@@ -1,13 +1,17 @@
 import { View } from "react-native";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { IconAction } from "@reillymc/react-native-components/actions";
-import type { ValueItem } from "@reillymc/react-native-components/forms";
-
 import {
-    DropdownButton,
-    type WebDropdownItem,
-    WebDropdownMenu,
-} from "@/components/webDropdown";
+    Divider,
+    Tag,
+    TagIcon,
+} from "@reillymc/react-native-components/display";
+import type { ValueItem } from "@reillymc/react-native-components/forms";
+import {
+    MenuButton,
+    MenuButtonItem,
+} from "@reillymc/react-native-components/overlays";
+
 import { defineStyles, useStyles } from "@/theme";
 
 import type { ReviewFilter, ReviewOrder, ReviewSort } from "../models";
@@ -20,6 +24,14 @@ interface ReviewListHeaderProps {
     onChangeOrder: (order: ReviewOrder) => void;
     onChangeSort: (sort: ReviewSort) => void;
 }
+
+const DropdownButton = ({ label }: { label: string }) => (
+    <Tag
+        label={label}
+        tone="light"
+        icon={<TagIcon iconSet={Octicons} iconName="chevron-down" />}
+    />
+);
 
 export const ReviewListHeader = ({
     filters,
@@ -36,22 +48,6 @@ export const ReviewListHeader = ({
         { value: "desc", label: "Descending" },
     ];
 
-    const sortItems: WebDropdownItem[] = [
-        ...orderOptions.map(({ value, label }) => ({
-            key: `order-${value}`,
-            label,
-            selected: order === value,
-            onSelect: () => onChangeOrder(value),
-        })),
-        { key: "separator", type: "separator" },
-        ...SortOptions.map(({ value, label }) => ({
-            key: `sort-${value}`,
-            label,
-            selected: sort === value,
-            onSelect: () => onChangeSort(value),
-        })),
-    ];
-
     return (
         <View
             style={[
@@ -62,20 +58,23 @@ export const ReviewListHeader = ({
         >
             <View style={styles.webFilterButtons}>
                 {filters.map((filter) => (
-                    <WebDropdownMenu
+                    <MenuButton
                         key={filter.key}
                         accessibilityLabel={filter.accessibilityLabel}
                         trigger={<DropdownButton label={filter.label} />}
-                        items={filter.options.map((option) => ({
-                            key: option.key,
-                            label: option.label,
-                            selected: option.selected,
-                            onSelect: option.onPress,
-                        }))}
-                    />
+                    >
+                        {filter.options.map((option) => (
+                            <MenuButtonItem
+                                key={option.key}
+                                label={option.label}
+                                selected={option.selected}
+                                onPress={option.onPress}
+                            />
+                        ))}
+                    </MenuButton>
                 ))}
             </View>
-            <WebDropdownMenu
+            <MenuButton
                 accessibilityLabel="Sort and order reviews"
                 trigger={
                     <IconAction
@@ -84,8 +83,25 @@ export const ReviewListHeader = ({
                         style={[styles.sortIcon, styles.sortTrigger]}
                     />
                 }
-                items={sortItems}
-            />
+            >
+                {orderOptions.map(({ value, label }) => (
+                    <MenuButtonItem
+                        key={`order-${value}`}
+                        label={label}
+                        selected={order === value}
+                        onPress={() => onChangeOrder(value)}
+                    />
+                ))}
+                <Divider key="separator" />
+                {SortOptions.map(({ value, label }) => (
+                    <MenuButtonItem
+                        key={`sort-${value}`}
+                        label={label}
+                        selected={sort === value}
+                        onPress={() => onChangeSort(value)}
+                    />
+                ))}
+            </MenuButton>
         </View>
     );
 };

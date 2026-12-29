@@ -1,7 +1,7 @@
 import type { FC } from "react";
+import { EmptyState } from "@reillymc/react-native-components/feedback";
 import { Text } from "@reillymc/react-native-components/typography";
 
-import { EmptyState } from "@/components";
 import { defineStyles, useStyles } from "@/theme";
 
 import type { ReviewFilter } from "../models";

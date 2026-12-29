@@ -8,9 +8,13 @@ import {
     ToggleInput,
     type ValueItem,
 } from "@reillymc/react-native-components/forms";
+import {
+    CollapsiblePanel,
+    HorizontalCollapsiblePanel,
+} from "@reillymc/react-native-components/layout";
 import { usePalette } from "@reillymc/react-native-components/theme";
 
-import { CollapsiblePanel, SelectionPicker } from "@/components";
+import { SelectionPicker } from "@/components";
 import { defineStyles, useStyles } from "@/theme";
 
 import { AbsoluteRatingScale } from "../models";
@@ -65,7 +69,10 @@ export const ReviewForm: FC<ReviewFormProps> = ({
                     value={includeDate}
                     onChange={onIncludeDateChange}
                 />
-                <CollapsiblePanel collapsed={!includeDate} direction="left">
+                <HorizontalCollapsiblePanel
+                    collapsed={!includeDate}
+                    direction="left"
+                >
                     <DateTimePicker
                         value={date}
                         mode="date"
@@ -77,7 +84,7 @@ export const ReviewForm: FC<ReviewFormProps> = ({
                         }
                         accentColor={palette.color.primary as string}
                     />
-                </CollapsiblePanel>
+                </HorizontalCollapsiblePanel>
             </View>
             <ToggleInput
                 label="Review"

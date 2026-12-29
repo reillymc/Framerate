@@ -2,19 +2,17 @@ import { type FC, useState } from "react";
 import { Platform, ScrollView, View } from "react-native";
 import { setStringAsync, setUrlAsync } from "expo-clipboard";
 import { useRouter } from "expo-router";
+import Octicons from "@react-native-vector-icons/octicons/static";
 import { Button } from "@reillymc/react-native-components/actions";
+import { Status } from "@reillymc/react-native-components/feedback";
 import {
     TextInput,
     ToggleInput,
 } from "@reillymc/react-native-components/forms";
+import { CollapsiblePanel } from "@reillymc/react-native-components/layout";
 import { Text } from "@reillymc/react-native-components/typography";
 
-import {
-    CollapsiblePanel,
-    HeaderCloseAction,
-    ScreenLayout,
-    StatusIndicator,
-} from "@/components";
+import { HeaderCloseAction, ScreenLayout } from "@/components";
 import { useFramerateServices } from "@/hooks";
 import { useClientConfig, useSaveClientConfig } from "@/modules/meta";
 import { defineStyles, useStyles } from "@/theme";
@@ -67,6 +65,22 @@ const Profile: FC = () => {
             >
                 <Text variant="title">Create Invite Link</Text>
                 <View style={styles.section}>
+                    {status === "errored" && (
+                        <Status
+                            message="An error occurred when generating the invite link"
+                            tone="danger"
+                            iconSet={Octicons}
+                            iconName="x-circle-fill"
+                        />
+                    )}
+                    {status === "success" && (
+                        <Status
+                            message="Invitation link copied to clipboard"
+                            tone="success"
+                            iconSet={Octicons}
+                            iconName="check-circle-fill"
+                        />
+                    )}
                     <TextInput
                         disabled={status === "loading"}
                         autoCapitalize="none"
@@ -84,18 +98,6 @@ const Profile: FC = () => {
                         onPress={onGenerateLink}
                         disabled={!email || status === "loading"}
                         style={styles.submitButton}
-                    />
-                    <StatusIndicator
-                        error={
-                            status === "errored"
-                                ? "An error occurred when generating the invite link"
-                                : undefined
-                        }
-                        success={
-                            status === "success"
-                                ? "Invitation link copied to clipboard"
-                                : undefined
-                        }
                     />
                 </View>
                 <Text variant="title">Media Links</Text>

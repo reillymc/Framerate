@@ -1,9 +1,9 @@
 import type { FC } from "react";
-import { Button } from "@reillymc/react-native-components/actions";
+import { Action } from "@reillymc/react-native-components/actions";
 
 import {
-    EmptyState,
     ErrorState,
+    PageEmptyState,
     PosterGrid,
     PosterGridSkeleton,
     ScreenLayout,
@@ -55,10 +55,10 @@ const Browse: FC = () => {
             }
             isEmpty={!shows?.length}
             empty={
-                <EmptyState
+                <PageEmptyState
                     heading="No popular shows available"
                     action={
-                        <Button
+                        <Action
                             label="Refresh"
                             onPress={() => void refetch()}
                         />

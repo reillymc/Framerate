@@ -6,12 +6,15 @@ import { Action, SwipeAction } from "@reillymc/react-native-components/actions";
 import { ListItem } from "@reillymc/react-native-components/display";
 import { TextInput } from "@reillymc/react-native-components/forms";
 import { Icon } from "@reillymc/react-native-components/icons";
-import { ContextMenu } from "@reillymc/react-native-components/overlays";
+import { CollapsiblePanel } from "@reillymc/react-native-components/layout";
+import {
+    ContextMenu,
+    ContextMenuItem,
+} from "@reillymc/react-native-components/overlays";
 import { usePalette } from "@reillymc/react-native-components/theme";
 import { Text } from "@reillymc/react-native-components/typography";
 
 import {
-    CollapsiblePanel,
     HeaderCloseAction,
     ListDualEntry,
     ListEntry,
@@ -215,46 +218,47 @@ const Profile: FC = () => {
                                             (venue) => (
                                                 <ContextMenu
                                                     key={venue}
-                                                    actions={[
-                                                        {
-                                                            key: "delete",
-                                                            label: "Delete",
-                                                        },
-                                                    ]}
-                                                    onActionPress={() =>
-                                                        removeVenue(venue)
-                                                    }
                                                     tabIndex={0}
+                                                    trigger={
+                                                        <ListItem
+                                                            heading={
+                                                                <Text>
+                                                                    {venue}
+                                                                </Text>
+                                                            }
+                                                            corners="square"
+                                                            theme={{
+                                                                surface: {
+                                                                    backgroundColor:
+                                                                        palette
+                                                                            .color
+                                                                            .inset,
+                                                                },
+                                                            }}
+                                                            actions={[
+                                                                <SwipeAction
+                                                                    label="Delete"
+                                                                    iconSet={
+                                                                        Octicons
+                                                                    }
+                                                                    key="delete"
+                                                                    iconName="dash"
+                                                                    variant="destructive"
+                                                                    onPress={() =>
+                                                                        removeVenue(
+                                                                            venue,
+                                                                        )
+                                                                    }
+                                                                />,
+                                                            ]}
+                                                        />
+                                                    }
                                                 >
-                                                    <ListItem
-                                                        heading={
-                                                            <Text>{venue}</Text>
+                                                    <ContextMenuItem
+                                                        label="Delete"
+                                                        onPress={() =>
+                                                            removeVenue(venue)
                                                         }
-                                                        corners="square"
-                                                        theme={{
-                                                            surface: {
-                                                                backgroundColor:
-                                                                    palette
-                                                                        .color
-                                                                        .inset,
-                                                            },
-                                                        }}
-                                                        actions={[
-                                                            <SwipeAction
-                                                                label="Delete"
-                                                                iconSet={
-                                                                    Octicons
-                                                                }
-                                                                key="delete"
-                                                                iconName="dash"
-                                                                variant="destructive"
-                                                                onPress={() =>
-                                                                    removeVenue(
-                                                                        venue,
-                                                                    )
-                                                                }
-                                                            />,
-                                                        ]}
                                                     />
                                                 </ContextMenu>
                                             ),
@@ -317,50 +321,49 @@ const Profile: FC = () => {
                                             }) => (
                                                 <ContextMenu
                                                     key={companyId}
-                                                    actions={[
-                                                        {
-                                                            key: "delete",
-                                                            label: "Delete",
-                                                        },
-                                                    ]}
-                                                    onActionPress={() =>
-                                                        deleteCompany({
-                                                            companyId,
-                                                        })
-                                                    }
                                                     tabIndex={0}
+                                                    trigger={
+                                                        <ListItem
+                                                            heading={
+                                                                <Text>{`${firstName} ${lastName}`}</Text>
+                                                            }
+                                                            corners="square"
+                                                            theme={{
+                                                                surface: {
+                                                                    backgroundColor:
+                                                                        palette
+                                                                            .color
+                                                                            .inset,
+                                                                },
+                                                            }}
+                                                            actions={[
+                                                                <SwipeAction
+                                                                    label="Delete"
+                                                                    iconSet={
+                                                                        Octicons
+                                                                    }
+                                                                    key="delete"
+                                                                    iconName="dash"
+                                                                    variant="destructive"
+                                                                    onPress={() =>
+                                                                        deleteCompany(
+                                                                            {
+                                                                                companyId,
+                                                                            },
+                                                                        )
+                                                                    }
+                                                                />,
+                                                            ]}
+                                                        />
+                                                    }
                                                 >
-                                                    <ListItem
-                                                        heading={
-                                                            <Text>{`${firstName} ${lastName}`}</Text>
+                                                    <ContextMenuItem
+                                                        label="Delete"
+                                                        onPress={() =>
+                                                            deleteCompany({
+                                                                companyId,
+                                                            })
                                                         }
-                                                        corners="square"
-                                                        theme={{
-                                                            surface: {
-                                                                backgroundColor:
-                                                                    palette
-                                                                        .color
-                                                                        .inset,
-                                                            },
-                                                        }}
-                                                        actions={[
-                                                            <SwipeAction
-                                                                label="Delete"
-                                                                iconSet={
-                                                                    Octicons
-                                                                }
-                                                                key="delete"
-                                                                iconName="dash"
-                                                                variant="destructive"
-                                                                onPress={() =>
-                                                                    deleteCompany(
-                                                                        {
-                                                                            companyId,
-                                                                        },
-                                                                    )
-                                                                }
-                                                            />,
-                                                        ]}
                                                     />
                                                 </ContextMenu>
                                             ),

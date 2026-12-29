@@ -2,19 +2,16 @@ import { type FC, useEffect, useRef, useState } from "react";
 import { Platform, type TextInputInstance, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import Octicons from "@react-native-vector-icons/octicons/static";
 import { Action, Button } from "@reillymc/react-native-components/actions";
+import { Status } from "@reillymc/react-native-components/feedback";
 import {
     FormContainer,
     TextInput,
 } from "@reillymc/react-native-components/forms";
 import { Text } from "@reillymc/react-native-components/typography";
 
-import {
-    HeaderCloseAction,
-    HostActions,
-    ScreenLayout,
-    StatusIndicator,
-} from "@/components";
+import { HeaderCloseAction, HostActions, ScreenLayout } from "@/components";
 import { WebPageLayout } from "@/constants/layout";
 import { useSession } from "@/modules/auth";
 import { defineStyles, useStyles } from "@/theme";
@@ -93,7 +90,14 @@ const RegisterScreen: FC = () => {
                             <Text variant="title">Register Account</Text>
                         </View>
                     )}
-                    <StatusIndicator error={error} />
+                    {error && (
+                        <Status
+                            message={error}
+                            tone="danger"
+                            iconSet={Octicons}
+                            iconName="x-circle-fill"
+                        />
+                    )}
                     <TextInput
                         autoCapitalize="none"
                         clearButtonMode="while-editing"

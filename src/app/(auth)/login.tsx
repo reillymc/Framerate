@@ -12,14 +12,16 @@ import Animated, {
 } from "react-native-reanimated";
 import { DeviceType, deviceType } from "expo-device";
 import { useRouter } from "expo-router";
+import Octicons from "@react-native-vector-icons/octicons/static";
 import { Action, Button } from "@reillymc/react-native-components/actions";
+import { Status } from "@reillymc/react-native-components/feedback";
 import {
     FormContainer,
     TextInput,
 } from "@reillymc/react-native-components/forms";
 import { Text } from "@reillymc/react-native-components/typography";
 
-import { HostActions, Logo, ScreenLayout, StatusIndicator } from "@/components";
+import { HostActions, Logo, ScreenLayout } from "@/components";
 import { WebPageLayout } from "@/constants/layout";
 import { useSession } from "@/modules/auth";
 import { defineStyles, useStyles } from "@/theme";
@@ -97,7 +99,14 @@ const LoginScreen: FC = () => {
                         style={styles.form}
                         layout={LinearTransition.springify().mass(0.5)}
                     >
-                        <StatusIndicator error={error} />
+                        {error && (
+                            <Status
+                                message={error}
+                                tone="danger"
+                                iconSet={Octicons}
+                                iconName="x-circle-fill"
+                            />
+                        )}
                         <TextInput
                             label="Email"
                             textContentType="username"

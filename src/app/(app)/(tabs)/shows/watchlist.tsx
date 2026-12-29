@@ -1,10 +1,10 @@
 import type { FC } from "react";
-import { Button } from "@reillymc/react-native-components/actions";
+import { Action } from "@reillymc/react-native-components/actions";
 import { usePalette } from "@reillymc/react-native-components/theme";
 
 import {
-    EmptyState,
     ErrorState,
+    PageEmptyState,
     PosterSectionListSkeleton,
     ScreenLayout,
 } from "@/components";
@@ -52,10 +52,10 @@ const Watchlist: FC = () => {
             }
             isEmpty={!watchlist?.entries?.length}
             empty={
-                <EmptyState
+                <PageEmptyState
                     heading="No shows on watchlist"
                     action={
-                        <Button
+                        <Action
                             label="Refresh"
                             onPress={() => void refetch()}
                         />

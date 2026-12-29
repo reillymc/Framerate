@@ -6,8 +6,8 @@ import { SwipeAction } from "@reillymc/react-native-components/actions";
 import { SwipeActionContainer } from "@reillymc/react-native-components/layout";
 
 import {
-    EmptyState,
     HeaderIconAction,
+    PageEmptyState,
     PosterCard,
     ScreenLayout,
 } from "@/components";
@@ -54,9 +54,9 @@ const Collection: FC = () => {
             isLoading={isLoading}
             isEmpty={!collection?.entries?.length}
             empty={
-                <EmptyState heading="There are no movies in this collection yet..." />
+                <PageEmptyState heading="There are no movies in this collection yet..." />
             }
-            loading={<EmptyState heading="Loading..." />}
+            loading={<PageEmptyState heading="Loading..." />}
         >
             <FlatList
                 contentInsetAdjustmentBehavior="automatic"

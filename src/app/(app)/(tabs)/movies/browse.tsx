@@ -1,9 +1,9 @@
 import type { FC } from "react";
-import { Button } from "@reillymc/react-native-components/actions";
+import { Action } from "@reillymc/react-native-components/actions";
 
 import {
-    EmptyState,
     ErrorState,
+    PageEmptyState,
     PosterGrid,
     PosterGridSkeleton,
     ScreenLayout,
@@ -53,12 +53,12 @@ const Browse: FC = () => {
                     onRetry={refetch}
                 />
             }
-            isEmpty={!movies?.length}
+            isEmpty={!!movies?.length}
             empty={
-                <EmptyState
+                <PageEmptyState
                     heading="No popular movies available"
                     action={
-                        <Button
+                        <Action
                             label="Refresh"
                             onPress={() => void refetch()}
                         />

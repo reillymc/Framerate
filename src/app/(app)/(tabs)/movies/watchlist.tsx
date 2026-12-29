@@ -1,11 +1,11 @@
 import type { FC } from "react";
 import { useLocalSearchParams } from "expo-router";
-import { Button } from "@reillymc/react-native-components/actions";
+import { Action } from "@reillymc/react-native-components/actions";
 import { usePalette } from "@reillymc/react-native-components/theme";
 
 import {
-    EmptyState,
     ErrorState,
+    PageEmptyState,
     PosterSectionListSkeleton,
     ScreenLayout,
 } from "@/components";
@@ -55,10 +55,10 @@ const Watchlist: FC = () => {
             }
             isEmpty={!watchlist?.entries?.length}
             empty={
-                <EmptyState
+                <PageEmptyState
                     heading="No movies on watchlist"
                     action={
-                        <Button
+                        <Action
                             label="Refresh"
                             onPress={() => void refetch()}
                         />

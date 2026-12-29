@@ -1,8 +1,14 @@
 import { type FC, useEffect, useState } from "react";
-import { Modal, Pressable, useWindowDimensions, View } from "react-native";
+import {
+    Modal,
+    Pressable,
+    ScrollView,
+    useWindowDimensions,
+    View,
+} from "react-native";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { Action } from "@reillymc/react-native-components/actions";
-import { Menu, MenuItem } from "@reillymc/react-native-components/overlays";
+import { MenuItem } from "@reillymc/react-native-components/overlays";
 import { usePalette } from "@reillymc/react-native-components/theme";
 import { Text } from "@reillymc/react-native-components/typography";
 
@@ -182,11 +188,11 @@ export const SelectionSheet: FC<SelectionSheetProps> = ({
                         </View>
                     )}
                     {items.length > 0 ? (
-                        <Menu
-                            data={items}
-                            theme={{ maxHeight: menuMaxHeight }}
-                            keyExtractor={(item) => item.value.toString()}
-                            renderItem={({ item }) => {
+                        <ScrollView
+                            style={{ maxHeight: menuMaxHeight }}
+                            keyboardShouldPersistTaps="handled"
+                        >
+                            {items.map((item) => {
                                 const selected = selectedItems.some(
                                     (selectedItem) =>
                                         selectedItem.value === item.value,
@@ -194,6 +200,7 @@ export const SelectionSheet: FC<SelectionSheetProps> = ({
 
                                 return (
                                     <MenuItem
+                                        key={item.value.toString()}
                                         accessibilityLabel={
                                             selected
                                                 ? `${item.label}, selected`
@@ -209,8 +216,8 @@ export const SelectionSheet: FC<SelectionSheetProps> = ({
                                         onPress={() => onSelectItem(item)}
                                     />
                                 );
-                            }}
-                        />
+                            })}
+                        </ScrollView>
                     ) : (
                         <Text variant="body" style={styles.empty}>
                             No options available
