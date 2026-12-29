@@ -24,6 +24,9 @@ export const useDefaultScreenOptions = (): NativeStackNavigationOptions => {
             fontFamily: palette.font.family.sans,
             fontWeight: "800",
         },
+        scrollEdgeEffects: {
+            top: "soft",
+        },
         contentStyle: {
             paddingTop:
                 Platform.OS === "web" ? 0 : appTheme.header.screenContentTop,

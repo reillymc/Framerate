@@ -53,7 +53,7 @@ const Browse: FC = () => {
                     onRetry={refetch}
                 />
             }
-            isEmpty={!!movies?.length}
+            isEmpty={!movies?.length}
             empty={
                 <PageEmptyState
                     heading="No popular movies available"
