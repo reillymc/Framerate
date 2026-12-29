@@ -1,3 +1,4 @@
+export { BackdropSkeleton } from "./backdropSkeleton";
 export { ErrorState } from "./errorState";
 export { Fade } from "./fade";
 export { HeaderCloseAction } from "./headerCloseAction";
@@ -13,6 +14,7 @@ export { MediaLinks } from "./mediaLinks";
 export { PageEmptyState } from "./pageEmptyState";
 export { PageSkeletonContainer } from "./pageSkeletonContainer";
 export { ParallaxScrollView } from "./parallaxScrollView";
+export type { PosterProps } from "./poster";
 export {
     Poster,
     PosterCard,

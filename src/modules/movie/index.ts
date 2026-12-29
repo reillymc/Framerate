@@ -6,6 +6,7 @@
  */
 
 export {
+    MovieDetails,
     MovieLink,
     MoviePosterLink,
     MovieSearchResults,

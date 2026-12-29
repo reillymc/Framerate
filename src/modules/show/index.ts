@@ -7,6 +7,7 @@
 
 export {
     PopularShowsCarousel,
+    ShowDetails,
     ShowLink,
     ShowPosterLink,
     ShowSearchResults,

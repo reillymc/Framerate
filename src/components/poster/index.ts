@@ -1,3 +1,4 @@
+export type { PosterProps } from "./poster";
 export { Poster } from "./poster";
 export { PosterCard } from "./posterCard";
 export { PosterCardListSkeleton } from "./posterCardListSkeleton";

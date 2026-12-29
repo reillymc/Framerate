@@ -10,6 +10,7 @@ interface PosterRowSkeletonProps {
     count?: number;
     size?: PosterSize;
     style?: StyleProp<ViewStyle>;
+    subHeading?: boolean;
     teaseSpacing?: boolean;
 }
 
@@ -17,6 +18,7 @@ export const PosterRowSkeleton: FC<PosterRowSkeletonProps> = ({
     count = 3,
     size = "medium",
     style,
+    subHeading = false,
     teaseSpacing = false,
 }) => {
     const styles = useStyles(createStyles);
@@ -34,6 +36,7 @@ export const PosterRowSkeleton: FC<PosterRowSkeletonProps> = ({
                 <PosterSkeleton
                     key={key}
                     size={size}
+                    subHeading={subHeading}
                     teaseSpacing={teaseSpacing}
                     heading
                 />

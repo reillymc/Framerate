@@ -1,5 +1,5 @@
 import type { FC, ReactElement } from "react";
-import { type ScrollViewProps, StyleSheet, View } from "react-native";
+import { type ScrollViewProps, View } from "react-native";
 import Animated, {
     Extrapolation,
     interpolate,
@@ -7,10 +7,12 @@ import Animated, {
     useAnimatedStyle,
     useScrollOffset,
 } from "react-native-reanimated";
+import { ScrollViewMarker } from "react-native-screens/experimental";
 
 import { defineStyles, useStyles } from "@/theme";
 
 const HEADER_HEIGHT = 300;
+const CONTENT_OVERLAP = 20;
 
 type Props = {
     headerImage: ReactElement;
@@ -32,7 +34,7 @@ export const ParallaxScrollView: FC<Props> = ({
         const translateY = interpolate(
             scrollOffset.value,
             [-HEADER_HEIGHT, 0, HEADER_HEIGHT],
-            [HEADER_HEIGHT * 0.5, 0, -HEADER_HEIGHT * 0.4],
+            [-HEADER_HEIGHT * 0.5, 0, HEADER_HEIGHT * 0.6],
             Extrapolation.CLAMP,
         );
 
@@ -57,42 +59,47 @@ export const ParallaxScrollView: FC<Props> = ({
     });
 
     return (
-        <View style={styles.container}>
-            <Animated.View
-                style={[
-                    styles.header,
-                    { height: HEADER_HEIGHT },
-                    headerAnimatedStyle,
-                ]}
-            >
-                {headerImage}
-            </Animated.View>
+        <ScrollViewMarker
+            scrollEdgeEffects={{ top: "soft" }}
+            style={styles.scrollMarker}
+        >
             <Animated.ScrollView
                 {...props}
                 ref={scrollRef}
                 scrollEventThrottle={16}
-                contentContainerStyle={[contentContainerStyle]}
+                contentInsetAdjustmentBehavior="never"
                 style={styles.scroll}
             >
-                {props.children}
+                <Animated.View
+                    style={[
+                        styles.header,
+                        { height: HEADER_HEIGHT },
+                        headerAnimatedStyle,
+                    ]}
+                >
+                    {headerImage}
+                </Animated.View>
+                <View style={[styles.content, contentContainerStyle]}>
+                    {props.children}
+                </View>
             </Animated.ScrollView>
-        </View>
+        </ScrollViewMarker>
     );
 };
 
 const createStyles = defineStyles(({ palette }) => ({
-    container: {
+    scrollMarker: {
         flex: 1,
-        backgroundColor: palette.color.background,
     },
     scroll: {
         flex: 1,
-        paddingTop: 280,
+        backgroundColor: palette.color.background,
+    },
+    content: {
+        marginTop: -CONTENT_OVERLAP,
     },
     header: {
-        ...StyleSheet.absoluteFill,
-        height: HEADER_HEIGHT,
-        zIndex: 0,
+        width: "100%",
         overflow: "hidden",
     },
 }));
