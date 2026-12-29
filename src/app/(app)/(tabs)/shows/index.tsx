@@ -21,13 +21,14 @@ import { usePosterDimensions } from "@/hooks";
 import { ReviewSummaryCard } from "@/modules/review";
 import {
     type Show,
+    ShowPosterLink,
     ShowSearchResults,
     usePopularShows,
     useRecentShowSearches,
     useSearchShows,
 } from "@/modules/show";
 import { useShowCollections } from "@/modules/showCollection";
-import { useShowsReviews } from "@/modules/showReview";
+import { ShowReviewLink, useShowsReviews } from "@/modules/showReview";
 import {
     ShowUpNextList,
     useDeleteShowWatchlistEntry,
@@ -161,74 +162,18 @@ const Shows: FC = () => {
                                 showsHorizontalScrollIndicator={false}
                                 decelerationRate="fast"
                                 snapToInterval={browsePoster.interval}
-                                renderItem={({ item }) => {
-                                    const onWatchlist = watchlistIds.has(
-                                        item.id,
-                                    );
-
-                                    return (
-                                        <Link
-                                            href={{
-                                                pathname: "/shows/[showId]",
-                                                params: {
-                                                    showId: item.id,
-                                                },
-                                            }}
-                                            asChild
-                                        >
-                                            <Link.Menu title={item.name}>
-                                                <Link.MenuAction
-                                                    title="Add Watch"
-                                                    onPress={() =>
-                                                        router.push({
-                                                            pathname:
-                                                                "/shows/[showId]/watches/new",
-                                                            params: {
-                                                                showId: item.id,
-                                                            },
-                                                        })
-                                                    }
-                                                    icon="plus"
-                                                />
-                                                <Link.MenuAction
-                                                    title={
-                                                        onWatchlist
-                                                            ? "Remove from Watchlist"
-                                                            : "Add to Watchlist"
-                                                    }
-                                                    onPress={() =>
-                                                        onWatchlist
-                                                            ? deleteWatchlistEntry(
-                                                                  {
-                                                                      showId: item.id,
-                                                                  },
-                                                              )
-                                                            : saveWatchlistEntry(
-                                                                  {
-                                                                      showId: item.id,
-                                                                  },
-                                                              )
-                                                    }
-                                                    icon={
-                                                        onWatchlist
-                                                            ? "eye.slash"
-                                                            : "eye"
-                                                    }
-                                                />
-                                            </Link.Menu>
-                                            <Link.Trigger>
-                                                <Poster
-                                                    key={item.id}
-                                                    heading={item.name}
-                                                    imageUri={item.posterPath}
-                                                    {...browsePoster.configuration}
-                                                    asLink
-                                                />
-                                            </Link.Trigger>
-                                            <Link.Preview />
-                                        </Link>
-                                    );
-                                }}
+                                renderItem={({ item }) => (
+                                    <ShowPosterLink
+                                        show={item}
+                                        posterConfiguration={
+                                            browsePoster.configuration
+                                        }
+                                        isOnWatchlist={watchlistIds.has(
+                                            item.id,
+                                        )}
+                                        onToggleWatchlist={toggleWatchlist}
+                                    />
+                                )}
                             />
                         </Section>
                         <Section title="Collections" href="/shows/collections">
@@ -258,42 +203,11 @@ const Shows: FC = () => {
                         <Section title="My Watches" href="/shows/watches" />
                     </>
                 }
-                data={reviewList}
-                CellRendererComponent={PaddedCell}
                 renderItem={({ item }) => (
-                    <Link
-                        key={item.reviewId}
-                        href={{
-                            pathname: "/shows/[showId]",
-                            params: { showId: item.show.id },
-                        }}
-                        asChild
-                    >
-                        <Link.Menu title={item.show.name}>
-                            <Link.MenuAction
-                                title="Open Watch"
-                                onPress={() =>
-                                    router.push({
-                                        pathname: "/shows/watches/[reviewId]",
-                                        params: {
-                                            reviewId: item.reviewId,
-                                        },
-                                    })
-                                }
-                                icon="book"
-                            />
-                        </Link.Menu>
-                        <Link.Trigger>
-                            <ReviewSummaryCard
-                                review={item}
-                                mediaTitle={item.show.name}
-                                mediaDate={item.show.firstAirDate}
-                                mediaPosterPath={item.show.posterPath}
-                                starCount={configuration.ratings.starCount}
-                            />
-                        </Link.Trigger>
-                        <Link.Preview />
-                    </Link>
+                    <ShowReviewLink
+                        review={item}
+                        starCount={configuration.ratings.starCount}
+                    />
                 )}
                 ListEmptyComponent={
                     <Text style={styles.reviewsEmptyMessage}>

@@ -25,13 +25,14 @@ import { PaddedCell } from "@/components/paddedCell";
 import { usePosterDimensions } from "@/hooks";
 import {
     type Movie,
+    MoviePosterLink,
     MovieSearchResults,
     usePopularMovies,
     useRecentMovieSearches,
     useSearchMovies,
 } from "@/modules/movie";
 import { useMovieCollections } from "@/modules/movieCollection";
-import { useMoviesReviews } from "@/modules/movieReview";
+import { MovieReviewLink, useMoviesReviews } from "@/modules/movieReview";
 import {
     MovieEntriesChart,
     MovieEntriesSummary,
@@ -242,77 +243,18 @@ const Movies: FC = () => {
                                 decelerationRate="fast"
                                 snapToInterval={browsePoster.interval}
                                 keyExtractor={(item) => item.id.toString()}
-                                renderItem={({ item }) => {
-                                    const onWatchlist = watchlistIds.has(
-                                        item.id,
-                                    );
-
-                                    return (
-                                        <Link
-                                            href={{
-                                                pathname: "/movies/[movieId]",
-                                                params: {
-                                                    movieId: item.id,
-                                                },
-                                            }}
-                                            asChild
-                                        >
-                                            <Link.Menu title={item.title}>
-                                                <Link.MenuAction
-                                                    title="Add Watch"
-                                                    onPress={() =>
-                                                        router.push({
-                                                            pathname:
-                                                                "/movies/[movieId]/watches/new",
-                                                            params: {
-                                                                movieId:
-                                                                    item.id,
-                                                            },
-                                                        })
-                                                    }
-                                                    icon="plus"
-                                                />
-                                                <Link.MenuAction
-                                                    title={
-                                                        onWatchlist
-                                                            ? "Remove from Watchlist"
-                                                            : "Add to Watchlist"
-                                                    }
-                                                    onPress={() =>
-                                                        onWatchlist
-                                                            ? deleteWatchlistEntry(
-                                                                  {
-                                                                      movieId:
-                                                                          item.id,
-                                                                  },
-                                                              )
-                                                            : saveWatchlistEntry(
-                                                                  {
-                                                                      movieId:
-                                                                          item.id,
-                                                                  },
-                                                              )
-                                                    }
-                                                    icon={
-                                                        onWatchlist
-                                                            ? "eye.slash"
-                                                            : "eye"
-                                                    }
-                                                />
-                                            </Link.Menu>
-                                            <Link.Trigger>
-                                                <Poster
-                                                    key={item.id}
-                                                    heading={item.title}
-                                                    imageUri={item.posterPath}
-                                                    {...browsePoster.configuration}
-                                                    asLink
-                                                />
-                                            </Link.Trigger>
-                                            <Link.Preview />
-                                        </Link>
-                                    );
-                                }}
+                                renderItem={({ item }) => (
+                                    <MoviePosterLink
+                                        movie={item}
+                                        posterConfiguration={
+                                            browsePoster.configuration
+                                        }
+                                        isOnWatchlist={watchlistIds.has(
+                                            item.id,
+                                        )}
+                                        onToggleWatchlist={toggleWatchlist}
+                                    />
+                                )}
                             />
                         </Section>
                         <Section title="Collections" href="/movies/collections">
@@ -344,42 +286,11 @@ const Movies: FC = () => {
                         <Section title="My Watches" href="/movies/watches" />
                     </>
                 }
-                data={reviewList}
-                CellRendererComponent={PaddedCell}
                 renderItem={({ item }) => (
-                    <Link
-                        key={item.reviewId}
-                        href={{
-                            pathname: "/movies/[movieId]",
-                            params: { movieId: item.movie.id },
-                        }}
-                        asChild
-                    >
-                        <Link.Menu title={item.title}>
-                            <Link.MenuAction
-                                title="Open Watch"
-                                onPress={() =>
-                                    router.push({
-                                        pathname: "/movies/watches/[reviewId]",
-                                        params: {
-                                            reviewId: item.reviewId,
-                                        },
-                                    })
-                                }
-                                icon="book"
-                            />
-                        </Link.Menu>
-                        <Link.Trigger>
-                            <ReviewSummaryCard
-                                review={item}
-                                mediaTitle={item.movie.title}
-                                mediaDate={item.movie.releaseDate}
-                                mediaPosterPath={item.movie.posterPath}
-                                starCount={configuration.ratings.starCount}
-                            />
-                        </Link.Trigger>
-                        <Link.Preview />
-                    </Link>
+                    <MovieReviewLink
+                        review={item}
+                        starCount={configuration.ratings.starCount}
+                    />
                 )}
                 ListEmptyComponent={
                     <Text style={styles.reviewsEmptyMessage}>

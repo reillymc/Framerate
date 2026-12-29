@@ -20,6 +20,8 @@ const createStyles = defineStyles(({ appTheme, palette }) => ({
         justifyContent: "center",
         flex: 1,
         paddingHorizontal: appTheme.page.horizontal,
+        paddingTop: appTheme.page.top,
+        paddingBottom: appTheme.page.bottom,
         backgroundColor: palette.color.background,
     },
 }));
