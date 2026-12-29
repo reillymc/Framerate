@@ -9,6 +9,7 @@
 export {
     MovieCollectionEntryLink,
     MovieCollectionLink,
+    MovieCollectionsList,
 } from "./components";
 export {
     useDeleteMovieCollection,

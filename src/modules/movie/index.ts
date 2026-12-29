@@ -5,7 +5,12 @@
  * - Auth
  */
 
-export { MovieLink, MoviePosterLink, MovieSearchResults } from "./components";
+export {
+    MovieLink,
+    MoviePosterLink,
+    MovieSearchResults,
+    PopularMoviesCarousel,
+} from "./components";
 export {
     useMovie,
     usePopularMovies,

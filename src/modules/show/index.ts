@@ -5,7 +5,12 @@
  * - Auth
  */
 
-export { ShowLink, ShowPosterLink, ShowSearchResults } from "./components";
+export {
+    PopularShowsCarousel,
+    ShowLink,
+    ShowPosterLink,
+    ShowSearchResults,
+} from "./components";
 export { ActiveStatuses, ShowStatus } from "./constants";
 export {
     usePopularShows,

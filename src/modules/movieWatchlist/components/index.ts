@@ -1,3 +1,2 @@
-export { MovieEntriesChart } from "./movieEntriesChart";
-export { MovieEntriesSummary } from "./movieEntriesSummary";
+export { MovieWatchlistOverview } from "./movieWatchlistOverview";
 export { SectionedMovieEntryList } from "./sectionedMovieEntryList";

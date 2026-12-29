@@ -1,26 +1,26 @@
 import { type FC, useRef, useState } from "react";
-import { FlatList, Pressable, ScrollView } from "react-native";
 import type { SearchBarCommands } from "react-native-screens";
 import { Link, useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { Undefined } from "@reillymc/es-utils";
 import { IconAction } from "@reillymc/react-native-components/actions";
-import { Tag } from "@reillymc/react-native-components/display";
+import { EmptyState } from "@reillymc/react-native-components/feedback";
 import { usePalette } from "@reillymc/react-native-components/theme";
-import { Text } from "@reillymc/react-native-components/typography";
 
 import { HeaderIconAction, ScreenLayout, Section } from "@/components";
-import { usePosterDimensions } from "@/hooks";
 import { ReviewList } from "@/modules/review";
 import {
+    PopularShowsCarousel,
     type Show,
-    ShowPosterLink,
     ShowSearchResults,
     usePopularShows,
     useRecentShowSearches,
     useSearchShows,
 } from "@/modules/show";
-import { useShowCollections } from "@/modules/showCollection";
+import {
+    ShowCollectionsList,
+    useShowCollections,
+} from "@/modules/showCollection";
 import { ShowReviewLink, useShowsReviews } from "@/modules/showReview";
 import {
     ShowUpNextList,
@@ -42,10 +42,6 @@ const Shows: FC = () => {
 
     const styles = useStyles(createStyles);
     const palette = usePalette();
-    const browsePoster = usePosterDimensions({
-        size: "medium",
-        teaseSpacing: true,
-    });
 
     const router = useRouter();
 
@@ -61,25 +57,35 @@ const Shows: FC = () => {
         isLoading: isLoadingSearch,
         refetch: refetchSearch,
     } = useSearchShows(searchValue);
-    const { data: popularShows } = usePopularShows();
-    const { data: watchlist } = useShowWatchlist();
+    const {
+        data: popularShows,
+        error: popularShowsError,
+        isError: isPopularShowsError,
+        isLoading: isPopularShowsLoading,
+        refetch: refetchPopularShows,
+    } = usePopularShows();
+    const {
+        data: watchlist,
+        error: watchlistError,
+        isError: isWatchlistError,
+        isLoading: isWatchlistLoading,
+        refetch: refetchWatchlist,
+    } = useShowWatchlist();
     const { mutate: saveWatchlistEntry } = useSaveShowWatchlistEntry();
     const { mutate: deleteWatchlistEntry } = useDeleteShowWatchlistEntry();
     const { recentSearches, deleteSearch } = useRecentShowSearches();
-    const { data: collections = [] } = useShowCollections();
+    const {
+        data: collections = [],
+        error: collectionsError,
+        isError: isCollectionsError,
+        isLoading: isCollectionsLoading,
+        refetch: refetchCollections,
+    } = useShowCollections();
 
     const reviewList = reviews?.pages.flat().filter(Undefined) ?? [];
 
-    const excludedMediaIds = new Set([
-        ...(watchlist?.entries?.map(({ showId }) => showId) ?? []),
-        ...reviewList.map(({ show }) => show.id),
-    ]);
     const watchlistIds = new Set(
         watchlist?.entries?.map(({ showId }) => showId) ?? [],
-    );
-
-    const filteredPopularShows = popularShows?.filter(
-        ({ id }) => !excludedMediaIds.has(id),
     );
 
     const toggleWatchlist = (show: Pick<Show, "id">) => {
@@ -143,6 +149,10 @@ const Shows: FC = () => {
                         <Section title="Watchlist" href="/shows/watchlist">
                             <ShowUpNextList
                                 watchlist={watchlist}
+                                error={watchlistError}
+                                isError={isWatchlistError}
+                                isLoading={isWatchlistLoading}
+                                onRetry={() => void refetchWatchlist()}
                                 onAddWatch={(entry) =>
                                     router.navigate({
                                         pathname: "/shows/[showId]/watches/new",
@@ -155,52 +165,24 @@ const Shows: FC = () => {
                             />
                         </Section>
                         <Section title="Popular" href="/shows/browse">
-                            <FlatList
-                                data={filteredPopularShows}
-                                horizontal
-                                style={styles.posterList}
-                                contentContainerStyle={styles.pageElement}
-                                snapToAlignment="start"
-                                showsHorizontalScrollIndicator={false}
-                                decelerationRate="fast"
-                                snapToInterval={browsePoster.interval}
-                                renderItem={({ item }) => (
-                                    <ShowPosterLink
-                                        show={item}
-                                        posterConfiguration={
-                                            browsePoster.configuration
-                                        }
-                                        isOnWatchlist={watchlistIds.has(
-                                            item.id,
-                                        )}
-                                        onToggleWatchlist={toggleWatchlist}
-                                    />
-                                )}
+                            <PopularShowsCarousel
+                                error={popularShowsError}
+                                isError={isPopularShowsError}
+                                isLoading={isPopularShowsLoading}
+                                shows={popularShows}
+                                onRetry={() => void refetchPopularShows()}
+                                onToggleWatchlist={toggleWatchlist}
+                                excludeIds={watchlistIds}
                             />
                         </Section>
                         <Section title="Collections" href="/shows/collections">
-                            <ScrollView
-                                horizontal
-                                showsHorizontalScrollIndicator={false}
-                                contentContainerStyle={styles.collectionsList}
-                            >
-                                {collections?.map(({ collectionId, name }) => (
-                                    <Pressable
-                                        key={collectionId}
-                                        onPress={() =>
-                                            router.navigate({
-                                                pathname:
-                                                    "/shows/collections/[collectionId]",
-                                                params: {
-                                                    collectionId,
-                                                },
-                                            })
-                                        }
-                                    >
-                                        <Tag label={name} tone="light" />
-                                    </Pressable>
-                                ))}
-                            </ScrollView>
+                            <ShowCollectionsList
+                                collections={collections}
+                                error={collectionsError}
+                                isError={isCollectionsError}
+                                isLoading={isCollectionsLoading}
+                                onRetry={() => void refetchCollections()}
+                            />
                         </Section>
                         <Section title="My Watches" href="/shows/watches" />
                     </>
@@ -212,10 +194,10 @@ const Shows: FC = () => {
                     />
                 )}
                 empty={
-                    <Text style={styles.reviewsEmptyMessage}>
-                        Nothing here yet. To log a watch or save a review,
-                        search or pick a show then 'Add Watch'
-                    </Text>
+                    <EmptyState
+                        heading="No watches yet"
+                        description="To log a watch or save a review, search or pick a show then 'Add Watch'"
+                    />
                 }
                 footer={
                     reviewList.length ? (
@@ -238,23 +220,10 @@ const Shows: FC = () => {
 export default Shows;
 
 const createStyles = defineStyles(({ palette, appTheme }) => ({
-    pageElement: {
-        paddingHorizontal: appTheme.page.horizontal,
-    },
-    posterList: {
-        overflow: "visible",
-    },
     reviewFooter: {
         alignSelf: "flex-end",
         paddingHorizontal: appTheme.page.horizontal,
+        marginTop: palette.spacing.small,
         marginBottom: appTheme.page.bottom,
-    },
-    reviewsEmptyMessage: {
-        paddingHorizontal: appTheme.page.horizontal,
-        marginBottom: appTheme.page.bottom,
-    },
-    collectionsList: {
-        paddingHorizontal: appTheme.page.horizontal,
-        gap: palette.spacing.small,
     },
 }));

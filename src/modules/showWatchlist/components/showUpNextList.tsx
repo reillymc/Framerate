@@ -6,25 +6,47 @@ import {
     type ViewInstance,
 } from "react-native";
 import { Link } from "expo-router";
+import { EmptyState } from "@reillymc/react-native-components/feedback";
 import { usePalette } from "@reillymc/react-native-components/theme";
 import { Text } from "@reillymc/react-native-components/typography";
 import { addDays, isBefore, isSameDay, subDays } from "date-fns";
 
-import { Poster } from "@/components";
+import { ErrorState, Poster } from "@/components";
+import { Skeleton } from "@/components/skeleton";
+import { usePosterDimensions } from "@/hooks";
 import { ActiveStatuses, type ShowStatus } from "@/modules/show";
+import { getErrorSummary } from "@/services/errors";
 import { defineStyles, useStyles } from "@/theme";
 
 import type { ShowWatchlist, ShowWatchlistEntry } from "../models";
 
 interface ShowUpNextListProps {
+    error: unknown;
+    isError: boolean;
+    isLoading: boolean;
     watchlist: ShowWatchlist | undefined;
     onAddWatch: (entry: ShowWatchlistEntry) => void;
     onRemoveWatchlist: (entry: ShowWatchlistEntry) => void;
+    onRetry: () => void;
 }
 
+const skeletonDays = [
+    { key: "today-1", size: "today" },
+    { key: "compact-1", size: "compact" },
+    { key: "compact-2", size: "compact" },
+    { key: "poster-1", size: "poster" },
+    { key: "compact-3", size: "compact" },
+    { key: "poster-2", size: "poster" },
+    { key: "compact-4", size: "compact" },
+] as const;
+
 export const ShowUpNextList: FC<ShowUpNextListProps> = ({
+    error,
+    isError,
+    isLoading,
     onAddWatch,
     onRemoveWatchlist,
+    onRetry,
     watchlist,
 }) => {
     const styles = useStyles(createStyles);
@@ -42,6 +64,29 @@ export const ShowUpNextList: FC<ShowUpNextListProps> = ({
                 nextAirDate !== undefined &&
                 isBefore(nextAirDate, currentlyAiringCutOff),
         ) ?? [];
+
+    if (isLoading) {
+        return <ShowUpNextListSkeleton />;
+    }
+
+    if (isError && !watchlist?.entries?.length) {
+        return (
+            <ErrorState
+                variant="inline"
+                message={getErrorSummary(error)}
+                onRetry={onRetry}
+            />
+        );
+    }
+
+    if (!entries.length) {
+        return (
+            <EmptyState
+                heading="No shows up next"
+                description="Watchlisted shows with upcoming episodes will appear here"
+            />
+        );
+    }
 
     const now = new Date();
 
@@ -151,6 +196,55 @@ export const ShowUpNextList: FC<ShowUpNextListProps> = ({
     );
 };
 
+const ShowUpNextListSkeleton: FC = () => {
+    const styles = useStyles(createStyles);
+    const palette = usePalette();
+    const poster = usePosterDimensions({ size: "tiny" });
+    const posterMarkerWidth =
+        poster.width + palette.spacing.large + palette.spacing.small;
+    const posterMarkerHeight =
+        poster.height + palette.spacing.large * 2 + palette.spacing.small;
+
+    return (
+        <ScrollView
+            horizontal
+            scrollEnabled={false}
+            showsHorizontalScrollIndicator={false}
+            style={styles.calendarList}
+            contentContainerStyle={styles.calendarContainer}
+        >
+            {skeletonDays.map(({ key, size }) => (
+                <View key={key} style={styles.dayContainer}>
+                    <Skeleton
+                        width={
+                            size === "poster"
+                                ? posterMarkerWidth
+                                : size === "today"
+                                  ? 56
+                                  : 48
+                        }
+                        height={size === "poster" ? posterMarkerHeight : 48}
+                        radius={24}
+                    />
+                </View>
+            ))}
+            <View style={styles.trailContainer}>
+                <Skeleton
+                    width={16}
+                    height={16}
+                    radius={palette.border.radius.loose}
+                />
+                <Skeleton
+                    width={8}
+                    height={8}
+                    radius={palette.border.radius.tight}
+                    style={styles.trailSmallSkeleton}
+                />
+            </View>
+        </ScrollView>
+    );
+};
+
 const createStyles = defineStyles(({ palette, appTheme }) => ({
     calendarList: {
         overflow: "visible",
@@ -193,6 +287,9 @@ const createStyles = defineStyles(({ palette, appTheme }) => ({
         borderRadius: palette.border.radius.tight,
         borderColor: palette.color.primary,
         borderWidth: palette.border.width.regular,
+        marginHorizontal: palette.spacing.medium,
+    },
+    trailSmallSkeleton: {
         marginHorizontal: palette.spacing.medium,
     },
     trailContainer: {

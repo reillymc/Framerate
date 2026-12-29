@@ -9,6 +9,7 @@
 export {
     ShowCollectionEntryLink,
     ShowCollectionLink,
+    ShowCollectionsList,
 } from "./components";
 export {
     useDeleteShowCollection,
