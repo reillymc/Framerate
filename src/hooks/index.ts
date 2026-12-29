@@ -12,4 +12,5 @@ export {
     PosterSize,
     usePosterDimensions,
 } from "./usePosterDimensions";
+export { usePosterSectionListLayout } from "./usePosterSectionListLayout";
 export { RecentSearch, useRecentSearches } from "./useRecentSearches";

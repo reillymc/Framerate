@@ -1,31 +1,23 @@
-import { type FC, type ReactElement, type ReactNode, useRef } from "react";
-import { SectionList, View } from "react-native";
+import { type FC, useState } from "react";
+import { Platform, SectionList, View } from "react-native";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { SwipeAction } from "@reillymc/react-native-components/actions";
-import { ListItem } from "@reillymc/react-native-components/display";
-import { usePalette } from "@reillymc/react-native-components/theme";
 import { Text } from "@reillymc/react-native-components/typography";
 
-import { Poster } from "@/components";
-import { getItemLayout } from "@/helpers/getItemLayout";
-import { usePosterDimensions } from "@/hooks";
+import { PosterCard } from "@/components";
+import { getSectionScrollPosition } from "@/helpers/getItemLayout";
+import { usePosterSectionListLayout } from "@/hooks";
 import { defineStyles, useStyles } from "@/theme";
 
 import { formatItemDate, getGroupedEntries } from "../helpers";
 import type { MovieWatchlistEntry } from "../models";
-
-const LIST_HEADER_HEIGHT = 48;
-const SECTION_HEADER_HEIGHT = 44;
-const SECTION_FOOTER_HEIGHT = 32;
+import { MovieWatchlistLink } from "./movieWatchlistLink";
 
 const now = new Date();
 interface SectionedMovieEntryListProps {
     entries: MovieWatchlistEntry[];
     jumpToDate?: Date;
-    renderItem: (params: {
-        item: MovieWatchlistEntry;
-        children: ReactNode;
-    }) => ReactElement;
+    isRefreshing: boolean;
     onRefresh: () => void;
     onDeleteEntry: (movieId: number) => void;
 }
@@ -33,66 +25,53 @@ interface SectionedMovieEntryListProps {
 export const SectionedMovieEntryList: FC<SectionedMovieEntryListProps> = ({
     entries,
     jumpToDate,
-    renderItem,
+    isRefreshing,
     onRefresh,
     onDeleteEntry,
 }) => {
-    const listRef = useRef<SectionList<MovieWatchlistEntry> | null>(null);
-    const pendingScrollRef = useRef(true);
-    const palette = usePalette();
-    const { height } = usePosterDimensions({ size: "tiny" });
-    const itemHeight = height + palette.spacing.medium;
-
-    const styles = useStyles(createStyles);
-
+    const { getItemHeight, heights, text } =
+        usePosterSectionListLayout<MovieWatchlistEntry>();
+    const styles = useStyles(createStyles, {
+        listHeaderHeight: heights.listHeaderHeight,
+        listHeaderLineHeight: text.listHeaderLineHeight,
+        sectionHeaderHeight: heights.sectionHeaderHeight,
+        sectionHeadingLineHeight: text.sectionHeadingLineHeight,
+    });
     const sectionData = getGroupedEntries(entries);
 
-    const getItemHeight = getItemLayout<MovieWatchlistEntry>({
-        getItemHeight: itemHeight,
-        getSectionHeaderHeight: SECTION_HEADER_HEIGHT,
-        getSectionFooterHeight: SECTION_FOOTER_HEIGHT,
-        getListHeaderHeight: LIST_HEADER_HEIGHT,
-    });
-
-    const scrollToCurrentSection = () => {
-        if (!pendingScrollRef.current) return;
-        if (!(listRef.current && sectionData.length)) return;
-
-        pendingScrollRef.current = false;
+    const [initialScrollPosition] = useState(() => {
+        if (!sectionData.length) {
+            return getSectionScrollPosition(sectionData, 0, getItemHeight);
+        }
 
         const sectionCount = sectionData.length - 1;
-
         const closest =
             sectionCount -
             sectionData
                 .toReversed()
                 .findIndex((section) => section.date >= (jumpToDate ?? now));
+        const sectionIndex = closest > sectionCount ? 0 : closest;
 
-        listRef.current.scrollToLocation({
-            animated: false,
-            sectionIndex: closest > sectionCount ? 0 : closest,
-            itemIndex: 0,
-        });
-    };
+        return getSectionScrollPosition(
+            sectionData,
+            sectionIndex,
+            getItemHeight,
+        );
+    });
+
     if (!sectionData.length) return null;
 
     return (
         <SectionList
             sections={sectionData}
-            ref={listRef}
-            refreshing={false}
+            initialScrollIndex={initialScrollPosition.initialScrollIndex}
+            contentOffset={
+                Platform.OS === "web"
+                    ? undefined
+                    : initialScrollPosition.contentOffset
+            }
+            refreshing={isRefreshing}
             onRefresh={onRefresh}
-            onScrollToIndexFailed={(info) => {
-                const wait = new Promise((resolve) => setTimeout(resolve, 100));
-                wait.then(() => {
-                    listRef.current?.scrollToLocation({
-                        sectionIndex: info.index,
-                        itemIndex: 0,
-                        animated: false,
-                    });
-                });
-            }}
-            onLayout={scrollToCurrentSection}
             getItemLayout={getItemHeight}
             renderSectionHeader={({ section }) => (
                 <View style={styles.sectionHeaderContainer}>
@@ -105,53 +84,41 @@ export const SectionedMovieEntryList: FC<SectionedMovieEntryListProps> = ({
                 </View>
             )}
             stickySectionHeadersEnabled
-            renderItem={({ item, section }) =>
-                renderItem({
-                    item,
-                    children: (
-                        <ListItem
-                            heading={item.title}
-                            content={
-                                <Text variant="caption">
-                                    {formatItemDate(
-                                        item.releaseDate,
-                                        section.yearTitle === "Older",
-                                    )}
-                                </Text>
-                            }
-                            avatar={
-                                <Poster
-                                    imageUri={item.posterPath}
-                                    size="tiny"
-                                    asLink
-                                    removeMargin
-                                />
-                            }
-                            corners="square"
-                            actions={[
-                                <SwipeAction
-                                    label="Remove"
-                                    iconSet={Octicons}
-                                    key="delete"
-                                    iconName="dash"
-                                    onPress={() => {
-                                        onDeleteEntry(item.movieId);
-                                    }}
-                                    variant="destructive"
-                                />,
-                            ]}
-                            style={{ height: itemHeight }}
-                            theme={{
-                                surface: {
-                                    backgroundColor: palette.color.background,
-                                },
-                            }}
-                        />
-                    ),
-                })
-            }
+            renderItem={({ item, section }) => (
+                <MovieWatchlistLink
+                    movieId={item.movieId}
+                    title={item.title}
+                    isOnWatchlist
+                    onToggleWatchlist={() => onDeleteEntry(item.movieId)}
+                >
+                    <PosterCard
+                        heading={item.title}
+                        imageUri={item.posterPath}
+                        subHeading={formatItemDate(
+                            item.releaseDate,
+                            section.yearTitle === "Older",
+                        )}
+                        actions={
+                            Platform.OS === "web"
+                                ? undefined
+                                : [
+                                      <SwipeAction
+                                          label="Remove"
+                                          iconSet={Octicons}
+                                          key="delete"
+                                          iconName="dash"
+                                          onPress={() => {
+                                              onDeleteEntry(item.movieId);
+                                          }}
+                                          variant="destructive"
+                                      />,
+                                  ]
+                        }
+                    />
+                </MovieWatchlistLink>
+            )}
             renderSectionFooter={() => (
-                <View style={{ height: SECTION_FOOTER_HEIGHT }} />
+                <View style={{ height: heights.sectionFooterHeight }} />
             )}
             ListHeaderComponent={
                 <Text
@@ -161,34 +128,51 @@ export const SectionedMovieEntryList: FC<SectionedMovieEntryListProps> = ({
             }
             keyExtractor={(item) => item.movieId.toString()}
             contentInsetAdjustmentBehavior="automatic"
-            contentContainerStyle={styles.container}
+            contentContainerStyle={styles.contentContainer}
         />
     );
 };
 
-const createStyles = defineStyles(({ palette, appTheme, theme }) => ({
-    container: {
-        paddingBottom: palette.spacing.large,
-        backgroundColor: palette.color.background,
-    },
-    sectionHeaderContainer: {
-        flexDirection: "row",
-        justifyContent: "space-between",
-        alignItems: "flex-end",
-        height: SECTION_HEADER_HEIGHT,
-        paddingHorizontal: appTheme.page.horizontal,
-        borderBottomWidth: 1,
-        borderBottomColor: palette.color.border,
-        backgroundColor: palette.color.background,
-    },
-    yearHeading: {
-        lineHeight: theme.text.font.display.size,
-    },
-    monthHeading: {
-        lineHeight: theme.text.font.display.size,
-    },
-    header: {
-        paddingHorizontal: appTheme.page.horizontal,
-        paddingTop: palette.spacing.large,
-    },
-}));
+const createStyles = defineStyles(
+    (
+        { palette, appTheme },
+        {
+            listHeaderHeight,
+            listHeaderLineHeight,
+            sectionHeaderHeight,
+            sectionHeadingLineHeight,
+        }: {
+            listHeaderHeight: number;
+            listHeaderLineHeight: number;
+            sectionHeaderHeight: number;
+            sectionHeadingLineHeight: number;
+        },
+    ) => ({
+        contentContainer: {
+            paddingBottom: palette.spacing.large,
+            backgroundColor: palette.color.background,
+        },
+        sectionHeaderContainer: {
+            flexDirection: "row",
+            justifyContent: "space-between",
+            alignItems: "flex-end",
+            height: sectionHeaderHeight,
+            paddingHorizontal: appTheme.page.horizontal,
+            borderBottomWidth: 1,
+            borderBottomColor: palette.color.border,
+            backgroundColor: palette.color.background,
+        },
+        yearHeading: {
+            lineHeight: sectionHeadingLineHeight,
+        },
+        monthHeading: {
+            lineHeight: sectionHeadingLineHeight,
+        },
+        header: {
+            height: listHeaderHeight,
+            lineHeight: listHeaderLineHeight,
+            paddingHorizontal: appTheme.page.horizontal,
+            paddingTop: palette.spacing.large,
+        },
+    }),
+);

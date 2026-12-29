@@ -1,95 +1,87 @@
-import { type FC, type ReactElement, type ReactNode, useRef } from "react";
-import { SectionList, type SectionListData, View } from "react-native";
+import { type FC, useState } from "react";
+import {
+    Platform,
+    SectionList,
+    type SectionListData,
+    View,
+} from "react-native";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { Undefined } from "@reillymc/es-utils";
 import { SwipeAction } from "@reillymc/react-native-components/actions";
-import { ListItem } from "@reillymc/react-native-components/display";
-import { usePalette } from "@reillymc/react-native-components/theme";
 import { Text } from "@reillymc/react-native-components/typography";
 import { addMonths, isBefore } from "date-fns";
 
-import { Poster } from "@/components";
+import { PosterCard } from "@/components";
 import { displayFull, displayWithWeek } from "@/helpers/dateHelper";
-import { getItemLayout } from "@/helpers/getItemLayout";
-import { usePosterDimensions } from "@/hooks";
+import { getSectionScrollPosition } from "@/helpers/getItemLayout";
+import { usePosterSectionListLayout } from "@/hooks";
 import { ActiveStatuses, type ShowStatus } from "@/modules/show";
 import { defineStyles, useStyles } from "@/theme";
 
 import { ShowEntryConstants } from "../../showWatchlist/constants";
 import { SortEntriesByLastAirDate, SortEntriesByNextAirDate } from "../helpers";
 import type { ShowWatchlistEntry } from "../models";
-
-const LIST_HEADER_HEIGHT = 48;
-const SECTION_HEADER_HEIGHT = 44;
-const SECTION_FOOTER_HEIGHT = 32;
+import { ShowWatchlistLink } from "./showWatchlistLink";
 
 interface SectionedShowEntryListProps {
     entries: ShowWatchlistEntry[];
-    renderItem: (params: {
-        item: ShowWatchlistEntry;
-        children: ReactNode;
-    }) => ReactElement;
-
+    isRefreshing: boolean;
     onRefresh: () => void;
     onDeleteEntry: (showId: number) => void;
 }
 
-type ShowEntrySection = SectionListData<ShowWatchlistEntry, { title?: string }>;
+type ShowEntrySection = SectionListData<
+    ShowWatchlistEntry,
+    {
+        data: ShowWatchlistEntry[];
+        title?: string;
+    }
+>;
 
 export const SectionedShowEntryList: FC<SectionedShowEntryListProps> = ({
     entries,
-    renderItem,
     onDeleteEntry,
+    isRefreshing,
     onRefresh,
 }) => {
-    const listRef = useRef<SectionList<ShowWatchlistEntry> | null>(null);
-    const pendingScrollRef = useRef(true);
-    const palette = usePalette();
-    const { height } = usePosterDimensions({ size: "tiny" });
-
-    const styles = useStyles(createStyles);
-
-    const itemHeight = height + palette.spacing.medium;
-
-    const getItemHeight = getItemLayout<ShowWatchlistEntry>({
-        getItemHeight: itemHeight,
-        getSectionHeaderHeight: SECTION_HEADER_HEIGHT,
-        getSectionFooterHeight: SECTION_FOOTER_HEIGHT,
-        getListHeaderHeight: LIST_HEADER_HEIGHT,
+    const { getItemHeight, heights, text } =
+        usePosterSectionListLayout<ShowWatchlistEntry>();
+    const styles = useStyles(createStyles, {
+        listHeaderHeight: heights.listHeaderHeight,
+        listHeaderLineHeight: text.listHeaderLineHeight,
+        sectionHeaderHeight: heights.sectionHeaderHeight,
+        sectionHeadingLineHeight: text.sectionHeadingLineHeight,
     });
 
-    const renderEntry = (item: ShowWatchlistEntry, subHeading: ReactNode) => (
-        <ListItem
-            heading={item.name}
-            content={<Text variant="caption">{subHeading}</Text>}
-            avatar={
-                <Poster
-                    imageUri={item.posterPath}
-                    size="tiny"
-                    asLink
-                    removeMargin
-                />
-            }
-            corners="square"
-            actions={[
-                <SwipeAction
-                    label="Remove"
-                    iconSet={Octicons}
-                    key="delete"
-                    iconName="dash"
-                    onPress={() => {
-                        onDeleteEntry(item.showId);
-                    }}
-                    variant="destructive"
-                />,
-            ]}
-            style={{ height: itemHeight }}
-            theme={{
-                surface: {
-                    backgroundColor: palette.color.background,
-                },
-            }}
-        />
+    const renderEntry = (item: ShowWatchlistEntry, subHeading?: string) => (
+        <ShowWatchlistLink
+            showId={item.showId}
+            title={item.name}
+            isOnWatchlist
+            onToggleWatchlist={() => onDeleteEntry(item.showId)}
+        >
+            <PosterCard
+                heading={item.name}
+                imageUri={item.posterPath}
+                subHeading={subHeading}
+                actions={
+                    Platform.OS === "web"
+                        ? undefined
+                        : [
+                              <SwipeAction
+                                  label="Remove"
+                                  iconSet={Octicons}
+                                  key="delete"
+                                  iconName="dash"
+                                  onPress={() => {
+                                      onDeleteEntry(item.showId);
+                                  }}
+                                  variant="destructive"
+                              />,
+                          ]
+                }
+            />
+        </ShowWatchlistLink>
     );
 
     const currentlyAiringCutOff = addMonths(
@@ -130,13 +122,7 @@ export const SectionedShowEntryList: FC<SectionedShowEntryListProps> = ({
                   data: upcomingShows,
                   title: "Upcoming",
                   renderItem: ({ item }) =>
-                      renderItem({
-                          item,
-                          children: renderEntry(
-                              item,
-                              displayFull(item.nextAirDate),
-                          ),
-                      }),
+                      renderEntry(item, displayFull(item.nextAirDate)),
               } satisfies ShowEntrySection)
             : undefined,
         currentShows.length
@@ -144,33 +130,22 @@ export const SectionedShowEntryList: FC<SectionedShowEntryListProps> = ({
                   data: currentShows,
                   title: "Current",
                   renderItem: ({ item }) =>
-                      renderItem({
-                          item,
-                          children: renderEntry(
-                              item,
-                              displayWithWeek(item.nextAirDate),
-                          ),
-                      }),
+                      renderEntry(item, displayWithWeek(item.nextAirDate)),
               } satisfies ShowEntrySection)
             : undefined,
         endedShows.length
             ? ({
                   data: endedShows,
                   title: "Concluded",
-                  renderItem: ({ item }) =>
-                      renderItem({
-                          item,
-                          children: renderEntry(item, item.status),
-                      }),
+                  renderItem: ({ item }) => renderEntry(item, item.status),
               } satisfies ShowEntrySection)
             : undefined,
     ].filter(Undefined);
 
-    const scrollToCurrentSection = () => {
-        if (!pendingScrollRef.current) return;
-        if (!(listRef.current && sectionData.length)) return;
-
-        pendingScrollRef.current = false;
+    const [initialScrollPosition] = useState(() => {
+        if (!sectionData.length) {
+            return getSectionScrollPosition(sectionData, 0, getItemHeight);
+        }
 
         const currentSectionIndex = sectionData.findIndex(
             ({ title }) => title === "Current",
@@ -178,39 +153,38 @@ export const SectionedShowEntryList: FC<SectionedShowEntryListProps> = ({
         const sectionIndex =
             currentSectionIndex === -1 ? 0 : currentSectionIndex;
 
-        if (sectionIndex >= sectionData.length) return;
-
-        listRef.current.scrollToLocation({
-            animated: false,
+        return getSectionScrollPosition(
+            sectionData,
             sectionIndex,
-            itemIndex: 0,
-        });
-    };
+            getItemHeight,
+        );
+    });
 
     return (
         <SectionList
             sections={sectionData}
-            ref={listRef}
+            initialScrollIndex={initialScrollPosition.initialScrollIndex}
+            contentOffset={
+                Platform.OS === "web"
+                    ? undefined
+                    : initialScrollPosition.contentOffset
+            }
             stickySectionHeadersEnabled
             keyExtractor={(item) => item.showId.toString()}
             contentInsetAdjustmentBehavior="automatic"
-            contentContainerStyle={styles.container}
+            contentContainerStyle={styles.contentContainer}
             getItemLayout={getItemHeight}
-            onLayout={scrollToCurrentSection}
-            refreshing={false}
+            refreshing={isRefreshing}
             onRefresh={onRefresh}
             renderSectionHeader={({ section }) => (
                 <View style={styles.sectionHeaderContainer}>
-                    <Text variant="title" style={styles.monthHeading}>
-                        {section.monthTitle}
-                    </Text>
-                    <Text variant="display" style={styles.yearHeading}>
-                        {section.yearTitle}
+                    <Text variant="title" style={styles.sectionHeading}>
+                        {section.title}
                     </Text>
                 </View>
             )}
             renderSectionFooter={() => (
-                <View style={{ height: SECTION_FOOTER_HEIGHT }} />
+                <View style={{ height: heights.sectionFooterHeight }} />
             )}
             ListHeaderComponent={
                 <Text
@@ -222,29 +196,43 @@ export const SectionedShowEntryList: FC<SectionedShowEntryListProps> = ({
     );
 };
 
-const createStyles = defineStyles(({ palette, appTheme, theme }) => ({
-    container: {
-        paddingBottom: palette.spacing.large,
-        backgroundColor: palette.color.background,
-    },
-    sectionHeaderContainer: {
-        flexDirection: "row",
-        justifyContent: "space-between",
-        alignItems: "flex-end",
-        height: SECTION_HEADER_HEIGHT,
-        paddingHorizontal: appTheme.page.horizontal,
-        borderBottomWidth: palette.border.width.thin,
-        borderBottomColor: palette.color.border,
-        backgroundColor: palette.color.background,
-    },
-    yearHeading: {
-        lineHeight: theme.text.font.display.size,
-    },
-    monthHeading: {
-        lineHeight: theme.text.font.display.size,
-    },
-    header: {
-        paddingHorizontal: appTheme.page.horizontal,
-        paddingTop: palette.spacing.large,
-    },
-}));
+const createStyles = defineStyles(
+    (
+        { palette, appTheme },
+        {
+            listHeaderHeight,
+            listHeaderLineHeight,
+            sectionHeaderHeight,
+            sectionHeadingLineHeight,
+        }: {
+            listHeaderHeight: number;
+            listHeaderLineHeight: number;
+            sectionHeaderHeight: number;
+            sectionHeadingLineHeight: number;
+        },
+    ) => ({
+        contentContainer: {
+            paddingBottom: palette.spacing.large,
+            backgroundColor: palette.color.background,
+        },
+        sectionHeaderContainer: {
+            flexDirection: "row",
+            justifyContent: "space-between",
+            alignItems: "flex-end",
+            height: sectionHeaderHeight,
+            paddingHorizontal: appTheme.page.horizontal,
+            borderBottomWidth: palette.border.width.thin,
+            borderBottomColor: palette.color.border,
+            backgroundColor: palette.color.background,
+        },
+        sectionHeading: {
+            lineHeight: sectionHeadingLineHeight,
+        },
+        header: {
+            height: listHeaderHeight,
+            lineHeight: listHeaderLineHeight,
+            paddingHorizontal: appTheme.page.horizontal,
+            paddingTop: palette.spacing.large,
+        },
+    }),
+);

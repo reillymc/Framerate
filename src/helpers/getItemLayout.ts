@@ -1,5 +1,3 @@
-import type { SectionListData } from "react-native";
-
 type GetItemLayoutParams<T> = {
     getItemHeight:
         | number
@@ -19,6 +17,15 @@ type GetItemLayoutShape = {
     index: number;
 };
 
+type LayoutSection<T> = {
+    data?: readonly T[];
+};
+
+type GetItemLayout<T> = (
+    data: readonly LayoutSection<T>[] | null,
+    index: number,
+) => GetItemLayoutShape;
+
 const resolveValue = <T, Args extends unknown[]>(
     value: T | ((...args: Args) => T),
     ...args: Args
@@ -35,9 +42,9 @@ export const getItemLayout =
         getSectionFooterHeight = 0,
         getSectionSeparatorHeight = 0,
         getListHeaderHeight = 0,
-    }: GetItemLayoutParams<T>) =>
+    }: GetItemLayoutParams<T>): GetItemLayout<T> =>
     // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: helper function from external source
-    (data: SectionListData<T>[] | null, index: number): GetItemLayoutShape => {
+    (data, index) => {
         if (!data?.length) {
             return { length: 0, offset: 0, index };
         }
@@ -126,3 +133,21 @@ export const getItemLayout =
         // Return a default layout object if the specified index is out of bounds.
         return { length: 0, offset: 0, index };
     };
+
+export const getSectionScrollPosition = <T>(
+    sections: readonly LayoutSection<T>[],
+    sectionIndex: number,
+    layout: GetItemLayout<T>,
+) => {
+    const initialScrollIndex = sections
+        .slice(0, sectionIndex)
+        .reduce((total, section) => total + (section.data?.length ?? 0) + 2, 0);
+
+    return {
+        initialScrollIndex,
+        contentOffset: {
+            x: 0,
+            y: layout(sections, initialScrollIndex).offset,
+        },
+    };
+};

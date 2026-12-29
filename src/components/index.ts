@@ -15,11 +15,12 @@ export { MediaLinks } from "./mediaLinks";
 export { ParallaxScrollView } from "./parallaxScrollView";
 export {
     Poster,
+    PosterCard,
     PosterGrid,
     PosterGridSkeleton,
+    PosterSectionListSkeleton,
     PosterSkeleton,
 } from "./poster";
-export { PosterCard } from "./posterCard";
 export { RecentSearchList } from "./recentSearchList";
 export { ResponsiveFlatList } from "./responsiveFlatList";
 export { RouteErrorBoundary } from "./routeErrorBoundary";
