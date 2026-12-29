@@ -22,7 +22,6 @@ export {
     PosterSectionListSkeleton,
     PosterSkeleton,
 } from "./poster";
-export { RecentSearchList } from "./recentSearchList";
 export { ResponsiveFlatList } from "./responsiveFlatList";
 export { RouteErrorBoundary } from "./routeErrorBoundary";
 export { ScreenLayout } from "./screenLayout";

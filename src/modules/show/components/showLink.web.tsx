@@ -7,14 +7,15 @@ import {
     ContextMenuItem,
 } from "@reillymc/react-native-components/overlays";
 
-import type { ShowWatchlistLinkProps } from "./showWatchlistLink.types";
+import type { ShowLinkProps } from "./showLink.types";
 
-export const ShowWatchlistLink: FC<ShowWatchlistLinkProps> = ({
+export const ShowLink: FC<ShowLinkProps> = ({
     showId,
     isOnWatchlist,
     onToggleWatchlist,
     onPress,
     children,
+    referrer,
 }) => {
     const router = useRouter();
 
@@ -26,7 +27,7 @@ export const ShowWatchlistLink: FC<ShowWatchlistLinkProps> = ({
                 <Link
                     href={{
                         pathname: "/shows/[showId]",
-                        params: { showId },
+                        params: { showId, ...(referrer ? { referrer } : {}) },
                     }}
                     asChild
                 >

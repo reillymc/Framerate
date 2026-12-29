@@ -7,11 +7,11 @@ import { Text } from "@reillymc/react-native-components/typography";
 import { PosterCard } from "@/components";
 import { getSectionScrollPosition } from "@/helpers/getItemLayout";
 import { usePosterSectionListLayout } from "@/hooks";
+import { MovieLink } from "@/modules/movie";
 import { defineStyles, useStyles } from "@/theme";
 
 import { formatItemDate, getGroupedEntries } from "../helpers";
 import type { MovieWatchlistEntry } from "../models";
-import { MovieWatchlistLink } from "./movieWatchlistLink";
 
 const now = new Date();
 interface SectionedMovieEntryListProps {
@@ -85,7 +85,7 @@ export const SectionedMovieEntryList: FC<SectionedMovieEntryListProps> = ({
             )}
             stickySectionHeadersEnabled
             renderItem={({ item, section }) => (
-                <MovieWatchlistLink
+                <MovieLink
                     movieId={item.movieId}
                     title={item.title}
                     isOnWatchlist
@@ -115,7 +115,7 @@ export const SectionedMovieEntryList: FC<SectionedMovieEntryListProps> = ({
                                   ]
                         }
                     />
-                </MovieWatchlistLink>
+                </MovieLink>
             )}
             renderSectionFooter={() => (
                 <View style={{ height: heights.sectionFooterHeight }} />

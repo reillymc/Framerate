@@ -17,16 +17,15 @@ import { Text } from "@reillymc/react-native-components/typography";
 import {
     HeaderIconAction,
     Poster,
-    PosterCard,
-    RecentSearchList,
     ResponsiveFlatList,
     ScreenLayout,
     Section,
 } from "@/components";
 import { PaddedCell } from "@/components/paddedCell";
-import { displayYear } from "@/helpers/dateHelper";
 import { usePosterDimensions } from "@/hooks";
 import {
+    type Movie,
+    MovieSearchResults,
     usePopularMovies,
     useRecentMovieSearches,
     useSearchMovies,
@@ -61,13 +60,18 @@ const Movies: FC = () => {
     const searchRef = useRef<SearchBarCommands>(null);
     const [searchValue, setSearchValue] = useState("");
     const [isSearching, setIsSearching] = useState(false);
-    const { data: results } = useSearchMovies(searchValue);
+    const {
+        data: results,
+        error: searchError,
+        isError: isSearchError,
+        isLoading: isLoadingSearch,
+        refetch: refetchSearch,
+    } = useSearchMovies(searchValue);
     const { data: popularMovies } = usePopularMovies();
     const { data: watchlist } = useMovieWatchlist();
     const { mutate: saveWatchlistEntry } = useSaveMovieWatchlistEntry();
     const { mutate: deleteWatchlistEntry } = useDeleteMovieWatchlistEntry();
-    const { recentSearches, addSearch, deleteSearch } =
-        useRecentMovieSearches();
+    const { recentSearches, deleteSearch } = useRecentMovieSearches();
     const { data: collections = [] } = useMovieCollections();
 
     const reviewList = reviews?.pages.flat().filter(Undefined) ?? [];
@@ -90,6 +94,15 @@ const Movies: FC = () => {
             params: { jumpToDate: date?.toISOString() },
         });
 
+    const toggleWatchlist = (movie: Pick<Movie, "id">) => {
+        if (watchlistIds.has(movie.id)) {
+            deleteWatchlistEntry({ movieId: movie.id });
+            return;
+        }
+
+        saveWatchlistEntry({ movieId: movie.id });
+    };
+
     return (
         <ScreenLayout
             isSearching={isSearching}
@@ -106,8 +119,6 @@ const Movies: FC = () => {
                         setSearchValue(nativeEvent.text),
                     onFocus: () => setIsSearching(true),
                     onCancelButtonPress: () => setIsSearching(false),
-                    onSearchButtonPress: ({ nativeEvent }) =>
-                        addSearch({ searchValue: nativeEvent.text }),
                 },
                 headerRight: () => (
                     <HeaderIconAction
@@ -119,113 +130,18 @@ const Movies: FC = () => {
                 ),
             }}
             search={
-                searchValue ? (
-                    <FlatList
-                        data={results}
-                        keyboardDismissMode="on-drag"
-                        renderItem={({ item }) => {
-                            const onWatchlist = watchlistIds.has(item.id);
-
-                            if (Platform.OS === "web") {
-                                return (
-                                    <PosterCard
-                                        heading={item.title}
-                                        subHeading={displayYear(
-                                            item.releaseDate,
-                                        )}
-                                        asLink
-                                        imageUri={item.posterPath}
-                                        onPress={() => {
-                                            addSearch({
-                                                searchValue: item.title,
-                                            });
-                                            router.push({
-                                                pathname: "/movies/[movieId]",
-                                                params: { movieId: item.id },
-                                            });
-                                        }}
-                                    />
-                                );
-                            }
-
-                            return (
-                                <Link
-                                    href={{
-                                        pathname: "/movies/[movieId]",
-                                        params: { movieId: item.id },
-                                    }}
-                                    onPress={() => {
-                                        addSearch({
-                                            searchValue: item.title,
-                                        });
-                                    }}
-                                    asChild
-                                >
-                                    <Link.Menu title={item.title}>
-                                        <Link.MenuAction
-                                            title="Add Watch"
-                                            onPress={() =>
-                                                router.push({
-                                                    pathname:
-                                                        "/movies/[movieId]/watches/new",
-                                                    params: {
-                                                        movieId: item.id,
-                                                    },
-                                                })
-                                            }
-                                            icon="plus"
-                                        />
-                                        <Link.MenuAction
-                                            title={
-                                                onWatchlist
-                                                    ? "Remove from Watchlist"
-                                                    : "Add to Watchlist"
-                                            }
-                                            onPress={() =>
-                                                onWatchlist
-                                                    ? deleteWatchlistEntry({
-                                                          movieId: item.id,
-                                                      })
-                                                    : saveWatchlistEntry({
-                                                          movieId: item.id,
-                                                      })
-                                            }
-                                            icon={
-                                                onWatchlist
-                                                    ? "eye.slash"
-                                                    : "eye"
-                                            }
-                                        />
-                                    </Link.Menu>
-                                    <Link.Trigger>
-                                        <PosterCard
-                                            heading={item.title}
-                                            subHeading={displayYear(
-                                                item.releaseDate,
-                                            )}
-                                            asLink
-                                            imageUri={item.posterPath}
-                                        />
-                                    </Link.Trigger>
-                                    <Link.Preview />
-                                </Link>
-                            );
-                        }}
-                        keyExtractor={(item) => item.id.toString()}
-                        contentInsetAdjustmentBehavior="always"
-                        keyboardShouldPersistTaps="handled"
-                    />
-                ) : (
-                    <RecentSearchList
-                        recentSearches={recentSearches}
-                        onDeleteSearchItem={deleteSearch}
-                        onPressSearchItem={(item) => {
-                            searchRef.current?.setText(item.searchValue);
-                            setSearchValue(item.searchValue);
-                            addSearch(item);
-                        }}
-                    />
-                )
+                <MovieSearchResults
+                    error={searchError}
+                    isError={isSearchError}
+                    isLoading={isLoadingSearch}
+                    onDeleteSearchItem={deleteSearch}
+                    query={searchValue}
+                    recentSearches={recentSearches}
+                    results={results}
+                    watchlistIds={watchlistIds}
+                    onRetry={() => void refetchSearch()}
+                    onToggleWatchlist={toggleWatchlist}
+                />
             }
         >
             <ResponsiveFlatList

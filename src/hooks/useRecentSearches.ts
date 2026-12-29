@@ -1,68 +1,53 @@
-import { useEffect, useState } from "react";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useCallback, useEffect, useSyncExternalStore } from "react";
 
-export type RecentSearch = {
-    searchValue: string;
-};
+import {
+    addRecentSearch,
+    getRecentSearchesSnapshot,
+    loadRecentSearches,
+    removeRecentSearch,
+    subscribeToRecentSearches,
+} from "@/services/recentSearchesStore";
 
-export const useRecentSearches = (key: string | undefined) => {
-    const [recentSearches, setRecentSearches] = useState<RecentSearch[]>([]);
-    const [loaded, setLoaded] = useState(false);
+export const useRecentSearches = <T>(
+    key: string | undefined,
+    getItemKey: (item: T) => string | number,
+) => {
+    const subscribe = useCallback(
+        (listener: () => void) =>
+            key ? subscribeToRecentSearches(key, listener) : () => undefined,
+        [key],
+    );
+    const getSnapshot = useCallback(
+        () => getRecentSearchesSnapshot(key ?? ""),
+        [key],
+    );
+    const snapshot = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 
     useEffect(() => {
-        if (!key) {
-            setLoaded(true);
-            return;
-        }
-
-        let cancelled = false;
-        setLoaded(false);
-
-        AsyncStorage.getItem(key)
-            .then((searches) => {
-                if (cancelled || !searches) return;
-                try {
-                    const parsed = JSON.parse(searches) as RecentSearch[];
-                    if (Array.isArray(parsed)) setRecentSearches(parsed);
-                } catch (error) {
-                    console.warn("Unable to read recent searches:", error);
-                }
-            })
-            .catch((error) => {
-                console.warn("Unable to load recent searches:", error);
-            })
-            .finally(() => {
-                if (!cancelled) setLoaded(true);
-            });
-
-        return () => {
-            cancelled = true;
-        };
+        if (!key) return;
+        void loadRecentSearches(key);
     }, [key]);
 
-    useEffect(() => {
-        if (!(key && loaded)) return;
+    const deleteSearch = useCallback(
+        (index: number) => {
+            if (!key) return;
+            removeRecentSearch(key, index);
+        },
+        [key],
+    );
 
-        AsyncStorage.setItem(key, JSON.stringify(recentSearches)).catch(
-            (error) => {
-                console.warn("Unable to save recent searches:", error);
-            },
-        );
-    }, [recentSearches, key, loaded]);
+    const addSearch = useCallback(
+        (search: T) => {
+            if (!key) return;
+            addRecentSearch(key, search, getItemKey);
+        },
+        [getItemKey, key],
+    );
 
-    const deleteSearch = (index: number) => {
-        setRecentSearches((prev) => [...(prev ?? [])].toSpliced(index, 1));
+    return {
+        recentSearches: snapshot.items as T[],
+        deleteSearch,
+        addSearch,
+        isLoaded: snapshot.isLoaded,
     };
-
-    const addSearch = (search: RecentSearch) =>
-        setRecentSearches((prev) =>
-            [
-                search,
-                ...(prev ?? []).filter(
-                    ({ searchValue }) => searchValue !== search.searchValue,
-                ),
-            ].slice(0, 5),
-        );
-
-    return { recentSearches, deleteSearch, addSearch };
 };

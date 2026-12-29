@@ -1,4 +1,3 @@
-import type { FC } from "react";
 import {
     EmptyState,
     type EmptyStateProps,
@@ -6,7 +5,10 @@ import {
 
 import { defineStyles, useStyles } from "@/theme";
 
-export const PageEmptyState: FC<EmptyStateProps> = ({ style, ...props }) => {
+export const PageEmptyState = <G extends string>({
+    style,
+    ...props
+}: EmptyStateProps<G>) => {
     const styles = useStyles(createStyles);
 
     return <EmptyState {...props} style={[styles.container, style]} />;

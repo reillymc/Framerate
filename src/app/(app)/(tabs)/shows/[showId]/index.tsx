@@ -13,12 +13,13 @@ import {
     TmdbImage,
 } from "@/components";
 import { MediaType } from "@/constants/mediaTypes";
+import { SEARCH_REFERRER } from "@/constants/navigation";
 import { displayFull } from "@/helpers/dateHelper";
 import { usePosterDimensions } from "@/hooks";
 import { CollectionAssociationList } from "@/modules/collection";
 import { useClientConfig } from "@/modules/meta";
 import { RatingHistoryChart, ReviewTimelineItem } from "@/modules/review";
-import { useShow } from "@/modules/show";
+import { useRecordRecentShowSearch, useShow } from "@/modules/show";
 import {
     useDeleteShowCollectionEntry,
     useFilteredShowCollections,
@@ -34,7 +35,10 @@ import { useCurrentUserConfig } from "@/modules/user";
 import { defineStyles, useStyles } from "@/theme";
 
 const Show: FC = () => {
-    const { showId: showIdParam } = useLocalSearchParams<{ showId: string }>();
+    const { showId: showIdParam, referrer } = useLocalSearchParams<{
+        showId: string;
+        referrer?: string;
+    }>();
 
     const parsedShowId = showIdParam
         ? Number.parseInt(showIdParam, 10)
@@ -47,6 +51,7 @@ const Show: FC = () => {
     const router = useRouter();
 
     const { data: show } = useShow(showId);
+    useRecordRecentShowSearch(show, referrer === SEARCH_REFERRER);
     const { configuration } = useCurrentUserConfig();
     const { data: clientConfig } = useClientConfig();
     const { data: reviews, refetch } = useShowReviews(showId);

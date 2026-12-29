@@ -13,10 +13,11 @@ import {
     TmdbImage,
 } from "@/components";
 import { MediaType } from "@/constants/mediaTypes";
+import { SEARCH_REFERRER } from "@/constants/navigation";
 import { usePosterDimensions } from "@/hooks";
 import { CollectionAssociationList } from "@/modules/collection";
 import { useClientConfig } from "@/modules/meta";
-import { useMovie } from "@/modules/movie";
+import { useMovie, useRecordRecentMovieSearch } from "@/modules/movie";
 import {
     useDeleteMovieCollectionEntry,
     useFilteredMovieCollections,
@@ -33,8 +34,9 @@ import { useCurrentUserConfig } from "@/modules/user";
 import { defineStyles, useStyles } from "@/theme";
 
 const Movie: FC = () => {
-    const { movieId: movieIdParam } = useLocalSearchParams<{
+    const { movieId: movieIdParam, referrer } = useLocalSearchParams<{
         movieId: string;
+        referrer?: string;
     }>();
 
     const parsedMovieId = movieIdParam
@@ -53,6 +55,7 @@ const Movie: FC = () => {
     });
 
     const { data: movie } = useMovie(movieId);
+    useRecordRecentMovieSearch(movie, referrer === SEARCH_REFERRER);
     const { configuration } = useCurrentUserConfig();
     const { data: clientConfig } = useClientConfig();
     const { data: reviews } = useMovieReviews(movieId);

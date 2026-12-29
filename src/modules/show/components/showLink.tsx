@@ -1,32 +1,36 @@
 import type { FC } from "react";
 import { Link, useRouter } from "expo-router";
 
-import type { MovieWatchlistLinkProps } from "./movieWatchlistLink.types";
+import type { ShowLinkProps } from "./showLink.types";
 
-export const MovieWatchlistLink: FC<MovieWatchlistLinkProps> = ({
-    movieId,
+export const ShowLink: FC<ShowLinkProps> = ({
+    showId,
     title,
     isOnWatchlist,
     onToggleWatchlist,
     onPress,
     children,
+    referrer,
 }) => {
     const router = useRouter();
-    const href = {
-        pathname: "/movies/[movieId]",
-        params: { movieId },
-    } as const;
 
     return (
-        <Link href={href} onPress={onPress} asChild>
+        <Link
+            href={{
+                pathname: "/shows/[showId]",
+                params: { showId, ...(referrer ? { referrer } : {}) },
+            }}
+            onPress={onPress}
+            asChild
+        >
             <Link.Trigger>{children}</Link.Trigger>
             <Link.Preview />
             <Link.Menu title={title}>
                 <Link.MenuAction
                     onPress={() =>
                         router.push({
-                            pathname: "/movies/[movieId]/watches/new",
-                            params: { movieId },
+                            pathname: "/shows/[showId]/watches/new",
+                            params: { showId },
                         })
                     }
                     icon="plus"

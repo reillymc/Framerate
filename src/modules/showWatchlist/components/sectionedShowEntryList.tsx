@@ -15,13 +15,12 @@ import { PosterCard } from "@/components";
 import { displayFull, displayWithWeek } from "@/helpers/dateHelper";
 import { getSectionScrollPosition } from "@/helpers/getItemLayout";
 import { usePosterSectionListLayout } from "@/hooks";
-import { ActiveStatuses, type ShowStatus } from "@/modules/show";
+import { ActiveStatuses, ShowLink, type ShowStatus } from "@/modules/show";
 import { defineStyles, useStyles } from "@/theme";
 
 import { ShowEntryConstants } from "../../showWatchlist/constants";
 import { SortEntriesByLastAirDate, SortEntriesByNextAirDate } from "../helpers";
 import type { ShowWatchlistEntry } from "../models";
-import { ShowWatchlistLink } from "./showWatchlistLink";
 
 interface SectionedShowEntryListProps {
     entries: ShowWatchlistEntry[];
@@ -54,7 +53,7 @@ export const SectionedShowEntryList: FC<SectionedShowEntryListProps> = ({
     });
 
     const renderEntry = (item: ShowWatchlistEntry, subHeading?: string) => (
-        <ShowWatchlistLink
+        <ShowLink
             showId={item.showId}
             title={item.name}
             isOnWatchlist
@@ -81,7 +80,7 @@ export const SectionedShowEntryList: FC<SectionedShowEntryListProps> = ({
                           ]
                 }
             />
-        </ShowWatchlistLink>
+        </ShowLink>
     );
 
     const currentlyAiringCutOff = addMonths(

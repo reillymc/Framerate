@@ -1,5 +1,5 @@
 import { type FC, useRef, useState } from "react";
-import { FlatList, Platform, Pressable, ScrollView } from "react-native";
+import { FlatList, Pressable, ScrollView } from "react-native";
 import type { SearchBarCommands } from "react-native-screens";
 import { Link, useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
@@ -12,17 +12,16 @@ import { Text } from "@reillymc/react-native-components/typography";
 import {
     HeaderIconAction,
     Poster,
-    PosterCard,
-    RecentSearchList,
     ResponsiveFlatList,
     ScreenLayout,
     Section,
 } from "@/components";
 import { PaddedCell } from "@/components/paddedCell";
-import { displayYear } from "@/helpers/dateHelper";
 import { usePosterDimensions } from "@/hooks";
 import { ReviewSummaryCard } from "@/modules/review";
 import {
+    type Show,
+    ShowSearchResults,
     usePopularShows,
     useRecentShowSearches,
     useSearchShows,
@@ -55,12 +54,18 @@ const Shows: FC = () => {
     const searchRef = useRef<SearchBarCommands>(null);
     const [searchValue, setSearchValue] = useState("");
     const [isSearching, setIsSearching] = useState(false);
-    const { data: results } = useSearchShows(searchValue);
+    const {
+        data: results,
+        error: searchError,
+        isError: isSearchError,
+        isLoading: isLoadingSearch,
+        refetch: refetchSearch,
+    } = useSearchShows(searchValue);
     const { data: popularShows } = usePopularShows();
     const { data: watchlist } = useShowWatchlist();
     const { mutate: saveWatchlistEntry } = useSaveShowWatchlistEntry();
     const { mutate: deleteWatchlistEntry } = useDeleteShowWatchlistEntry();
-    const { recentSearches, addSearch, deleteSearch } = useRecentShowSearches();
+    const { recentSearches, deleteSearch } = useRecentShowSearches();
     const { data: collections = [] } = useShowCollections();
 
     const reviewList = reviews?.pages.flat().filter(Undefined) ?? [];
@@ -76,6 +81,15 @@ const Shows: FC = () => {
     const filteredPopularShows = popularShows?.filter(
         ({ id }) => !excludedMediaIds.has(id),
     );
+
+    const toggleWatchlist = (show: Pick<Show, "id">) => {
+        if (watchlistIds.has(show.id)) {
+            deleteWatchlistEntry({ showId: show.id });
+            return;
+        }
+
+        saveWatchlistEntry({ showId: show.id });
+    };
 
     return (
         <ScreenLayout
@@ -93,8 +107,6 @@ const Shows: FC = () => {
                         setSearchValue(nativeEvent.text),
                     onFocus: () => setIsSearching(true),
                     onCancelButtonPress: () => setIsSearching(false),
-                    onSearchButtonPress: ({ nativeEvent }) =>
-                        addSearch({ searchValue: nativeEvent.text }),
                 },
                 headerRight: () => (
                     <HeaderIconAction
@@ -106,113 +118,18 @@ const Shows: FC = () => {
                 ),
             }}
             search={
-                searchValue ? (
-                    <FlatList
-                        data={results}
-                        keyboardDismissMode="on-drag"
-                        renderItem={({ item }) => {
-                            const onWatchlist = watchlistIds.has(item.id);
-
-                            if (Platform.OS === "web") {
-                                return (
-                                    <PosterCard
-                                        heading={item.name}
-                                        subHeading={displayYear(
-                                            item.firstAirDate,
-                                        )}
-                                        imageUri={item.posterPath}
-                                        asLink
-                                        onPress={() => {
-                                            addSearch({
-                                                searchValue: item.name,
-                                            });
-                                            router.push({
-                                                pathname: "/shows/[showId]",
-                                                params: { showId: item.id },
-                                            });
-                                        }}
-                                    />
-                                );
-                            }
-
-                            return (
-                                <Link
-                                    href={{
-                                        pathname: "/shows/[showId]",
-                                        params: { showId: item.id },
-                                    }}
-                                    onPress={() => {
-                                        addSearch({
-                                            searchValue: item.name,
-                                        });
-                                    }}
-                                    asChild
-                                >
-                                    <Link.Menu title={item.name}>
-                                        <Link.MenuAction
-                                            title="Add Watch"
-                                            onPress={() =>
-                                                router.push({
-                                                    pathname:
-                                                        "/shows/[showId]/watches/new",
-                                                    params: {
-                                                        showId: item.id,
-                                                    },
-                                                })
-                                            }
-                                            icon="plus"
-                                        />
-                                        <Link.MenuAction
-                                            title={
-                                                onWatchlist
-                                                    ? "Remove from Watchlist"
-                                                    : "Add to Watchlist"
-                                            }
-                                            onPress={() =>
-                                                onWatchlist
-                                                    ? deleteWatchlistEntry({
-                                                          showId: item.id,
-                                                      })
-                                                    : saveWatchlistEntry({
-                                                          showId: item.id,
-                                                      })
-                                            }
-                                            icon={
-                                                onWatchlist
-                                                    ? "eye.slash"
-                                                    : "eye"
-                                            }
-                                        />
-                                    </Link.Menu>
-                                    <Link.Trigger>
-                                        <PosterCard
-                                            heading={item.name}
-                                            subHeading={displayYear(
-                                                item.firstAirDate,
-                                            )}
-                                            imageUri={item.posterPath}
-                                            asLink
-                                        />
-                                    </Link.Trigger>
-                                    <Link.Preview />
-                                </Link>
-                            );
-                        }}
-                        keyExtractor={(item) => item.id.toString()}
-                        contentInsetAdjustmentBehavior="always"
-                        keyboardShouldPersistTaps="handled"
-                    />
-                ) : (
-                    <RecentSearchList
-                        recentSearches={recentSearches}
-                        onDeleteSearchItem={deleteSearch}
-                        onPressSearchItem={(item) => {
-                            searchRef.current?.setText(item.searchValue);
-                            setSearchValue(item.searchValue);
-                            addSearch(item);
-                        }}
-                    />
-                )
+                <ShowSearchResults
+                    error={searchError}
+                    isError={isSearchError}
+                    isLoading={isLoadingSearch}
+                    onDeleteSearchItem={deleteSearch}
+                    query={searchValue}
+                    recentSearches={recentSearches}
+                    results={results}
+                    watchlistIds={watchlistIds}
+                    onRetry={() => void refetchSearch()}
+                    onToggleWatchlist={toggleWatchlist}
+                />
             }
         >
             <ResponsiveFlatList
