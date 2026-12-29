@@ -1,6 +1,6 @@
 import type { FC } from "react";
 import { FlatList } from "react-native";
-import { Text } from "@reillymc/react-native-components/typography";
+import { EmptyState } from "@reillymc/react-native-components/feedback";
 
 import { Poster, type PosterProps, PosterRowSkeleton } from "@/components";
 import { usePosterDimensions } from "@/hooks";
@@ -22,60 +22,46 @@ export const CastList: FC<CastListProps> = ({ cast, isLoading = false }) => {
         teaseSpacing: true,
     });
 
+    if (isLoading && !cast?.length) {
+        return (
+            <PosterRowSkeleton
+                size="small"
+                subHeading
+                teaseSpacing
+                count={5}
+                style={styles.skeleton}
+            />
+        );
+    }
+
     if (cast?.length) {
-        return (
-            <>
-                <Text variant="title" style={styles.heading}>
-                    Cast
-                </Text>
-                <FlatList
-                    horizontal
-                    data={cast}
-                    style={styles.posterList}
-                    contentContainerStyle={styles.castList}
-                    snapToAlignment="start"
-                    decelerationRate="fast"
-                    snapToInterval={poster.interval}
-                    showsHorizontalScrollIndicator={false}
-                    keyExtractor={(item) => item.id.toString()}
-                    renderItem={({ item }) => (
-                        <Poster
-                            imageUri={item.imageUri}
-                            heading={item.heading}
-                            subHeading={item.subHeading}
-                            {...poster.configuration}
-                        />
-                    )}
-                />
-            </>
-        );
+        return <EmptyState heading="No cast list available" />;
     }
 
-    if (isLoading) {
-        return (
-            <>
-                <Text variant="title" style={styles.heading}>
-                    Cast
-                </Text>
-                <PosterRowSkeleton
-                    size="small"
-                    subHeading
-                    teaseSpacing
-                    count={5}
-                    style={styles.skeleton}
+    return (
+        <FlatList
+            horizontal
+            data={cast}
+            style={styles.posterList}
+            contentContainerStyle={styles.castList}
+            snapToAlignment="start"
+            decelerationRate="fast"
+            snapToInterval={poster.interval}
+            showsHorizontalScrollIndicator={false}
+            keyExtractor={(item) => item.id.toString()}
+            renderItem={({ item }) => (
+                <Poster
+                    imageUri={item.imageUri}
+                    heading={item.heading}
+                    subHeading={item.subHeading}
+                    {...poster.configuration}
                 />
-            </>
-        );
-    }
-
-    return null;
+            )}
+        />
+    );
 };
 
 const createStyles = defineStyles(({ palette, appTheme }) => ({
-    heading: {
-        marginTop: palette.spacing.medium,
-        paddingHorizontal: appTheme.page.horizontal,
-    },
     posterList: {
         overflow: "visible",
     },

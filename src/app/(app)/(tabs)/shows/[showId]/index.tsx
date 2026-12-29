@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { RefreshControl, View } from "react-native";
+import { RefreshControl } from "react-native";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { Undefined } from "@reillymc/es-utils";
 import { Text } from "@reillymc/react-native-components/typography";
@@ -19,9 +19,10 @@ import { SEARCH_REFERRER } from "@/constants/navigation";
 import { CastList } from "@/modules/cast";
 import { CollectionAssociationList } from "@/modules/collection";
 import { useClientConfig } from "@/modules/meta";
-import { RatingHistoryChart, ReviewTimelineItem } from "@/modules/review";
+import { ReviewHistory } from "@/modules/review";
 import {
     ShowDetails,
+    ShowSeasonsList,
     useRecordRecentShowSearch,
     useShow,
 } from "@/modules/show";
@@ -70,14 +71,26 @@ const Show: FC = () => {
     useRecordRecentShowSearch(show, referrer === SEARCH_REFERRER);
     const { configuration } = useCurrentUserConfig();
     const { data: clientConfig } = useClientConfig();
-    const { data: reviews, refetch } = useShowReviews(showId);
+    const {
+        data: reviews,
+        error: reviewsError,
+        isError: isReviewsError,
+        isLoading: isReviewsLoading,
+        refetch: refetchReviews,
+    } = useShowReviews(showId);
     const { data: watchlistEntry } = useShowWatchlistEntry(showId);
     const { mutate: deleteWatchlistEntry } = useDeleteShowWatchlistEntry();
     const { mutate: saveWatchlistEntry } = useSaveShowWatchlistEntry();
     const { mutate: saveCollectionEntry } = useSaveShowCollectionEntry();
     const { mutate: removeCollectionEntry } = useDeleteShowCollectionEntry();
-    const { collectionsContainingShow, collectionsNotContainingShow } =
-        useFilteredShowCollections(showId);
+    const {
+        collectionsContainingShow,
+        collectionsNotContainingShow,
+        error: collectionsError,
+        isError: isCollectionsError,
+        isLoading: isCollectionsLoading,
+        onRetry: retryCollections,
+    } = useFilteredShowCollections(showId);
 
     const reviewList = reviews?.pages.flat().filter(Undefined) ?? [];
     const cast = show?.credits?.cast.map(
@@ -144,19 +157,24 @@ const Show: FC = () => {
                     <RefreshControl
                         refreshing={false}
                         onRefresh={() => {
-                            void refetch();
+                            void refetchReviews();
                         }}
                     />
                 }
             >
                 <ShowDetails isLoading={isShowLoading} show={show}>
+                    <ShowSeasonsList isLoading={isShowLoading} show={show} />
                     <CollectionAssociationList
                         associatedCollections={collectionsContainingShow}
                         unassociatedCollections={collectionsNotContainingShow}
+                        error={collectionsError}
+                        isError={isCollectionsError}
+                        isLoading={isCollectionsLoading}
                         getCollectionHref={(collectionId) => ({
                             pathname: "/shows/collections/[collectionId]",
                             params: { collectionId },
                         })}
+                        onRetry={retryCollections}
                         onSaveToCollection={(collectionId) => {
                             if (!showId) return;
                             saveCollectionEntry({ collectionId, showId });
@@ -166,41 +184,27 @@ const Show: FC = () => {
                             removeCollectionEntry({ collectionId, showId });
                         }}
                     />
-                    {!!reviewList?.length && (
-                        <View style={styles.element}>
-                            <Text variant="title" style={styles.section}>
-                                Watch History
-                            </Text>
-                            <RatingHistoryChart
-                                reviews={reviewList}
-                                starCount={configuration.ratings.starCount}
-                            />
-                            <View style={styles.list}>
-                                {reviewList.map((item, index) => (
-                                    <ReviewTimelineItem
-                                        key={item.reviewId}
-                                        starCount={
-                                            configuration.ratings.starCount
-                                        }
-                                        review={item}
-                                        hideTimeline={
-                                            index === reviewList.length - 1
-                                        }
-                                        onPress={() =>
-                                            router.push({
-                                                pathname:
-                                                    "/shows/watches/[reviewId]",
-                                                params: {
-                                                    reviewId: item.reviewId,
-                                                },
-                                            })
-                                        }
-                                    />
-                                ))}
-                            </View>
-                        </View>
-                    )}
+                    <Text variant="title" style={styles.section}>
+                        Watch History
+                    </Text>
+                    <ReviewHistory
+                        error={reviewsError}
+                        isError={isReviewsError}
+                        isLoading={isReviewsLoading}
+                        onPressReview={(review) =>
+                            router.push({
+                                pathname: "/shows/watches/[reviewId]",
+                                params: { reviewId: review.reviewId },
+                            })
+                        }
+                        onRetry={() => void refetchReviews()}
+                        reviews={reviewList}
+                        starCount={configuration.ratings.starCount}
+                    />
                 </ShowDetails>
+                <Text variant="title" style={styles.section}>
+                    Cast
+                </Text>
                 <CastList cast={cast} isLoading={isShowLoading} />
 
                 <MediaLinks
@@ -223,13 +227,8 @@ const createStyles = defineStyles(({ palette, appTheme }) => ({
         backgroundColor: palette.color.background,
         borderRadius: palette.border.radius.loose,
     },
-    list: {
-        marginTop: palette.spacing.large,
-    },
-    element: {
-        paddingHorizontal: appTheme.page.horizontal,
-    },
     section: {
-        marginTop: palette.spacing.large,
+        marginTop: palette.spacing.medium,
+        paddingHorizontal: appTheme.page.horizontal,
     },
 }));

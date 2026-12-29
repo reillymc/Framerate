@@ -1,5 +1,4 @@
 import type { FC } from "react";
-import { View } from "react-native";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { Undefined } from "@reillymc/es-utils";
 import { Text } from "@reillymc/react-native-components/typography";
@@ -35,7 +34,7 @@ import {
     useMovieWatchlistEntry,
     useSaveMovieWatchlistEntry,
 } from "@/modules/movieWatchlist";
-import { RatingHistoryChart, ReviewTimelineItem } from "@/modules/review";
+import { ReviewHistory } from "@/modules/review";
 import { useCurrentUserConfig } from "@/modules/user";
 import { getErrorSummary } from "@/services/errors";
 import { defineStyles, useStyles } from "@/theme";
@@ -68,14 +67,26 @@ const Movie: FC = () => {
     useRecordRecentMovieSearch(movie, referrer === SEARCH_REFERRER);
     const { configuration } = useCurrentUserConfig();
     const { data: clientConfig } = useClientConfig();
-    const { data: reviews } = useMovieReviews(movieId);
+    const {
+        data: reviews,
+        error: reviewsError,
+        isError: isReviewsError,
+        isLoading: isReviewsLoading,
+        refetch: refetchReviews,
+    } = useMovieReviews(movieId);
     const { data: watchlistEntry } = useMovieWatchlistEntry(movieId);
     const { mutate: deleteWatchlistEntry } = useDeleteMovieWatchlistEntry();
     const { mutate: saveWatchlistEntry } = useSaveMovieWatchlistEntry();
     const { mutate: saveCollectionEntry } = useSaveMovieCollectionEntry();
     const { mutate: removeCollectionEntry } = useDeleteMovieCollectionEntry();
-    const { collectionsContainingMovie, collectionsNotContainingMovie } =
-        useFilteredMovieCollections(movieId);
+    const {
+        collectionsContainingMovie,
+        collectionsNotContainingMovie,
+        error: collectionsError,
+        isError: isCollectionsError,
+        isLoading: isCollectionsLoading,
+        onRetry: retryCollections,
+    } = useFilteredMovieCollections(movieId);
     const router = useRouter();
 
     const reviewList = reviews?.pages.flat().filter(Undefined) ?? [];
@@ -144,10 +155,14 @@ const Movie: FC = () => {
                 <CollectionAssociationList
                     associatedCollections={collectionsContainingMovie}
                     unassociatedCollections={collectionsNotContainingMovie}
+                    error={collectionsError}
+                    isError={isCollectionsError}
+                    isLoading={isCollectionsLoading}
                     getCollectionHref={(collectionId) => ({
                         pathname: "/movies/collections/[collectionId]",
                         params: { collectionId },
                     })}
+                    onRetry={retryCollections}
                     onSaveToCollection={(collectionId) => {
                         if (!movieId) return;
                         saveCollectionEntry({ collectionId, movieId });
@@ -157,39 +172,27 @@ const Movie: FC = () => {
                         removeCollectionEntry({ collectionId, movieId });
                     }}
                 />
-                {!!reviewList?.length && (
-                    <View style={styles.detailContent}>
-                        <Text variant="title" style={styles.section}>
-                            Watch History
-                        </Text>
-                        <RatingHistoryChart
-                            reviews={reviewList}
-                            starCount={configuration.ratings.starCount}
-                        />
-                        <View style={styles.list}>
-                            {reviewList.map((item, index) => (
-                                <ReviewTimelineItem
-                                    key={item.reviewId}
-                                    starCount={configuration.ratings.starCount}
-                                    review={item}
-                                    hideTimeline={
-                                        index === reviewList.length - 1
-                                    }
-                                    onPress={() =>
-                                        router.push({
-                                            pathname:
-                                                "/movies/watches/[reviewId]",
-                                            params: {
-                                                reviewId: item.reviewId,
-                                            },
-                                        })
-                                    }
-                                />
-                            ))}
-                        </View>
-                    </View>
-                )}
-                <CastList cast={cast} isLoading={!isMovieLoading} />
+                <Text variant="title" style={styles.section}>
+                    Watch History
+                </Text>
+                <ReviewHistory
+                    error={reviewsError}
+                    isError={isReviewsError}
+                    isLoading={isReviewsLoading}
+                    onPressReview={(review) =>
+                        router.push({
+                            pathname: "/movies/watches/[reviewId]",
+                            params: { reviewId: review.reviewId },
+                        })
+                    }
+                    onRetry={() => void refetchReviews()}
+                    reviews={reviewList}
+                    starCount={configuration.ratings.starCount}
+                />
+                <Text variant="title" style={styles.section}>
+                    Cast
+                </Text>
+                <CastList cast={cast} isLoading={isMovieLoading} />
                 <MediaLinks
                     mediaExternalLinks={clientConfig?.mediaExternalLinks}
                     mediaType={MediaType.Movie}
@@ -210,13 +213,8 @@ const createStyles = defineStyles(({ palette, appTheme }) => ({
         backgroundColor: palette.color.background,
         borderRadius: palette.border.radius.loose,
     },
-    detailContent: {
-        paddingHorizontal: appTheme.page.horizontal,
-    },
-    list: {
-        marginTop: palette.spacing.large,
-    },
     section: {
-        marginTop: palette.spacing.large,
+        marginTop: palette.spacing.medium,
+        paddingHorizontal: appTheme.page.horizontal,
     },
 }));

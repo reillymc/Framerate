@@ -1,14 +1,9 @@
 import type { FC, ReactNode } from "react";
-import { FlatList, View } from "react-native";
+import { View } from "react-native";
 import { Link } from "expo-router";
 import { Text } from "@reillymc/react-native-components/typography";
 
-import {
-    Poster,
-    PosterRowSkeleton,
-    PosterSkeleton,
-    TextSkeleton,
-} from "@/components";
+import { Poster, PosterSkeleton, TextSkeleton } from "@/components";
 import { displayFull } from "@/helpers/dateHelper";
 import { usePosterDimensions } from "@/hooks";
 import { defineStyles, useStyles } from "@/theme";
@@ -27,17 +22,12 @@ export const ShowDetails: FC<ShowDetailsProps> = ({
     show,
 }) => {
     const heroPoster = usePosterDimensions({ size: "small" });
-    const seasonPoster = usePosterDimensions({
-        size: "large",
-        teaseSpacing: true,
-    });
     const styles = useStyles(createStyles, {
         posterWidth: heroPoster.interval,
         posterHeight: heroPoster.height,
     });
 
     const firstAirDate = displayFull(show?.firstAirDate);
-    const showWithSeasons = show?.seasons?.length ? show : undefined;
 
     return (
         <>
@@ -82,58 +72,6 @@ export const ShowDetails: FC<ShowDetailsProps> = ({
                         {show?.overview}
                     </Text>
                 )}
-                {showWithSeasons ? (
-                    <FlatList
-                        horizontal
-                        data={showWithSeasons.seasons}
-                        style={[styles.posterList, styles.seasonsList]}
-                        ListFooterComponent={
-                            <View style={styles.seasonListFooter} />
-                        }
-                        keyExtractor={({ seasonNumber }) =>
-                            seasonNumber.toString()
-                        }
-                        showsHorizontalScrollIndicator={false}
-                        snapToAlignment="start"
-                        decelerationRate="fast"
-                        snapToInterval={seasonPoster.interval}
-                        renderItem={({ item }) => (
-                            <Link
-                                href={{
-                                    pathname:
-                                        "/shows/[showId]/seasons/[seasonNumber]",
-                                    params: {
-                                        showId: showWithSeasons.id,
-                                        seasonNumber: item.seasonNumber,
-                                    },
-                                }}
-                                asChild
-                            >
-                                <Link.Trigger>
-                                    <Poster
-                                        {...seasonPoster.configuration}
-                                        imageUri={
-                                            item.posterPath ??
-                                            showWithSeasons.posterPath
-                                        }
-                                        heading={
-                                            item.name ??
-                                            `Season ${item.seasonNumber}`
-                                        }
-                                        asLink
-                                    />
-                                </Link.Trigger>
-                                <Link.Preview />
-                            </Link>
-                        )}
-                    />
-                ) : isLoading ? (
-                    <PosterRowSkeleton
-                        size="large"
-                        teaseSpacing
-                        style={styles.seasonsSkeleton}
-                    />
-                ) : null}
                 {firstAirDate ? (
                     <Text style={[styles.section, styles.element]}>
                         {`First Aired: ${firstAirDate}`}
@@ -191,19 +129,6 @@ const createStyles = defineStyles(
         },
         descriptionSkeleton: {
             gap: palette.spacing.small,
-        },
-        posterList: {
-            overflow: "visible",
-        },
-        seasonsList: {
-            paddingTop: palette.spacing.large,
-            paddingHorizontal: appTheme.page.horizontal,
-        },
-        seasonsSkeleton: {
-            paddingTop: palette.spacing.large,
-        },
-        seasonListFooter: {
-            width: 16,
         },
         element: {
             paddingHorizontal: appTheme.page.horizontal,

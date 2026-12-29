@@ -11,6 +11,7 @@ export {
     ShowLink,
     ShowPosterLink,
     ShowSearchResults,
+    ShowSeasonsList,
 } from "./components";
 export { ActiveStatuses, ShowStatus } from "./constants";
 export {

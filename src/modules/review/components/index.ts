@@ -1,6 +1,7 @@
 export { RatingHistoryChart } from "./ratingHistoryChart";
 export { ReviewDisplay } from "./reviewDisplay";
 export { ReviewForm } from "./reviewForm";
+export { ReviewHistory } from "./reviewHistory";
 export { ReviewList } from "./reviewList";
 export { ReviewListEmptyState, ReviewListSummary } from "./reviewListContent";
 export { ReviewListHeader } from "./reviewListHeader";

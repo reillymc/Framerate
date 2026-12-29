@@ -9,6 +9,7 @@ export {
     RatingHistoryChart,
     ReviewDisplay,
     ReviewForm,
+    ReviewHistory,
     ReviewList,
     ReviewListEmptyState,
     ReviewListHeader,

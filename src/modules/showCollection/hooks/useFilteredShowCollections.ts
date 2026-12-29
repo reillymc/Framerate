@@ -2,21 +2,49 @@ import { useCollectionsForShow } from "./useCollectionsForShow";
 import { useShowCollections } from "./useShowCollections";
 
 export const useFilteredShowCollections = (showId: number | undefined) => {
-    const { data: collections } = useShowCollections();
-    const { data: showCollections } = useCollectionsForShow(showId);
+    const {
+        data: collections,
+        error: collectionsError,
+        isError: isCollectionsError,
+        isLoading: isCollectionsLoading,
+        refetch: refetchCollections,
+    } = useShowCollections();
+    const {
+        data: showCollections,
+        error: showCollectionsError,
+        isError: isShowCollectionsError,
+        isLoading: isShowCollectionsLoading,
+        refetch: refetchShowCollections,
+    } = useCollectionsForShow(showId);
 
-    const collectionsContainingShow = collections?.filter((item) =>
-        showCollections?.some(
-            (collectionId) => collectionId === item.collectionId,
-        ),
-    );
+    const hasCollectionData =
+        collections !== undefined && showCollections !== undefined;
 
-    const collectionsNotContainingShow = collections?.filter(
-        (item) =>
-            !showCollections?.some(
-                (collectionId) => collectionId === item.collectionId,
-            ),
-    );
+    const collectionsContainingShow = hasCollectionData
+        ? collections.filter((item) =>
+              showCollections.some(
+                  (collectionId) => collectionId === item.collectionId,
+              ),
+          )
+        : undefined;
 
-    return { collectionsContainingShow, collectionsNotContainingShow };
+    const collectionsNotContainingShow = hasCollectionData
+        ? collections.filter(
+              (item) =>
+                  !showCollections.some(
+                      (collectionId) => collectionId === item.collectionId,
+                  ),
+          )
+        : undefined;
+
+    return {
+        collectionsContainingShow,
+        collectionsNotContainingShow,
+        error: collectionsError ?? showCollectionsError,
+        isError: isCollectionsError || isShowCollectionsError,
+        isLoading: isCollectionsLoading || isShowCollectionsLoading,
+        onRetry: () => {
+            void Promise.all([refetchCollections(), refetchShowCollections()]);
+        },
+    };
 };
