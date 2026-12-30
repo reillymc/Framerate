@@ -5,15 +5,18 @@ import { Undefined } from "@reillymc/es-utils";
 import type { ValueItem } from "@reillymc/react-native-components/forms";
 
 import {
+    ErrorState,
     HeaderCloseAction,
     HeaderDoneAction,
+    PageEmptyState,
     ScreenLayout,
 } from "@/components";
 import { formatForSave } from "@/helpers/dateHelper";
 import { useCompany } from "@/modules/company";
 import { useMovieReview, useSaveMovieReview } from "@/modules/movieReview";
-import { ReviewForm } from "@/modules/review";
+import { ReviewForm, ReviewFormSkeleton } from "@/modules/review";
 import { useCurrentUserConfig } from "@/modules/user";
+import { getErrorSummary } from "@/services/errors";
 import { defineStyles, useStyles } from "@/theme";
 
 const EditMovieWatch: FC = () => {
@@ -22,8 +25,19 @@ const EditMovieWatch: FC = () => {
     const router = useRouter();
     const { configuration } = useCurrentUserConfig();
 
-    const { data: review } = useMovieReview(reviewId);
-    const { data: company = [] } = useCompany();
+    const {
+        data: review,
+        error: reviewError,
+        isError: isReviewError,
+        isLoading: isReviewLoading,
+        refetch: refetchReview,
+    } = useMovieReview(reviewId);
+    const {
+        data: company = [],
+        error: companyError,
+        isError: isCompanyError,
+        isLoading: isCompanyLoading,
+    } = useCompany();
     const { mutate: saveReview } = useSaveMovieReview();
 
     const styles = useStyles(createStyles);
@@ -86,8 +100,21 @@ const EditMovieWatch: FC = () => {
             options={{
                 title: "Edit Watch",
                 headerLeft: () => <HeaderCloseAction onClose={router.back} />,
-                headerRight: () => <HeaderDoneAction onDone={handleSave} />,
+                headerRight: () => (
+                    <HeaderDoneAction disabled={!review} onDone={handleSave} />
+                ),
             }}
+            isLoading={isReviewLoading}
+            loading={<ReviewFormSkeleton />}
+            isErrored={isReviewError}
+            errored={
+                <ErrorState
+                    message={getErrorSummary(reviewError)}
+                    onRetry={() => void refetchReview()}
+                />
+            }
+            isEmpty={!review}
+            empty={<PageEmptyState heading="Watch not found" />}
         >
             <ScrollView
                 contentInsetAdjustmentBehavior="always"
@@ -105,6 +132,9 @@ const EditMovieWatch: FC = () => {
                     venue={venue}
                     starCount={configuration.ratings.starCount}
                     venueOptions={configuration.venues.knownVenueNames}
+                    isCompanyLoading={isCompanyLoading}
+                    isCompanyError={isCompanyError}
+                    companyError={companyError}
                     onRatingChange={setRating}
                     onIncludeDateChange={setIncludeDate}
                     onIncludeReviewChange={setIncludeReview}

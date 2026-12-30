@@ -1,6 +1,6 @@
 import type { FC, ReactNode } from "react";
 
-interface ContentStateViewProps {
+export interface ContentStateViewProps {
     children?: ReactNode;
     empty?: ReactNode;
     errored?: ReactNode;

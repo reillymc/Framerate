@@ -1,17 +1,13 @@
 import type { ReactNode } from "react";
 import type { NativeStackNavigationOptions } from "expo-router";
 
-export interface ScreenLayoutProps {
+import type { ContentStateViewProps } from "./contentStateView";
+
+export interface ScreenLayoutProps extends ContentStateViewProps {
     options?: NativeStackNavigationOptions;
     headerSearchValue?: string;
     tail?: ReactNode;
-    isLoading?: boolean;
-    isErrored?: boolean;
-    isEmpty?: boolean;
     isSearching?: boolean;
-    loading?: ReactNode;
-    errored?: ReactNode;
-    empty?: ReactNode;
     search?: ReactNode;
     webModal?: boolean;
     children: ReactNode;
