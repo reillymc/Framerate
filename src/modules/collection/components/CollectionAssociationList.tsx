@@ -1,13 +1,13 @@
 import type { FC } from "react";
-import { FlatList, Pressable } from "react-native";
-import { type Href, Link } from "expo-router";
-import Octicons from "@react-native-vector-icons/octicons/static";
-import { IconAction } from "@reillymc/react-native-components/actions";
-import { Tag } from "@reillymc/react-native-components/display";
+import { FlatList } from "react-native";
+import type { Href } from "expo-router";
 
 import { ErrorState, TagListSkeleton } from "@/components";
 import { getErrorSummary } from "@/services/errors";
 import { defineStyles, useStyles } from "@/theme";
+
+import { CollectionAssociationTag } from "./CollectionAssociationTag";
+import { SaveToCollectionMenu } from "./SaveToCollectionMenu";
 
 export interface CollectionAssociationListProps {
     associatedCollections:
@@ -33,6 +33,7 @@ export const CollectionAssociationList: FC<CollectionAssociationListProps> = ({
     unassociatedCollections,
     getCollectionHref,
     onRetry,
+    onSaveToCollection,
     onRemoveFromCollection,
 }) => {
     const styles = useStyles(createStyles);
@@ -63,30 +64,17 @@ export const CollectionAssociationList: FC<CollectionAssociationListProps> = ({
             data={associatedCollections}
             keyExtractor={(item) => item.collectionId}
             renderItem={({ item }) => (
-                <Link href={getCollectionHref(item.collectionId)} asChild>
-                    <Link.Menu title={item.name}>
-                        <Link.MenuAction
-                            title="Remove from collection"
-                            icon="trash"
-                            onPress={() =>
-                                onRemoveFromCollection(item.collectionId)
-                            }
-                        />
-                    </Link.Menu>
-                    <Link.Trigger>
-                        <Pressable>
-                            <Tag label={item.name} tone="light" />
-                        </Pressable>
-                    </Link.Trigger>
-                    <Link.Preview />
-                </Link>
+                <CollectionAssociationTag
+                    name={item.name}
+                    href={getCollectionHref(item.collectionId)}
+                    onRemove={() => onRemoveFromCollection(item.collectionId)}
+                />
             )}
             ListFooterComponent={
                 unassociatedCollections?.length ? (
-                    <IconAction
-                        iconSet={Octicons}
-                        iconName="book"
-                        label="Save to collection"
+                    <SaveToCollectionMenu
+                        collections={unassociatedCollections}
+                        onSave={onSaveToCollection}
                     />
                 ) : undefined
             }

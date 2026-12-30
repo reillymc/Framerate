@@ -148,19 +148,21 @@ export const ShowUpNextList: FC<ShowUpNextListProps> = ({
                                     >
                                         <Link.Menu title={entry.name}>
                                             <Link.MenuAction
-                                                title="Add Watch"
                                                 onPress={() =>
                                                     onAddWatch(entry)
                                                 }
                                                 icon="plus"
-                                            />
+                                            >
+                                                Add Watch
+                                            </Link.MenuAction>
                                             <Link.MenuAction
-                                                title="Remove from Watchlist"
                                                 onPress={() =>
                                                     onRemoveWatchlist(entry)
                                                 }
                                                 icon="eye.slash"
-                                            />
+                                            >
+                                                Remove from Watchlist
+                                            </Link.MenuAction>
                                         </Link.Menu>
                                         <Link.Trigger>
                                             <Poster

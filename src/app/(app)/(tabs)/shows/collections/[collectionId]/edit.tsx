@@ -4,14 +4,19 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { TextInput } from "@reillymc/react-native-components/forms";
 
 import {
+    ErrorState,
     HeaderCloseAction,
     HeaderDoneAction,
+    InputSkeleton,
+    PageEmptyState,
+    PageSkeletonContainer,
     ScreenLayout,
 } from "@/components";
 import {
     useSaveShowCollection,
     useShowCollection,
 } from "@/modules/showCollection";
+import { getErrorSummary } from "@/services/errors";
 import { defineStyles, useStyles } from "@/theme";
 
 const EditShowCollection: FC = () => {
@@ -19,12 +24,18 @@ const EditShowCollection: FC = () => {
 
     const router = useRouter();
 
-    const { data: collection } = useShowCollection(collectionId);
+    const {
+        data: collection,
+        error: collectionError,
+        isError: isCollectionError,
+        isLoading: isCollectionLoading,
+        refetch: refetchCollection,
+    } = useShowCollection(collectionId);
     const { mutate: saveCollection } = useSaveShowCollection();
 
     const styles = useStyles(createStyles);
 
-    const [name, setName] = useState<string>();
+    const [name, setName] = useState<string>("");
 
     useEffect(() => {
         if (!collection) return;
@@ -33,7 +44,7 @@ const EditShowCollection: FC = () => {
 
     const handleSave = () => {
         const parsedName = name?.trim();
-        if (!parsedName) return;
+        if (!(parsedName && collection)) return;
 
         saveCollection({
             ...collection,
@@ -48,8 +59,28 @@ const EditShowCollection: FC = () => {
             options={{
                 title: "Edit Collection",
                 headerLeft: () => <HeaderCloseAction onClose={router.back} />,
-                headerRight: () => <HeaderDoneAction onDone={handleSave} />,
+                headerRight: () => (
+                    <HeaderDoneAction
+                        disabled={!collection}
+                        onDone={handleSave}
+                    />
+                ),
             }}
+            isLoading={isCollectionLoading}
+            loading={
+                <PageSkeletonContainer contentContainerStyle={styles.container}>
+                    <InputSkeleton />
+                </PageSkeletonContainer>
+            }
+            isErrored={isCollectionError}
+            errored={
+                <ErrorState
+                    message={getErrorSummary(collectionError)}
+                    onRetry={() => void refetchCollection()}
+                />
+            }
+            isEmpty={!collection}
+            empty={<PageEmptyState heading="Collection not found" />}
         >
             <ScrollView
                 contentInsetAdjustmentBehavior="always"
