@@ -1,24 +1,36 @@
 import type { FC } from "react";
-import { FlatList, useWindowDimensions, View } from "react-native";
+import { FlatList } from "react-native";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { Undefined } from "@reillymc/es-utils";
+import { EmptyState } from "@reillymc/react-native-components/feedback";
 import { Text } from "@reillymc/react-native-components/typography";
 
 import {
+    ErrorState,
     MediaHeaderButtons,
-    MediaLinks,
+    PageEmptyState,
     ScreenLayout,
-    TmdbImage,
 } from "@/components";
-import { MediaType } from "@/constants/mediaTypes";
-import { usePageWidth } from "@/hooks";
 import { useClientConfig } from "@/modules/meta";
-import { RatingHistoryChart, ReviewTimelineItem } from "@/modules/review";
-import { useSeason } from "@/modules/season";
+import { ReviewHistory } from "@/modules/review";
+import {
+    SeasonDetails,
+    SeasonEpisodeListSkeleton,
+    SeasonEpisodeRow,
+    useSeason,
+} from "@/modules/season";
 import { useSeasonReviews } from "@/modules/seasonReview";
 import { useShow } from "@/modules/show";
 import { useCurrentUserConfig } from "@/modules/user";
+import { getErrorSummary } from "@/services/errors";
 import { defineStyles, useStyles } from "@/theme";
+
+const parseIntegerParam = (param: string | undefined, minimum: number) => {
+    const parsed = param ? Number.parseInt(param, 10) : Number.NaN;
+    return Number.isSafeInteger(parsed) && parsed >= minimum
+        ? parsed
+        : undefined;
+};
 
 const Season: FC = () => {
     const { showId: showIdParam, seasonNumber: seasonNumberParam } =
@@ -29,40 +41,33 @@ const Season: FC = () => {
 
     const router = useRouter();
 
-    const parsedShowId = showIdParam
-        ? Number.parseInt(showIdParam, 10)
-        : Number.NaN;
-    const showId =
-        Number.isSafeInteger(parsedShowId) && parsedShowId > 0
-            ? parsedShowId
-            : undefined;
-    const parsedSeasonNumber = seasonNumberParam
-        ? Number.parseInt(seasonNumberParam, 10)
-        : Number.NaN;
-    const seasonNumber =
-        Number.isSafeInteger(parsedSeasonNumber) && parsedSeasonNumber >= 0
-            ? parsedSeasonNumber
-            : undefined;
-    const { fontScale } = useWindowDimensions();
-    const width = usePageWidth();
+    const showId = parseIntegerParam(showIdParam, 1);
+    const seasonNumber = parseIntegerParam(seasonNumberParam, 0);
 
     const { configuration } = useCurrentUserConfig();
     const { data: clientConfig } = useClientConfig();
     const { data: show } = useShow(showId);
-    const { data: season } = useSeason(showId, seasonNumber);
-    const { data: reviews } = useSeasonReviews({ showId, seasonNumber });
+    const {
+        data: season,
+        error: seasonError,
+        isError: isSeasonError,
+        isFetching: isSeasonFetching,
+        isLoading: isSeasonDataLoading,
+        isPlaceholderData: isSeasonPlaceholderData,
+        refetch: refetchSeason,
+    } = useSeason(showId, seasonNumber);
+    const isSeasonLoading =
+        isSeasonDataLoading || (isSeasonPlaceholderData && isSeasonFetching);
+    const {
+        data: reviews,
+        error: reviewsError,
+        isError: isReviewsError,
+        isLoading: isReviewsLoading,
+        refetch: refetchReviews,
+    } = useSeasonReviews({ showId, seasonNumber });
 
     const reviewList = reviews?.pages.flat().filter(Undefined) ?? [];
-
-    const airDate = season?.airDate
-        ? new Date(season.airDate).toLocaleString("default", {
-              year: "numeric",
-              month: "long",
-              day: "numeric",
-          })
-        : undefined;
-
-    const styles = useStyles(createStyles, { fontScale, width });
+    const styles = useStyles(createStyles);
 
     if (showId === undefined || seasonNumber === undefined) {
         return (
@@ -86,11 +91,6 @@ const Season: FC = () => {
                 headerRight: () => (
                     <MediaHeaderButtons
                         onAddReview={() => {
-                            if (
-                                showId === undefined ||
-                                seasonNumber === undefined
-                            )
-                                return;
                             router.push({
                                 pathname:
                                     "/shows/[showId]/seasons/[seasonNumber]/watches/new",
@@ -103,6 +103,15 @@ const Season: FC = () => {
                     />
                 ),
             }}
+            isErrored={isSeasonError}
+            errored={
+                <ErrorState
+                    message={getErrorSummary(seasonError)}
+                    onRetry={() => void refetchSeason()}
+                />
+            }
+            isEmpty={!(season || isSeasonLoading)}
+            empty={<PageEmptyState heading="Season not found" />}
         >
             <FlatList
                 contentInsetAdjustmentBehavior="automatic"
@@ -112,114 +121,54 @@ const Season: FC = () => {
                 keyExtractor={({ episodeNumber }) => episodeNumber.toString()}
                 ListHeaderComponent={
                     <>
-                        <Text variant="body">{season?.overview}</Text>
-                        {airDate && (
-                            <Text variant="body" style={styles.topMargin}>
-                                {`First Aired: ${airDate}`}
-                            </Text>
-                        )}
-                        <MediaLinks
-                            mediaExternalLinks={
-                                clientConfig?.mediaExternalLinks
-                            }
-                            mediaType={MediaType.Season}
-                            imdbId={show?.externalIds?.imdbId}
-                            tmdbId={show?.id}
+                        <SeasonDetails
+                            clientConfig={clientConfig}
+                            isLoading={isSeasonLoading}
+                            show={show}
+                            season={season}
                             seasonNumber={seasonNumber}
                         />
-                        {!!reviewList?.length && (
-                            <>
-                                <Text variant="title" style={styles.topMargin}>
-                                    Watch History
-                                </Text>
-                                <RatingHistoryChart
-                                    reviews={reviewList}
-                                    starCount={configuration.ratings.starCount}
-                                />
-                                <View style={styles.list}>
-                                    {reviewList.map((item, index) => (
-                                        <ReviewTimelineItem
-                                            key={item.reviewId}
-                                            starCount={
-                                                configuration.ratings.starCount
-                                            }
-                                            review={item}
-                                            hideTimeline={
-                                                index === reviewList.length - 1
-                                            }
-                                            onPress={() =>
-                                                router.push({
-                                                    pathname:
-                                                        "/shows/seasons/watches/[reviewId]",
-                                                    params: {
-                                                        reviewId: item.reviewId,
-                                                    },
-                                                })
-                                            }
-                                        />
-                                    ))}
-                                </View>
-                            </>
-                        )}
-                        <Text variant="title" style={styles.topMargin}>
+                        <Text variant="title" style={styles.sectionHeading}>
+                            Watch History
+                        </Text>
+                        <ReviewHistory
+                            error={reviewsError}
+                            isError={isReviewsError}
+                            isLoading={isReviewsLoading}
+                            onPressReview={(review) =>
+                                router.push({
+                                    pathname:
+                                        "/shows/seasons/watches/[reviewId]",
+                                    params: { reviewId: review.reviewId },
+                                })
+                            }
+                            onRetry={() => void refetchReviews()}
+                            reviews={reviewList}
+                            starCount={configuration.ratings.starCount}
+                        />
+                        <Text variant="title" style={styles.sectionHeading}>
                             Episodes
                         </Text>
                     </>
                 }
-                renderItem={({ item }) => {
-                    const airDate = item?.airDate
-                        ? new Date(item.airDate).toLocaleString("default", {
-                              year: "numeric",
-                              month: "long",
-                              day: "numeric",
-                          })
-                        : undefined;
-
-                    return (
-                        <View style={styles.episode}>
-                            <View style={styles.episodeInnerContainer}>
-                                <TmdbImage
-                                    path={item.stillPath ?? show?.backdropPath}
-                                    type="backdrop"
-                                    size="thumbnail"
-                                    style={styles.episodeImage}
-                                />
-                                <View style={styles.episodeDetails}>
-                                    <View>
-                                        {!!item.name && (
-                                            <Text variant="caption">
-                                                {`Episode ${item.episodeNumber}`}
-                                            </Text>
-                                        )}
-                                        <Text
-                                            variant="heading"
-                                            numberOfLines={2}
-                                        >
-                                            {item.name ??
-                                                `Episode ${item.episodeNumber}`}
-                                        </Text>
-                                    </View>
-                                    {airDate && (
-                                        <Text variant="body">{airDate}</Text>
-                                    )}
-                                </View>
-                            </View>
-                            {!!item.overview && (
-                                <Text variant="caption">{item.overview}</Text>
-                            )}
-                            <MediaLinks
-                                mediaExternalLinks={
-                                    clientConfig?.mediaExternalLinks
-                                }
-                                mediaType={MediaType.Episode}
-                                imdbId={show?.externalIds?.imdbId}
-                                tmdbId={show?.id}
-                                episodeNumber={item.episodeNumber}
-                                seasonNumber={seasonNumber}
-                            />
-                        </View>
-                    );
-                }}
+                ListEmptyComponent={
+                    isSeasonLoading && !season?.episodes?.length ? (
+                        <SeasonEpisodeListSkeleton />
+                    ) : !isSeasonLoading && season ? (
+                        <EmptyState
+                            heading="No episodes available"
+                            style={styles.emptyState}
+                        />
+                    ) : undefined
+                }
+                renderItem={({ item }) => (
+                    <SeasonEpisodeRow
+                        clientConfig={clientConfig}
+                        episode={item}
+                        seasonNumber={seasonNumber}
+                        show={show}
+                    />
+                )}
             />
         </ScreenLayout>
     );
@@ -227,46 +176,20 @@ const Season: FC = () => {
 
 export default Season;
 
-const createStyles = defineStyles(
-    (
-        { palette, appTheme },
-        { fontScale, width }: { fontScale: number; width: number },
-    ) => {
-        const imageAspect = 5 / 7;
-        const imageWidth = Math.floor(width * (2 / 5));
-        const imageHeight = Math.floor(imageWidth * imageAspect * fontScale);
-
-        return {
-            page: {
-                backgroundColor: palette.color.background,
-            },
-            container: {
-                paddingBottom: 80,
-                paddingHorizontal: appTheme.page.horizontal,
-            },
-            topMargin: {
-                marginTop: palette.spacing.large,
-            },
-            list: {
-                marginTop: palette.spacing.large,
-            },
-            episode: {
-                marginVertical: palette.spacing.medium,
-                gap: palette.spacing.small,
-            },
-            episodeImage: {
-                width: imageWidth,
-                height: imageHeight,
-                borderRadius: palette.border.radius.regular,
-            },
-            episodeInnerContainer: {
-                flexDirection: "row",
-            },
-            episodeDetails: {
-                flex: 1,
-                marginLeft: palette.spacing.small,
-                justifyContent: "space-between",
-            },
-        };
+const createStyles = defineStyles(({ palette, appTheme }) => ({
+    page: {
+        backgroundColor: palette.color.background,
     },
-);
+    container: {
+        paddingBottom: 80,
+    },
+    sectionHeading: {
+        marginTop: palette.spacing.large,
+        paddingHorizontal: appTheme.page.horizontal,
+    },
+    emptyState: {
+        alignSelf: "stretch",
+        justifyContent: "center",
+        padding: palette.spacing.large,
+    },
+}));

@@ -6,7 +6,6 @@
  */
 
 export {
-    RatingHistoryChart,
     ReviewDisplay,
     ReviewForm,
     ReviewHistory,
@@ -15,7 +14,6 @@ export {
     ReviewListHeader,
     ReviewListSummary,
     ReviewSummaryCard,
-    ReviewTimelineItem,
 } from "./components";
 export {
     createCompanyFilter,
