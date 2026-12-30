@@ -1,6 +1,5 @@
 import type { FC } from "react";
 import { View } from "react-native";
-import DateTimePicker from "@expo/ui/community/datetime-picker";
 import {
     ComboboxInput,
     RatingInput,
@@ -12,9 +11,8 @@ import {
     CollapsiblePanel,
     HorizontalCollapsiblePanel,
 } from "@reillymc/react-native-components/layout";
-import { usePalette } from "@reillymc/react-native-components/theme";
 
-import { InputSkeleton, SelectionPicker } from "@/components";
+import { DatePicker, InputSkeleton, SelectionPicker } from "@/components";
 import { getErrorSummary } from "@/services/errors";
 import { defineStyles, useStyles } from "@/theme";
 
@@ -65,7 +63,6 @@ export const ReviewForm: FC<ReviewFormProps> = ({
     onVenueChange,
     onCompanyChange,
 }) => {
-    const palette = usePalette();
     const styles = useStyles(createStyles);
 
     return (
@@ -80,16 +77,12 @@ export const ReviewForm: FC<ReviewFormProps> = ({
                     collapsed={!includeDate}
                     direction="left"
                 >
-                    <DateTimePicker
+                    <DatePicker
+                        accessibilityLabel="Watch date"
                         value={date}
-                        mode="date"
-                        presentation="dialog"
                         disabled={!includeDate}
                         maximumDate={new Date()}
-                        onValueChange={(_, newDate) =>
-                            newDate && onDateChange(newDate)
-                        }
-                        accentColor={palette.color.primary as string}
+                        onChange={onDateChange}
                     />
                 </HorizontalCollapsiblePanel>
             </View>

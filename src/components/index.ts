@@ -1,4 +1,5 @@
 export { BackdropSkeleton } from "./backdropSkeleton";
+export { DatePicker } from "./datePicker";
 export { ErrorState } from "./errorState";
 export { Fade } from "./fade";
 export { HeaderCloseAction } from "./headerCloseAction";
