@@ -5,7 +5,14 @@ export const ratingToStars = (rating: number, starCount: number): number => {
     return (rating / AbsoluteRatingScale) * starCount;
 };
 
-export const getRatingLabel = (rating: number, starCount: number) =>
-    rating >= 0
+export const hasRating = (rating: number | undefined): rating is number =>
+    rating !== undefined && rating >= 0;
+
+export const getRatingLabel = (
+    rating: number | undefined,
+    starCount: number,
+    fallback = "No Rating",
+) =>
+    hasRating(rating)
         ? `${ratingToStars(rating, starCount)} Star${rating === AbsoluteRatingScale / starCount ? "" : "s"}`
-        : "No Rating";
+        : fallback;

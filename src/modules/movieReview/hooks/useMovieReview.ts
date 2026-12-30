@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { findCachedReview } from "@/helpers/cachedReview";
 import { useFramerateServices } from "@/hooks";
 
 import type { MovieReview } from "../models";
@@ -12,9 +13,11 @@ export const useMovieReview = (reviewId: string | undefined) => {
 
     return useQuery({
         ...movieReviewQueries.details(movieReviews, reviewId),
-        placeholderData: (_) =>
-            queryClient
-                .getQueryData<MovieReview[]>(MovieReviewKeys.base)
-                ?.find((movieReview) => movieReview.reviewId === reviewId),
+        placeholderData: () =>
+            findCachedReview<MovieReview>(
+                queryClient,
+                MovieReviewKeys.listBase(),
+                reviewId,
+            ),
     });
 };

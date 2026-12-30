@@ -5,6 +5,7 @@ import { Text } from "@reillymc/react-native-components/typography";
 import { displayFull } from "@/helpers/dateHelper";
 import { defineStyles, useStyles } from "@/theme";
 
+import { hasRating } from "../helpers";
 import { AbsoluteRatingScale, type Review } from "../models";
 
 interface ReviewDisplayProps {
@@ -20,7 +21,7 @@ export const ReviewDisplay: FC<ReviewDisplayProps> = ({
 
     return (
         <>
-            {!!review.rating && (
+            {hasRating(review.rating) && (
                 <Rating
                     value={review.rating}
                     style={styles.ratingDisplay}

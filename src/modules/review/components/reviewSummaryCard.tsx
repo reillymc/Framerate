@@ -7,7 +7,7 @@ import { Poster } from "@/components";
 import { usePosterDimensions } from "@/hooks";
 import { defineStyles, useStyles } from "@/theme";
 
-import { ratingToStars } from "../helpers";
+import { hasRating, ratingToStars } from "../helpers";
 import { AbsoluteRatingScale, type Review } from "../models";
 import { ReviewSummaryCardScaffold } from "./reviewSummaryCardScaffold";
 
@@ -34,7 +34,7 @@ export const ReviewSummaryCard: FC<ReviewSummaryCardProps> = ({
         posterWidth: width,
     });
 
-    const ratingDisplayValue = review.rating
+    const ratingDisplayValue = hasRating(review.rating)
         ? ratingToStars(review.rating, starCount)
         : undefined;
 
@@ -42,7 +42,7 @@ export const ReviewSummaryCard: FC<ReviewSummaryCardProps> = ({
         ? new Date(mediaDate).getFullYear()
         : undefined;
 
-    const hasRating = ratingDisplayValue !== undefined;
+    const reviewHasRating = ratingDisplayValue !== undefined;
 
     return (
         <ReviewSummaryCardScaffold
@@ -69,7 +69,7 @@ export const ReviewSummaryCard: FC<ReviewSummaryCardProps> = ({
                             {releaseYear}
                         </Text>
                     </View>
-                    {review.rating && (
+                    {reviewHasRating && (
                         <Rating
                             value={review.rating}
                             theme={{
@@ -82,7 +82,7 @@ export const ReviewSummaryCard: FC<ReviewSummaryCardProps> = ({
                             scale={AbsoluteRatingScale}
                         />
                     )}
-                    {!(review.rating || review.description) && (
+                    {!(reviewHasRating || review.description) && (
                         <View style={styles.compactInformationSection}>
                             <Text
                                 variant="caption"
@@ -108,9 +108,9 @@ export const ReviewSummaryCard: FC<ReviewSummaryCardProps> = ({
                                 numberOfLines={1}
                                 style={styles.numericRating}
                             >
-                                {ratingDisplayValue
-                                    ? `${ratingDisplayValue}/${starCount}`
-                                    : "Watched"}
+                                {ratingDisplayValue === undefined
+                                    ? "Watched"
+                                    : `${ratingDisplayValue}/${starCount}`}
                             </Text>
                         </View>
                         <Text numberOfLines={3} style={styles.description}>
@@ -120,7 +120,7 @@ export const ReviewSummaryCard: FC<ReviewSummaryCardProps> = ({
                 ) : undefined
             }
             footer={
-                hasRating ? (
+                reviewHasRating ? (
                     <View style={styles.informationSection}>
                         {review.description ? (
                             <View />
@@ -135,9 +135,9 @@ export const ReviewSummaryCard: FC<ReviewSummaryCardProps> = ({
                                         styles.altRating,
                                     ]}
                                 >
-                                    {ratingDisplayValue
-                                        ? `${ratingDisplayValue}/${starCount}`
-                                        : "Watched"}
+                                    {ratingDisplayValue === undefined
+                                        ? "Watched"
+                                        : `${ratingDisplayValue}/${starCount}`}
                                 </Text>
                             </View>
                         )}

@@ -1,5 +1,6 @@
 export {
     getRatingLabel,
+    hasRating,
     ratingToStars,
 } from "./ratingConverter";
 export {

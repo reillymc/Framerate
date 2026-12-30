@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { findCachedReview } from "@/helpers/cachedReview";
 import { useFramerateServices } from "@/hooks";
 
 import type { SeasonReview } from "../models";
@@ -12,9 +13,11 @@ export const useSeasonReview = (reviewId: string | undefined) => {
 
     return useQuery({
         ...seasonReviewQueries.details(seasonReviews, reviewId),
-        placeholderData: (_) =>
-            queryClient
-                .getQueryData<SeasonReview[]>(SeasonReviewKeys.base)
-                ?.find((seasonReview) => seasonReview.reviewId === reviewId),
+        placeholderData: () =>
+            findCachedReview<SeasonReview>(
+                queryClient,
+                SeasonReviewKeys.listBase(),
+                reviewId,
+            ),
     });
 };

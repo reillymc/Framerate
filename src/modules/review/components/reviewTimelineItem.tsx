@@ -4,7 +4,7 @@ import { Text } from "@reillymc/react-native-components/typography";
 
 import { defineStyles, useStyles } from "@/theme";
 
-import { ratingToStars } from "../helpers";
+import { hasRating, ratingToStars } from "../helpers";
 import { AbsoluteRatingScale, type Review } from "../models";
 import { ReviewTimelineItemScaffold } from "./reviewTimelineItemScaffold";
 
@@ -48,7 +48,7 @@ export const ReviewTimelineItem: FC<ReviewTimelineItemProps> = ({
             }
             header={
                 <>
-                    {!!review.rating && (
+                    {hasRating(review.rating) && (
                         <Rating
                             value={review.rating}
                             scale={AbsoluteRatingScale}
@@ -66,9 +66,13 @@ export const ReviewTimelineItem: FC<ReviewTimelineItemProps> = ({
                         adjustsFontSizeToFit
                         minimumFontScale={0.5}
                         numberOfLines={1}
-                        style={review.rating ? styles.numericRating : undefined}
+                        style={
+                            hasRating(review.rating)
+                                ? styles.numericRating
+                                : undefined
+                        }
                     >
-                        {review.rating
+                        {hasRating(review.rating)
                             ? `${ratingToStars(review.rating, starCount)}/${starCount}`
                             : "Watched"}
                     </Text>
