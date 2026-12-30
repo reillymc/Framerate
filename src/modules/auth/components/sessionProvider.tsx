@@ -1,4 +1,4 @@
-import { type FC, type PropsWithChildren, useState } from "react";
+import { type FC, type PropsWithChildren, useEffect, useState } from "react";
 
 import { DEFAULT_BASE_URL, parseHost, resolveBaseUrl } from "@/helpers/host";
 import {
@@ -12,14 +12,15 @@ import {
 } from "@/services";
 import { clearQueryCache } from "@/services/queryClient";
 
+import { createAuthenticatedFetch } from "../authenticatedFetch";
 import { SessionContext } from "../context";
 import { useAuthStorage } from "../hooks";
+import { createSessionRefreshController } from "../sessionRefresh";
 
 export const SessionProvider: FC<PropsWithChildren> = ({ children }) => {
     const {
         host,
-        session,
-        userId,
+        credentials,
         isLoading: isLoadingStorage,
         setHost: setStoredHost,
         setCredentials: setStoredCredentials,
@@ -28,6 +29,45 @@ export const SessionProvider: FC<PropsWithChildren> = ({ children }) => {
 
     const [error, setError] = useState<string>();
     const [loading, setLoading] = useState(false);
+    const [restored, setRestored] = useState(false);
+
+    const [sessionController] = useState(() =>
+        createSessionRefreshController({
+            refreshAccessToken: async (refreshToken, baseUrl) => {
+                const refreshClient = new AuthenticationApi(
+                    new Configuration({
+                        basePath: baseUrl,
+                        middleware: [LoggerMiddleware, SignalMiddleware],
+                    }),
+                );
+                const response = await refreshClient.refresh({
+                    refreshRequest: { refreshToken },
+                });
+                return response.token;
+            },
+            onAccessTokenRefreshed: async (snapshot) => {
+                await setStoredCredentials({
+                    accessToken: snapshot.accessToken,
+                    refreshToken: snapshot.refreshToken,
+                    userId: snapshot.userId,
+                });
+            },
+        }),
+    );
+
+    useEffect(() => {
+        if (isLoadingStorage || restored) return;
+
+        if (credentials) {
+            sessionController.startSession({
+                accessToken: credentials.accessToken,
+                refreshToken: credentials.refreshToken,
+                userId: credentials.userId,
+                baseUrl: resolveBaseUrl(host),
+            });
+        }
+        setRestored(true);
+    }, [isLoadingStorage, restored, credentials, host, sessionController]);
 
     const middleware: Middleware = {
         post: async (context) => {
@@ -64,11 +104,49 @@ export const SessionProvider: FC<PropsWithChildren> = ({ children }) => {
         }
     };
 
-    const applyCredentials = async (token: string, nextUserId: string) => {
+    const applyCredentials = async (
+        accessToken: string,
+        refreshToken: string,
+        userId: string,
+    ) => {
+        if (
+            typeof accessToken !== "string" ||
+            !accessToken ||
+            typeof refreshToken !== "string" ||
+            !refreshToken ||
+            typeof userId !== "string" ||
+            !userId
+        ) {
+            setError(
+                "The server returned an invalid session. Please try again.",
+            );
+            return;
+        }
+
         await clearCache();
-        await setStoredCredentials(token, nextUserId);
+        sessionController.startSession({
+            accessToken,
+            refreshToken,
+            userId,
+            baseUrl: basePath,
+        });
+        await setStoredCredentials({ accessToken, refreshToken, userId });
         setError(undefined);
     };
+
+    const expireSession = async (epoch: number) => {
+        if (!sessionController.endSession(epoch)) return;
+
+        setError("Your session has expired. Please sign in again.");
+        const clearingStorage = clearCredentials();
+        await Promise.all([clearCache(), clearingStorage]);
+    };
+
+    const authenticatedFetch = createAuthenticatedFetch({
+        getCredentials: sessionController.getSnapshot,
+        refreshAccessToken: sessionController.refreshAfterUnauthorized,
+        expireSession,
+    });
 
     const signIn = (authUser: AuthUser) => {
         setLoading(true);
@@ -77,7 +155,11 @@ export const SessionProvider: FC<PropsWithChildren> = ({ children }) => {
             .then(async (response) => {
                 if (!response) return;
 
-                await applyCredentials(response.token, response.userId);
+                await applyCredentials(
+                    response.token,
+                    response.refreshToken,
+                    response.userId,
+                );
             })
             .catch(() => null)
             .finally(() => {
@@ -92,7 +174,11 @@ export const SessionProvider: FC<PropsWithChildren> = ({ children }) => {
             .then(async (response) => {
                 if (!response) return;
 
-                await applyCredentials(response.token, response.userId);
+                await applyCredentials(
+                    response.token,
+                    response.refreshToken,
+                    response.userId,
+                );
             })
             .catch(() => null)
             .finally(() => {
@@ -118,6 +204,7 @@ export const SessionProvider: FC<PropsWithChildren> = ({ children }) => {
     };
 
     const signOut = () => {
+        sessionController.endSession();
         void runSessionUpdate(clearCredentials, "Unable to complete sign out:");
     };
 
@@ -126,6 +213,7 @@ export const SessionProvider: FC<PropsWithChildren> = ({ children }) => {
 
         if (parsed.error || parsed.value === host) return;
 
+        sessionController.endSession();
         void runSessionUpdate(
             () => setStoredHost(parsed.value),
             "Unable to update server host:",
@@ -139,10 +227,11 @@ export const SessionProvider: FC<PropsWithChildren> = ({ children }) => {
     const value = {
         host,
         defaultHost: DEFAULT_BASE_URL,
-        session,
-        userId: userId ?? undefined,
+        accessToken: credentials?.accessToken ?? null,
+        authenticatedFetch,
+        userId: credentials?.userId,
         error,
-        isLoading: isLoadingStorage,
+        isLoading: isLoadingStorage || !restored,
         isUpdatingSession: loading,
         signIn,
         register,

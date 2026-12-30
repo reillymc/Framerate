@@ -2,13 +2,17 @@ import { Platform } from "react-native";
 import { deleteItemAsync, getItemAsync, setItemAsync } from "expo-secure-store";
 
 const HOST_KEY = "host";
-const SESSION_KEY = "session";
-const USER_ID_KEY = "userId";
+const CREDENTIALS_KEY = "credentials";
+
+export type AuthCredentials = {
+    accessToken: string;
+    refreshToken: string;
+    userId: string;
+};
 
 export type StoredAuthState = {
     host: string | null;
-    session: string | null;
-    userId: string | null;
+    credentials: AuthCredentials | null;
 };
 
 const readValue = async (key: string): Promise<string | null> => {
@@ -58,6 +62,38 @@ const writeValue = async (key: string, value: string | null): Promise<void> => {
     }
 };
 
+const parseCredentials = (value: string | null): AuthCredentials | null => {
+    if (!value) return null;
+
+    try {
+        const parsed: unknown = JSON.parse(value);
+
+        if (
+            parsed &&
+            typeof parsed === "object" &&
+            "accessToken" in parsed &&
+            typeof parsed.accessToken === "string" &&
+            parsed.accessToken &&
+            "refreshToken" in parsed &&
+            typeof parsed.refreshToken === "string" &&
+            parsed.refreshToken &&
+            "userId" in parsed &&
+            typeof parsed.userId === "string" &&
+            parsed.userId
+        ) {
+            return {
+                accessToken: parsed.accessToken,
+                refreshToken: parsed.refreshToken,
+                userId: parsed.userId,
+            };
+        }
+    } catch (error) {
+        console.error("Unable to parse stored credentials:", error);
+    }
+
+    return null;
+};
+
 /**
  * Loads persisted auth state.
  *
@@ -65,22 +101,24 @@ const writeValue = async (key: string, value: string | null): Promise<void> => {
  * and the custom host persist across browser sessions.
  */
 export const readAuthStorage = async (): Promise<StoredAuthState> => {
-    const [host, session, userId] = await Promise.all([
+    const [host, credentials] = await Promise.all([
         readValue(HOST_KEY),
-        readValue(SESSION_KEY),
-        readValue(USER_ID_KEY),
+        readValue(CREDENTIALS_KEY),
     ]);
 
-    return { host, session, userId };
+    return { host, credentials: parseCredentials(credentials) };
 };
 
 export const writeHost = (host: string | null) => writeValue(HOST_KEY, host);
 
-export const writeCredentials = (
-    session: string | null,
-    userId: string | null,
-) =>
-    Promise.all([
-        writeValue(SESSION_KEY, session),
-        writeValue(USER_ID_KEY, userId),
-    ]);
+let credentialWriteQueue: Promise<void> = Promise.resolve();
+
+export const writeCredentials = (credentials: AuthCredentials | null) => {
+    const value = credentials ? JSON.stringify(credentials) : null;
+    const write = credentialWriteQueue.then(() =>
+        writeValue(CREDENTIALS_KEY, value),
+    );
+
+    credentialWriteQueue = write.catch(() => undefined);
+    return write;
+};

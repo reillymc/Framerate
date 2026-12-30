@@ -5,9 +5,9 @@ import { useSession } from "@/modules/auth";
 import { ApiError } from "@/services/errors";
 
 const healthQueries = {
-    status: (url: string, session: string | null) =>
+    status: (url: string) =>
         queryOptions({
-            queryKey: ["health"] as const,
+            queryKey: ["health", url] as const,
             staleTime: 0,
             queryFn: async ({ signal }) => {
                 const options = {
@@ -15,9 +15,6 @@ const healthQueries = {
                     headers: {
                         "Content-Type": "application/json",
                         accept: "application/json",
-                        ...(session
-                            ? { authorization: `Bearer ${session}` }
-                            : {}),
                     },
                     signal,
                 };
@@ -36,8 +33,8 @@ const healthQueries = {
 };
 
 export const useHealth = () => {
-    const { session, host } = useSession();
+    const { host } = useSession();
     const url = `${resolveBaseUrl(host) ?? ""}/health`;
 
-    return useQuery(healthQueries.status(url, session));
+    return useQuery(healthQueries.status(url));
 };
