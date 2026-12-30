@@ -30,6 +30,7 @@ const EditSeasonWatch: FC = () => {
         error: reviewError,
         isError: isReviewError,
         isLoading: isReviewLoading,
+        isPlaceholderData,
         refetch: refetchReview,
     } = useSeasonReview(reviewId);
     const {
@@ -78,7 +79,12 @@ const EditSeasonWatch: FC = () => {
         const showId = review?.season.showId;
         const seasonNumber = review?.season.seasonNumber;
 
-        if (showId === undefined || seasonNumber === undefined) return;
+        if (
+            isPlaceholderData ||
+            showId === undefined ||
+            seasonNumber === undefined
+        )
+            return;
 
         saveReview({
             ...review,
@@ -103,7 +109,10 @@ const EditSeasonWatch: FC = () => {
                 title: "Edit Watch",
                 headerLeft: () => <HeaderCloseAction onClose={router.back} />,
                 headerRight: () => (
-                    <HeaderDoneAction disabled={!review} onDone={handleSave} />
+                    <HeaderDoneAction
+                        disabled={!review || isPlaceholderData}
+                        onDone={handleSave}
+                    />
                 ),
             }}
             isLoading={isReviewLoading}
@@ -124,6 +133,7 @@ const EditSeasonWatch: FC = () => {
                 contentContainerStyle={styles.container}
             >
                 <ReviewForm
+                    disabled={isPlaceholderData}
                     rating={rating}
                     includeReview={includeReview}
                     includeDate={includeDate}

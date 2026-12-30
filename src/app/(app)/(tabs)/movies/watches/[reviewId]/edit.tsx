@@ -30,6 +30,7 @@ const EditMovieWatch: FC = () => {
         error: reviewError,
         isError: isReviewError,
         isLoading: isReviewLoading,
+        isPlaceholderData,
         refetch: refetchReview,
     } = useMovieReview(reviewId);
     const {
@@ -77,7 +78,7 @@ const EditMovieWatch: FC = () => {
     const handleSave = () => {
         const movieId = review?.movie.id;
 
-        if (!movieId) return;
+        if (!movieId || isPlaceholderData) return;
 
         saveReview({
             ...review,
@@ -101,7 +102,10 @@ const EditMovieWatch: FC = () => {
                 title: "Edit Watch",
                 headerLeft: () => <HeaderCloseAction onClose={router.back} />,
                 headerRight: () => (
-                    <HeaderDoneAction disabled={!review} onDone={handleSave} />
+                    <HeaderDoneAction
+                        disabled={!review || isPlaceholderData}
+                        onDone={handleSave}
+                    />
                 ),
             }}
             isLoading={isReviewLoading}
@@ -122,6 +126,7 @@ const EditMovieWatch: FC = () => {
                 contentContainerStyle={styles.container}
             >
                 <ReviewForm
+                    disabled={isPlaceholderData}
                     rating={rating}
                     includeReview={includeReview}
                     includeDate={includeDate}

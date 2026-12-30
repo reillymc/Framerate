@@ -2,7 +2,7 @@ import type { FC } from "react";
 import { FlatList } from "react-native";
 import type { Href } from "expo-router";
 
-import { ErrorState, TagListSkeleton } from "@/components";
+import { ContentStateView, ErrorState, TagListSkeleton } from "@/components";
 import { getErrorSummary } from "@/services/errors";
 import { defineStyles, useStyles } from "@/theme";
 
@@ -37,48 +37,57 @@ export const CollectionAssociationList: FC<CollectionAssociationListProps> = ({
     onRemoveFromCollection,
 }) => {
     const styles = useStyles(createStyles);
-
-    if (isLoading) {
-        return <TagListSkeleton style={styles.skeleton} />;
-    }
-
-    if (
+    const isEmpty = !(
+        associatedCollections?.length || unassociatedCollections?.length
+    );
+    const isErrored =
         isError &&
         associatedCollections === undefined &&
-        unassociatedCollections === undefined
-    ) {
-        return (
-            <ErrorState
-                variant="inline"
-                message={getErrorSummary(error)}
-                onRetry={onRetry}
-            />
-        );
-    }
+        unassociatedCollections === undefined;
 
     return (
-        <FlatList
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.collections}
-            data={associatedCollections}
-            keyExtractor={(item) => item.collectionId}
-            renderItem={({ item }) => (
-                <CollectionAssociationTag
-                    name={item.name}
-                    href={getCollectionHref(item.collectionId)}
-                    onRemove={() => onRemoveFromCollection(item.collectionId)}
+        <ContentStateView
+            isLoading={isLoading}
+            loading={<TagListSkeleton style={styles.skeleton} />}
+            isErrored={isErrored}
+            errored={
+                <ErrorState
+                    variant="inline"
+                    message={getErrorSummary(error)}
+                    onRetry={onRetry}
                 />
-            )}
-            ListFooterComponent={
-                unassociatedCollections?.length ? (
-                    <SaveToCollectionMenu
-                        collections={unassociatedCollections}
-                        onSave={onSaveToCollection}
-                    />
-                ) : undefined
             }
-        />
+            isEmpty={isEmpty}
+            empty={false}
+        >
+            <FlatList
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.collections}
+                data={associatedCollections}
+                keyExtractor={(item) => item.collectionId}
+                renderItem={({ item }) => (
+                    <CollectionAssociationTag
+                        name={item.name}
+                        href={getCollectionHref(item.collectionId)}
+                        onRemove={() =>
+                            onRemoveFromCollection(item.collectionId)
+                        }
+                    />
+                )}
+                ListFooterComponentStyle={
+                    !!associatedCollections?.length && styles.footer
+                }
+                ListFooterComponent={
+                    unassociatedCollections?.length ? (
+                        <SaveToCollectionMenu
+                            collections={unassociatedCollections}
+                            onSave={onSaveToCollection}
+                        />
+                    ) : undefined
+                }
+            />
+        </ContentStateView>
     );
 };
 
@@ -91,5 +100,8 @@ const createStyles = defineStyles(({ palette, appTheme }) => ({
     },
     skeleton: {
         paddingVertical: palette.spacing.medium,
+    },
+    footer: {
+        marginLeft: palette.spacing.small,
     },
 }));

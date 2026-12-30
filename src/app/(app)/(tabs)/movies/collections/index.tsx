@@ -66,7 +66,7 @@ const Collections: FC = () => {
             loading={
                 <ListItemListSkeleton contentContainerStyle={styles.list} />
             }
-            isErrored={!isError}
+            isErrored={isError}
             errored={
                 <ErrorState
                     message={getErrorSummary(error)}

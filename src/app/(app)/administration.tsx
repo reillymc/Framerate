@@ -1,18 +1,27 @@
 import type { FC } from "react";
-import { Platform, ScrollView } from "react-native";
+import { ActivityIndicator, Platform, ScrollView } from "react-native";
 import { setStringAsync, setUrlAsync } from "expo-clipboard";
 import { useRouter } from "expo-router";
 import { Text } from "@reillymc/react-native-components/typography";
 import { useMutation } from "@tanstack/react-query";
 
-import { HeaderCloseAction, ScreenLayout } from "@/components";
+import {
+    ErrorState,
+    HeaderCloseAction,
+    PageEmptyState,
+    PageSkeletonContainer,
+    ScreenLayout,
+} from "@/components";
 import { useFramerateServices } from "@/hooks";
 import { InviteLinkForm } from "@/modules/administration";
+import { useSession } from "@/modules/auth";
 import {
     MediaLinksSettings,
     useClientConfig,
     useSaveClientConfig,
 } from "@/modules/meta";
+import { useUser } from "@/modules/user";
+import { getErrorSummary } from "@/services/errors";
 import { defineStyles, useStyles } from "@/theme";
 
 import app from "../../../app.json" with { type: "json" };
@@ -20,7 +29,16 @@ import app from "../../../app.json" with { type: "json" };
 const Administration: FC = () => {
     const router = useRouter();
     const styles = useStyles(createStyles);
+    const { userId } = useSession();
     const { administration } = useFramerateServices();
+    const {
+        data: user,
+        error: userError,
+        isError: isUserError,
+        isLoading: isUserLoading,
+        refetch: refetchUser,
+    } = useUser(userId);
+    const isAdmin = Boolean(user && "isAdmin" in user && user.isAdmin);
     const {
         data: clientConfig,
         error: clientConfigError,
@@ -71,6 +89,21 @@ const Administration: FC = () => {
                 title: "Administration",
                 headerLeft: () => <HeaderCloseAction onClose={router.back} />,
             }}
+            isLoading={isUserLoading}
+            loading={
+                <PageSkeletonContainer>
+                    <ActivityIndicator style={styles.loadingContainer} />
+                </PageSkeletonContainer>
+            }
+            isErrored={isUserError}
+            errored={
+                <ErrorState
+                    message={getErrorSummary(userError)}
+                    onRetry={() => void refetchUser()}
+                />
+            }
+            isEmpty={!isAdmin}
+            empty={<PageEmptyState heading="Administration unavailable" />}
         >
             <ScrollView
                 contentInsetAdjustmentBehavior="always"
@@ -102,6 +135,9 @@ const createStyles = defineStyles(({ appTheme }) => ({
         paddingHorizontal: appTheme.page.horizontal,
         paddingTop: appTheme.page.top,
         paddingBottom: appTheme.page.bottom,
+    },
+    loadingContainer: {
+        marginTop: appTheme.page.top,
     },
 }));
 

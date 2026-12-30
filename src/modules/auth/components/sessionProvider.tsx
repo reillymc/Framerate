@@ -123,12 +123,11 @@ export const SessionProvider: FC<PropsWithChildren> = ({ children }) => {
 
     const setHost = (nextHost: string) => {
         const parsed = parseHost(nextHost);
-        const nextValue = parsed.value;
 
-        if (parsed.error || !nextValue || nextValue === host) return;
+        if (parsed.error || parsed.value === host) return;
 
         void runSessionUpdate(
-            () => setStoredHost(nextValue),
+            () => setStoredHost(parsed.value),
             "Unable to update server host:",
         );
     };

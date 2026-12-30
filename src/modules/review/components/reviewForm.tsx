@@ -29,6 +29,7 @@ interface ReviewFormProps {
     company: ValueItem[];
     companyOptions: ReadonlyArray<ValueItem>;
     venueOptions: string[];
+    disabled?: boolean;
     isCompanyLoading?: boolean;
     isCompanyError?: boolean;
     companyError?: unknown;
@@ -52,6 +53,7 @@ export const ReviewForm: FC<ReviewFormProps> = ({
     companyOptions,
     venueOptions,
     starCount,
+    disabled = false,
     isCompanyLoading = false,
     isCompanyError = false,
     companyError,
@@ -71,6 +73,7 @@ export const ReviewForm: FC<ReviewFormProps> = ({
                 <ToggleInput
                     label="Date"
                     value={includeDate}
+                    disabled={disabled}
                     onChange={onIncludeDateChange}
                 />
                 <HorizontalCollapsiblePanel
@@ -80,7 +83,7 @@ export const ReviewForm: FC<ReviewFormProps> = ({
                     <DatePicker
                         accessibilityLabel="Watch date"
                         value={date}
-                        disabled={!includeDate}
+                        disabled={disabled || !includeDate}
                         maximumDate={new Date()}
                         onChange={onDateChange}
                     />
@@ -89,6 +92,7 @@ export const ReviewForm: FC<ReviewFormProps> = ({
             <ToggleInput
                 label="Review"
                 value={includeReview}
+                disabled={disabled}
                 onChange={onIncludeReviewChange}
             />
             <CollapsiblePanel
@@ -98,12 +102,14 @@ export const ReviewForm: FC<ReviewFormProps> = ({
                 <RatingInput
                     style={styles.rating}
                     value={rating}
+                    disabled={disabled}
                     scale={AbsoluteRatingScale}
                     max={starCount}
                     onChange={onRatingChange}
                 />
                 <TextInput
                     value={description}
+                    disabled={disabled}
                     onChangeText={onDescriptionChange}
                     multiline
                     style={styles.input}
@@ -117,6 +123,7 @@ export const ReviewForm: FC<ReviewFormProps> = ({
             </CollapsiblePanel>
             <ComboboxInput
                 label="Venue"
+                disabled={disabled}
                 menuMount="inline"
                 minimumSearchLength={0}
                 inputValue={venue}
@@ -143,7 +150,9 @@ export const ReviewForm: FC<ReviewFormProps> = ({
                     selectionMode="multi"
                     selection={company}
                     items={companyOptions}
-                    disabled={isCompanyError && !companyOptions.length}
+                    disabled={
+                        disabled || (isCompanyError && !companyOptions.length)
+                    }
                     onSelectionChange={onCompanyChange}
                     error={
                         isCompanyError && !companyOptions.length

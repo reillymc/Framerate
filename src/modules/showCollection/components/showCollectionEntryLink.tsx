@@ -9,11 +9,13 @@ import { PosterCard } from "@/components";
 import type { ShowEntry } from "../models";
 
 interface ShowCollectionEntryLinkProps {
+    collectionName?: string;
     entry: ShowEntry;
     onDelete: () => void;
 }
 
 export const ShowCollectionEntryLink: FC<ShowCollectionEntryLinkProps> = ({
+    collectionName,
     entry,
     onDelete,
 }) => {
@@ -53,15 +55,20 @@ export const ShowCollectionEntryLink: FC<ShowCollectionEntryLinkProps> = ({
                 <Link.MenuAction
                     onPress={() =>
                         router.push({
-                            pathname: "/shows/[showId]",
+                            pathname: "/shows/[showId]/watches/new",
                             params: {
                                 showId: entry.showId,
                             },
                         })
                     }
-                    icon="chevron.right"
+                    icon="plus"
                 >
-                    Open show
+                    Add Watch
+                </Link.MenuAction>
+                <Link.MenuAction onPress={onDelete} icon="trash">
+                    {collectionName
+                        ? `Remove from ${collectionName}`
+                        : "Remove from collection"}
                 </Link.MenuAction>
             </Link.Menu>
         </Link>

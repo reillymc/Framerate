@@ -30,6 +30,7 @@ const EditShowWatch: FC = () => {
         error: reviewError,
         isError: isReviewError,
         isLoading: isReviewLoading,
+        isPlaceholderData,
         refetch: refetchReview,
     } = useShowReview(reviewId);
     const {
@@ -77,7 +78,7 @@ const EditShowWatch: FC = () => {
     const handleSave = () => {
         const showId = review?.show.id;
 
-        if (!showId) return;
+        if (!showId || isPlaceholderData) return;
 
         saveReview({
             ...review,
@@ -101,7 +102,10 @@ const EditShowWatch: FC = () => {
                 title: "Edit Watch",
                 headerLeft: () => <HeaderCloseAction onClose={router.back} />,
                 headerRight: () => (
-                    <HeaderDoneAction disabled={!review} onDone={handleSave} />
+                    <HeaderDoneAction
+                        disabled={!review || isPlaceholderData}
+                        onDone={handleSave}
+                    />
                 ),
             }}
             isLoading={isReviewLoading}
@@ -122,6 +126,7 @@ const EditShowWatch: FC = () => {
                 contentContainerStyle={styles.container}
             >
                 <ReviewForm
+                    disabled={isPlaceholderData}
                     rating={rating}
                     includeReview={includeReview}
                     includeDate={includeDate}

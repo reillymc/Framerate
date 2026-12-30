@@ -29,6 +29,7 @@ const EditMovieCollection: FC = () => {
         error: collectionError,
         isError: isCollectionError,
         isLoading: isCollectionLoading,
+        isPlaceholderData,
         refetch: refetchCollection,
     } = useMovieCollection(collectionId);
     const { mutate: saveCollection } = useSaveMovieCollection();
@@ -44,7 +45,7 @@ const EditMovieCollection: FC = () => {
 
     const handleSave = () => {
         const parsedName = name?.trim();
-        if (!(parsedName && collection)) return;
+        if (!(parsedName && collection) || isPlaceholderData) return;
 
         saveCollection({
             ...collection,
@@ -61,7 +62,7 @@ const EditMovieCollection: FC = () => {
                 headerLeft: () => <HeaderCloseAction onClose={router.back} />,
                 headerRight: () => (
                     <HeaderDoneAction
-                        disabled={!collection}
+                        disabled={!collection || isPlaceholderData}
                         onDone={handleSave}
                     />
                 ),
@@ -89,6 +90,7 @@ const EditMovieCollection: FC = () => {
             >
                 <TextInput
                     value={name}
+                    disabled={isPlaceholderData}
                     placeholder="Name"
                     maxLength={60}
                     onChangeText={setName}

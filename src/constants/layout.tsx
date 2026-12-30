@@ -30,7 +30,6 @@ export const WebPageModal =
               paddingHorizontal: 12,
               paddingTop: 8,
               paddingBottom: 32,
-              backgroundColor: "#fff",
               borderRadius: 8,
           } as const)
         : {};

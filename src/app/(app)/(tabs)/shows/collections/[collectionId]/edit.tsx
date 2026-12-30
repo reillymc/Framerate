@@ -29,6 +29,7 @@ const EditShowCollection: FC = () => {
         error: collectionError,
         isError: isCollectionError,
         isLoading: isCollectionLoading,
+        isPlaceholderData,
         refetch: refetchCollection,
     } = useShowCollection(collectionId);
     const { mutate: saveCollection } = useSaveShowCollection();
@@ -44,7 +45,7 @@ const EditShowCollection: FC = () => {
 
     const handleSave = () => {
         const parsedName = name?.trim();
-        if (!(parsedName && collection)) return;
+        if (!(parsedName && collection) || isPlaceholderData) return;
 
         saveCollection({
             ...collection,
@@ -61,7 +62,7 @@ const EditShowCollection: FC = () => {
                 headerLeft: () => <HeaderCloseAction onClose={router.back} />,
                 headerRight: () => (
                     <HeaderDoneAction
-                        disabled={!collection}
+                        disabled={!collection || isPlaceholderData}
                         onDone={handleSave}
                     />
                 ),
@@ -89,6 +90,7 @@ const EditShowCollection: FC = () => {
             >
                 <TextInput
                     value={name}
+                    disabled={isPlaceholderData}
                     placeholder="Name"
                     maxLength={60}
                     onChangeText={setName}

@@ -1,5 +1,5 @@
 import { type FC, useEffect, useRef, useState } from "react";
-import { StyleSheet, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, TextInput, View } from "react-native";
 import type { NativeStackNavigationOptions } from "expo-router";
 import { Link, useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
@@ -194,22 +194,30 @@ export const ScreenLayout: FC<ScreenLayoutProps> = ({
             )}
             {webModal && (
                 <>
-                    <View style={styles.modalBackdrop} />
+                    <Pressable
+                        accessibilityLabel="Close modal"
+                        style={styles.modalBackdrop}
+                        onPress={() => router.back()}
+                    />
                     <View style={styles.modalControlsContainer}>
                         <View style={styles.modalControlsRow}>
-                            <IconButton
-                                accessibilityLabel="Close"
-                                iconSet={Octicons}
-                                iconName="x-circle"
-                                style={{ margin: 20 }}
-                                onPress={router.back}
-                            />
+                            {!headerRight && (
+                                <IconButton
+                                    accessibilityLabel="Close"
+                                    iconSet={Octicons}
+                                    iconName="x-circle"
+                                    onPress={router.back}
+                                />
+                            )}
                             {headerRight}
                         </View>
                     </View>
                 </>
             )}
-            <View style={styles.body}>
+            <View
+                pointerEvents={webModal ? "box-none" : "auto"}
+                style={styles.body}
+            >
                 <ContentStateView
                     isLoading={isLoading}
                     isErrored={isErrored}
@@ -328,6 +336,8 @@ const createStyles = defineStyles(({ palette }) => ({
         zIndex: 1,
         width: 480,
         maxWidth: "90%",
+        paddingTop: palette.spacing.small,
+        paddingHorizontal: palette.spacing.medium,
     },
     modalControlsRow: {
         flexDirection: "row",

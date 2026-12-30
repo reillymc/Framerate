@@ -1,4 +1,4 @@
-import { type FC, useState } from "react";
+import { type FC, useEffect, useState } from "react";
 import { Platform, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 import { useRouter } from "expo-router";
@@ -20,16 +20,30 @@ const ServerScreen: FC = () => {
     const [value, setValue] = useState(host ?? "");
     const [error, setError] = useState<string>();
 
-    const handleSave = () => {
+    useEffect(() => {
+        setValue(host ?? "");
+    }, [host]);
+
+    const saveHost = () => {
         const parsed = parseHost(value);
 
         if (parsed.error) {
             setError(parsed.error);
-            return;
+            return false;
         }
 
         setHost(parsed.value ?? "");
-        router.back();
+        return true;
+    };
+
+    const handleSave = () => {
+        if (saveHost()) {
+            router.back();
+        }
+    };
+
+    const handleBlur = () => {
+        saveHost();
     };
 
     const parsed = parseHost(value);
@@ -48,7 +62,7 @@ const ServerScreen: FC = () => {
         >
             <ScrollView
                 contentInsetAdjustmentBehavior="automatic"
-                style={WebPageModal}
+                style={[WebPageModal, styles.modalSurface]}
                 contentContainerStyle={styles.container}
             >
                 {Platform.OS === "web" && (
@@ -69,6 +83,7 @@ const ServerScreen: FC = () => {
                         setValue(nextValue);
                         setError(undefined);
                     }}
+                    onBlur={handleBlur}
                     onSubmitEditing={handleSave}
                     style={styles.hostInput}
                     help={
@@ -84,6 +99,9 @@ const ServerScreen: FC = () => {
 export default ServerScreen;
 
 const createStyles = defineStyles(({ palette, appTheme }) => ({
+    modalSurface: {
+        backgroundColor: palette.color.surface,
+    },
     container: {
         alignItems: "center",
         justifyContent: "center",

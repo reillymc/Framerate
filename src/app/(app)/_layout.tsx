@@ -15,7 +15,11 @@ export const unstable_settings = {
 const AppLayoutNavigator = () => {
     const screenOptions = useDefaultScreenOptions();
     const { userId } = useSession();
-    const { data: user, isLoading: isLoadingUser } = useUser(userId);
+    const {
+        data: user,
+        isError: isUserError,
+        isLoading: isLoadingUser,
+    } = useUser(userId);
 
     const isAdmin = Boolean(user && "isAdmin" in user && user.isAdmin);
 
@@ -33,7 +37,7 @@ const AppLayoutNavigator = () => {
                 }}
             />
             <Stack.Protected
-                guard={isAdmin || isLoadingUser}
+                guard={isAdmin || isLoadingUser || isUserError}
                 redirectTo={{ name: "(tabs)" }}
             >
                 <Stack.Screen

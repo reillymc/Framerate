@@ -92,6 +92,7 @@ const Collection: FC = () => {
                 }
                 renderItem={({ item }) => (
                     <ShowCollectionEntryLink
+                        collectionName={collection?.name}
                         entry={item}
                         onDelete={() =>
                             deleteCollectionEntry({
