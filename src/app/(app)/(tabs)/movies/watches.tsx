@@ -51,6 +51,7 @@ const Reviews: FC = () => {
         isLoading,
         isRefetching,
         isFetchingNextPage,
+        isFetchNextPageError,
         hasNextPage,
         isFetching,
         isPaused,
@@ -190,6 +191,7 @@ const Reviews: FC = () => {
                 isLoading={isLoading}
                 isRefetching={isRefetching}
                 isFetchingNextPage={isFetchingNextPage}
+                isFetchNextPageError={isFetchNextPageError}
                 hasNextPage={hasNextPage}
                 isFetching={isFetching}
                 isPaused={isPaused}

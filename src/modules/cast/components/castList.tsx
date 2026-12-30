@@ -34,7 +34,7 @@ export const CastList: FC<CastListProps> = ({ cast, isLoading = false }) => {
         );
     }
 
-    if (cast?.length) {
+    if (!cast?.length) {
         return <EmptyState heading="No cast list available" />;
     }
 

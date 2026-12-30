@@ -26,13 +26,13 @@ interface ReviewListProps<T> {
     isLoading?: boolean;
     isRefetching?: boolean;
     isFetchingNextPage?: boolean;
+    isFetchNextPageError?: boolean;
     isFetching?: boolean;
     isPaused?: boolean;
     hasNextPage?: boolean;
     isError?: boolean;
     error?: unknown;
-    onRetry?: () => void;
-    onRefresh?: () => void;
+    onRefresh: () => void;
     onFetchNextPage?: () => void;
     renderItem: ListRenderItem<T>;
 }
@@ -45,12 +45,12 @@ export const ReviewList = <T extends { reviewId: string }>({
     isLoading = false,
     isRefetching = false,
     isFetchingNextPage = false,
+    isFetchNextPageError = false,
     isFetching = false,
     isPaused = false,
     hasNextPage = false,
     isError = false,
     error,
-    onRetry,
     onRefresh,
     onFetchNextPage,
     renderItem,
@@ -88,13 +88,28 @@ export const ReviewList = <T extends { reviewId: string }>({
             refreshing={isRefetching}
             contentContainerStyle={styles.list}
             ListHeaderComponent={header}
-            ListFooterComponent={footer}
+            ListFooterComponent={
+                <>
+                    {footer}
+                    {isError && !isLoading && reviewRows.length > 0 && (
+                        <ErrorState
+                            variant="inline"
+                            message={getErrorSummary(error)}
+                            onRetry={
+                                isFetchNextPageError && onFetchNextPage
+                                    ? onFetchNextPage
+                                    : onRefresh
+                            }
+                        />
+                    )}
+                </>
+            }
             ListEmptyComponent={
                 isError ? (
                     <ErrorState
                         variant="inline"
                         message={getErrorSummary(error)}
-                        onRetry={onRetry ?? onRefresh ?? (() => undefined)}
+                        onRetry={onRefresh}
                     />
                 ) : (
                     empty
