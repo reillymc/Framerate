@@ -16,7 +16,9 @@ apis/ShowWatchlistApi.ts
 apis/UserApi.ts
 apis/index.ts
 index.ts
+models/AccessTokenResponse.ts
 models/AuthUser.ts
+models/ChangePasswordRequest.ts
 models/ClientConfig.ts
 models/Company.ts
 models/DeleteResponse.ts
@@ -40,6 +42,7 @@ models/MovieWatchlistEntry.ts
 models/NewMovieCollection.ts
 models/NewShowCollection.ts
 models/NewUser.ts
+models/RefreshRequest.ts
 models/RegisteringUser.ts
 models/ReviewCompanyDetails.ts
 models/ReviewCompanySummary.ts

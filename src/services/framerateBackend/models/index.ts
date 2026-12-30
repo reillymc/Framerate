@@ -1,6 +1,8 @@
 /* tslint:disable */
 /* eslint-disable */
+export * from './AccessTokenResponse';
 export * from './AuthUser';
+export * from './ChangePasswordRequest';
 export * from './ClientConfig';
 export * from './Company';
 export * from './DeleteResponse';
@@ -24,6 +26,7 @@ export * from './MovieWatchlistEntry';
 export * from './NewMovieCollection';
 export * from './NewShowCollection';
 export * from './NewUser';
+export * from './RefreshRequest';
 export * from './RegisteringUser';
 export * from './ReviewCompanyDetails';
 export * from './ReviewCompanySummary';

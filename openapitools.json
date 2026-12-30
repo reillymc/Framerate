@@ -23,7 +23,10 @@
                     "withInterfaces": true,
                     "legacyDiscriminatorBehavior": false,
                     "nullSafeAdditionalProps": true,
-                    "prefixParameterInterfaces": true
+                    "prefixParameterInterfaces": true,
+                    "removeOperationIdPrefix": true,
+                    "removeOperationIdPrefixDelimiter": ".",
+                    "removeOperationIdPrefixCount": 1
                 }
             }
         }
