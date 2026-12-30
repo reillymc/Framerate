@@ -1,5 +1,10 @@
 import type { FC } from "react";
-import { type StyleProp, View, type ViewStyle } from "react-native";
+import {
+    type ColorValue,
+    type StyleProp,
+    View,
+    type ViewStyle,
+} from "react-native";
 import {
     useComponentThemes,
     usePalette,
@@ -8,12 +13,14 @@ import {
 import { TextSkeleton } from "./textSkeleton";
 
 interface ListItemSkeletonProps {
+    color?: ColorValue;
     corners?: "rounded" | "square";
     description?: boolean;
     style?: StyleProp<ViewStyle>;
 }
 
 export const ListItemSkeleton: FC<ListItemSkeletonProps> = ({
+    color,
     corners = "rounded",
     description = false,
     style,
@@ -47,8 +54,10 @@ export const ListItemSkeleton: FC<ListItemSkeletonProps> = ({
                     gap: palette.spacing.small,
                 }}
             >
-                <TextSkeleton variant="heading" width="72%" />
-                {description && <TextSkeleton variant="caption" width="42%" />}
+                <TextSkeleton color={color} variant="heading" width="72%" />
+                {description && (
+                    <TextSkeleton color={color} variant="caption" width="42%" />
+                )}
             </View>
         </View>
     );

@@ -1,23 +1,13 @@
-import { type FC, useState } from "react";
-import { Alert, Pressable, ScrollView, View } from "react-native";
+import type { FC } from "react";
+import { Alert, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
-import Octicons from "@react-native-vector-icons/octicons/static";
-import { Action, SwipeAction } from "@reillymc/react-native-components/actions";
-import { ListItem } from "@reillymc/react-native-components/display";
-import { TextInput } from "@reillymc/react-native-components/forms";
-import { Icon } from "@reillymc/react-native-components/icons";
-import { CollapsiblePanel } from "@reillymc/react-native-components/layout";
-import {
-    ContextMenu,
-    ContextMenuItem,
-} from "@reillymc/react-native-components/overlays";
-import { usePalette } from "@reillymc/react-native-components/theme";
+import { Action } from "@reillymc/react-native-components/actions";
 import { Text } from "@reillymc/react-native-components/typography";
 
 import {
+    ContentStateView,
     HeaderCloseAction,
-    ListDualEntry,
-    ListEntry,
+    InputSkeleton,
     ScreenLayout,
     Section,
     SectionContent,
@@ -26,12 +16,15 @@ import {
 import { useHealth } from "@/hooks";
 import { useSession } from "@/modules/auth";
 import {
+    SavedFriendsPanel,
     useCompany,
     useDeleteCompany,
     useSaveCompany,
 } from "@/modules/company";
 import {
+    KnownVenuesPanel,
     MergeConfiguration,
+    UserDetails,
     useCurrentUserConfig,
     useDeleteUser,
     useSaveUser,
@@ -42,29 +35,59 @@ import { defineStyles, useStyles } from "@/theme";
 
 import { expo } from "../../../app.json" with { type: "json" };
 
+const ratingOptions: { label: string; value: 5 | 10 }[] = [
+    { label: "5 Star", value: 5 },
+    { label: "10 Star", value: 10 },
+];
+
+const getServerVersionLabel = (
+    serverVersion: string | null | undefined,
+    isLoading: boolean,
+    isError: boolean,
+) => {
+    if (serverVersion !== null && serverVersion !== undefined) {
+        return serverVersion;
+    }
+    if (isLoading) return "Loading...";
+    if (isError) return "Unavailable";
+    return "Unknown";
+};
+
 const Profile: FC = () => {
     const router = useRouter();
     const styles = useStyles(createStyles);
-    const palette = usePalette();
     const { signOut } = useSession();
 
     const { userId } = useSession();
-    const { data: serverVersion } = useHealth();
+    const {
+        data: serverVersion,
+        isError: isHealthError,
+        isLoading: isHealthLoading,
+    } = useHealth();
 
-    const { data: user } = useUser(userId);
+    const {
+        data: user,
+        error: userError,
+        isError: isUserError,
+        isLoading: isUserLoading,
+        refetch: refetchUser,
+    } = useUser(userId);
     const { configuration } = useCurrentUserConfig();
     const { mutate: saveUser } = useSaveUser();
     const { mutate: deleteUser } = useDeleteUser();
 
-    const { data: company = [] } = useCompany();
+    const {
+        data: company = [],
+        error: companyError,
+        isError: isCompanyError,
+        isLoading: isCompanyLoading,
+        refetch: refetchCompany,
+    } = useCompany();
     const { mutate: saveCompany } = useSaveCompany();
     const { mutate: deleteCompany } = useDeleteCompany();
 
-    const [venuesCollapsed, setVenuesCollapsed] = useState(true);
-    const [friendsCollapsed, setFriendsCollapsed] = useState(true);
-
     const addVenue = (venue: string) => {
-        if (!userId) {
+        if (!(userId && user)) {
             return;
         }
 
@@ -128,11 +151,16 @@ const Profile: FC = () => {
     };
 
     const showAdminButton = user && "isAdmin" in user && user.isAdmin;
+    const serverVersionLabel = getServerVersionLabel(
+        serverVersion,
+        isHealthLoading,
+        isHealthError,
+    );
 
     return (
         <ScreenLayout
             options={{
-                title: user ? `${user.firstName} ${user.lastName}` : "...",
+                title: user ? `${user.firstName} ${user.lastName}` : "Profile",
                 headerLeft: () => <HeaderCloseAction onClose={router.back} />,
             }}
         >
@@ -142,255 +170,56 @@ const Profile: FC = () => {
                 automaticallyAdjustKeyboardInsets
                 contentContainerStyle={styles.container}
             >
-                {user ? (
-                    <>
-                        <Section title="Details">
-                            <SectionContent>
-                                <TextInput
-                                    label="First Name"
-                                    value={user.firstName}
-                                    disabled
-                                />
-                                <TextInput
-                                    label="Last Name"
-                                    value={user.lastName}
-                                    disabled
-                                />
-                            </SectionContent>
-                        </Section>
-
-                        <Section title="Customisation">
-                            <SectionContent>
-                                <SegmentedControl
-                                    label="Rating System"
-                                    options={
-                                        [
-                                            { label: "5 Star", value: 5 },
-                                            { label: "10 Star", value: 10 },
-                                        ] as const
-                                    }
-                                    value={configuration.ratings.starCount}
-                                    onChange={({ value }) =>
-                                        saveUser({
-                                            userId: user.userId,
-                                            configuration: MergeConfiguration(
-                                                configuration,
-                                                {
-                                                    ratings: {
-                                                        starCount: value,
-                                                    },
-                                                },
-                                            ),
-                                        })
-                                    }
-                                />
-                            </SectionContent>
-                            <Pressable
-                                aria-expanded={!venuesCollapsed}
-                                role="button"
-                                style={[
-                                    styles.collapsibleHeading,
-                                    styles.padded,
-                                ]}
-                                onPress={() =>
-                                    setVenuesCollapsed(!venuesCollapsed)
-                                }
-                            >
-                                <Text
-                                    variant="label"
-                                    style={styles.indentedElement}
-                                >
-                                    Known Venues
-                                </Text>
-                                <Icon
-                                    iconSet={Octicons}
-                                    iconName={
-                                        venuesCollapsed
-                                            ? "chevron-down"
-                                            : "chevron-up"
-                                    }
-                                />
-                            </Pressable>
-                            <CollapsiblePanel collapsed={venuesCollapsed}>
-                                <View style={styles.padded}>
-                                    <View style={styles.listGroup}>
-                                        {configuration.venues.knownVenueNames.map(
-                                            (venue) => (
-                                                <ContextMenu
-                                                    key={venue}
-                                                    tabIndex={0}
-                                                    trigger={
-                                                        <ListItem
-                                                            heading={
-                                                                <Text>
-                                                                    {venue}
-                                                                </Text>
-                                                            }
-                                                            corners="square"
-                                                            theme={{
-                                                                surface: {
-                                                                    backgroundColor:
-                                                                        palette
-                                                                            .color
-                                                                            .inset,
-                                                                },
-                                                            }}
-                                                            actions={[
-                                                                <SwipeAction
-                                                                    label="Delete"
-                                                                    iconSet={
-                                                                        Octicons
-                                                                    }
-                                                                    key="delete"
-                                                                    iconName="dash"
-                                                                    variant="destructive"
-                                                                    onPress={() =>
-                                                                        removeVenue(
-                                                                            venue,
-                                                                        )
-                                                                    }
-                                                                />,
-                                                            ]}
-                                                        />
-                                                    }
-                                                >
-                                                    <ContextMenuItem
-                                                        label="Delete"
-                                                        onPress={() =>
-                                                            removeVenue(venue)
-                                                        }
-                                                    />
-                                                </ContextMenu>
-                                            ),
-                                        )}
-                                    </View>
-                                </View>
-                                <View style={styles.padded}>
-                                    <View
-                                        style={[
-                                            styles.inputGroup,
-                                            !configuration.venues
-                                                .knownVenueNames.length &&
-                                                styles.inputGroupRoundedTop,
-                                        ]}
-                                    >
-                                        <ListEntry
-                                            actionAccessibilityLabel="Add venue"
-                                            onAdd={addVenue}
-                                            placeholder="Add venue"
-                                            maxLength={80}
-                                        />
-                                    </View>
-                                </View>
-                            </CollapsiblePanel>
-
-                            <Pressable
-                                aria-expanded={!friendsCollapsed}
-                                role="button"
-                                style={[
-                                    styles.collapsibleHeading,
-                                    styles.padded,
-                                ]}
-                                onPress={() =>
-                                    setFriendsCollapsed(!friendsCollapsed)
-                                }
-                            >
-                                <Text
-                                    variant="label"
-                                    style={styles.indentedElement}
-                                >
-                                    Saved Friends
-                                </Text>
-                                <Icon
-                                    iconSet={Octicons}
-                                    iconName={
-                                        friendsCollapsed
-                                            ? "chevron-down"
-                                            : "chevron-up"
-                                    }
-                                />
-                            </Pressable>
-                            <CollapsiblePanel collapsed={friendsCollapsed}>
-                                <View style={styles.padded}>
-                                    <View style={styles.listGroup}>
-                                        {company.map(
-                                            ({
-                                                companyId,
-                                                firstName,
-                                                lastName,
-                                            }) => (
-                                                <ContextMenu
-                                                    key={companyId}
-                                                    tabIndex={0}
-                                                    trigger={
-                                                        <ListItem
-                                                            heading={
-                                                                <Text>{`${firstName} ${lastName}`}</Text>
-                                                            }
-                                                            corners="square"
-                                                            theme={{
-                                                                surface: {
-                                                                    backgroundColor:
-                                                                        palette
-                                                                            .color
-                                                                            .inset,
-                                                                },
-                                                            }}
-                                                            actions={[
-                                                                <SwipeAction
-                                                                    label="Delete"
-                                                                    iconSet={
-                                                                        Octicons
-                                                                    }
-                                                                    key="delete"
-                                                                    iconName="dash"
-                                                                    variant="destructive"
-                                                                    onPress={() =>
-                                                                        deleteCompany(
-                                                                            {
-                                                                                companyId,
-                                                                            },
-                                                                        )
-                                                                    }
-                                                                />,
-                                                            ]}
-                                                        />
-                                                    }
-                                                >
-                                                    <ContextMenuItem
-                                                        label="Delete"
-                                                        onPress={() =>
-                                                            deleteCompany({
-                                                                companyId,
-                                                            })
-                                                        }
-                                                    />
-                                                </ContextMenu>
-                                            ),
-                                        )}
-                                    </View>
-                                </View>
-                                <View style={styles.padded}>
-                                    <View
-                                        style={[
-                                            styles.inputGroup,
-                                            !company.length &&
-                                                styles.inputGroupRoundedTop,
-                                        ]}
-                                    >
-                                        <ListDualEntry
-                                            actionAccessibilityLabel="Add friend"
-                                            firstPlaceholder="First name"
-                                            secondPlaceholder="Last name"
-                                            onAdd={addFriend}
-                                            maxLength={40}
-                                        />
-                                    </View>
-                                </View>
-                            </CollapsiblePanel>
-                        </Section>
-                    </>
-                ) : null}
+                <Section title="My Details">
+                    <UserDetails
+                        user={user}
+                        isLoading={isUserLoading}
+                        isError={isUserError}
+                        error={userError}
+                        onRetry={() => void refetchUser()}
+                    />
+                </Section>
+                <Section title="Customisation">
+                    <SectionContent>
+                        <ContentStateView
+                            isLoading={isUserLoading}
+                            loading={<InputSkeleton label="Rating System" />}
+                        >
+                            <SegmentedControl
+                                label="Rating System"
+                                options={ratingOptions}
+                                value={configuration.ratings.starCount}
+                                onChange={({ value: starCount }) => {
+                                    if (!user) return;
+                                    saveUser({
+                                        userId: user.userId,
+                                        configuration: MergeConfiguration(
+                                            configuration,
+                                            { ratings: { starCount } },
+                                        ),
+                                    });
+                                }}
+                            />
+                        </ContentStateView>
+                        <KnownVenuesPanel
+                            venues={configuration.venues.knownVenueNames}
+                            isLoading={isUserLoading}
+                            onAdd={addVenue}
+                            onRemove={removeVenue}
+                        />
+                        <SavedFriendsPanel
+                            company={company}
+                            error={companyError}
+                            isError={isCompanyError}
+                            isLoading={isCompanyLoading}
+                            onAdd={addFriend}
+                            onDelete={(companyId) =>
+                                deleteCompany({ companyId })
+                            }
+                            onRetry={() => void refetchCompany()}
+                        />
+                    </SectionContent>
+                </Section>
 
                 <Section title="Account">
                     <SectionContent>
@@ -425,7 +254,7 @@ const Profile: FC = () => {
                             onPress={() => void clearQueryCache()}
                         />
                         <Text variant="caption">
-                            Client: {expo.version} / Server: {serverVersion}
+                            {`Client: ${expo.version} / Server: ${serverVersionLabel}`}
                         </Text>
                     </SectionContent>
                 </Section>
@@ -434,37 +263,10 @@ const Profile: FC = () => {
     );
 };
 
-const createStyles = defineStyles(({ palette, appTheme }) => ({
+const createStyles = defineStyles(({ appTheme }) => ({
     container: {
         paddingTop: appTheme.page.top,
         paddingBottom: appTheme.page.bottom,
-    },
-    padded: {
-        paddingHorizontal: appTheme.page.horizontal,
-    },
-    indentedElement: {
-        paddingLeft: palette.spacing.small,
-    },
-    collapsibleHeading: {
-        flexDirection: "row",
-        justifyContent: "space-between",
-        alignItems: "center",
-        paddingVertical: palette.spacing.medium,
-    },
-    listGroup: {
-        backgroundColor: palette.color.inset,
-        borderTopLeftRadius: palette.border.radius.loose,
-        borderTopRightRadius: palette.border.radius.loose,
-        overflow: "hidden",
-    },
-    inputGroup: {
-        backgroundColor: palette.color.inset,
-        borderBottomLeftRadius: palette.border.radius.loose,
-        borderBottomRightRadius: palette.border.radius.loose,
-    },
-    inputGroupRoundedTop: {
-        borderTopLeftRadius: palette.border.radius.loose,
-        borderTopRightRadius: palette.border.radius.loose,
     },
 }));
 

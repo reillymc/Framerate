@@ -10,6 +10,7 @@ import { Text } from "@reillymc/react-native-components/typography";
 import { NAVIGATION_BAR_HEIGHT, WEB_PAGE_MAX_WIDTH } from "@/constants/layout";
 import { defineStyles, useStyles } from "@/theme";
 
+import { ContentStateView } from "./contentStateView";
 import { HeaderIconAction } from "./headerIconAction";
 import { Logo } from "./logo";
 import type { ScreenLayoutProps } from "./screenLayout.types";
@@ -156,17 +157,6 @@ export const ScreenLayout: FC<ScreenLayoutProps> = ({
         handleSearchChange("");
     };
 
-    let content = children;
-    if (isLoading) {
-        content = loading ?? children;
-    } else if (isErrored && isEmpty) {
-        content = errored ?? children;
-    } else if (isEmpty) {
-        content = empty ?? children;
-    } else if (isSearching) {
-        content = search ?? children;
-    }
-
     return (
         <>
             {!webModal && (
@@ -219,7 +209,18 @@ export const ScreenLayout: FC<ScreenLayoutProps> = ({
                     </View>
                 </>
             )}
-            <View style={styles.body}>{content}</View>
+            <View style={styles.body}>
+                <ContentStateView
+                    isLoading={isLoading}
+                    isErrored={isErrored}
+                    isEmpty={isEmpty}
+                    loading={loading}
+                    errored={errored}
+                    empty={empty}
+                >
+                    {isSearching ? (search ?? children) : children}
+                </ContentStateView>
+            </View>
             {tail}
         </>
     );

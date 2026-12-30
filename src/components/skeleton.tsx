@@ -1,5 +1,10 @@
 import { type FC, useEffect } from "react";
-import type { DimensionValue, StyleProp, ViewStyle } from "react-native";
+import type {
+    ColorValue,
+    DimensionValue,
+    StyleProp,
+    ViewStyle,
+} from "react-native";
 import Animated, {
     cancelAnimation,
     useAnimatedStyle,
@@ -11,6 +16,7 @@ import Animated, {
 import { usePalette } from "@reillymc/react-native-components/theme";
 
 interface SkeletonProps {
+    color?: ColorValue;
     width?: DimensionValue;
     height?: DimensionValue;
     radius?: number;
@@ -18,6 +24,7 @@ interface SkeletonProps {
 }
 
 export const Skeleton: FC<SkeletonProps> = ({
+    color,
     width = "100%",
     height = 16,
     radius = 6,
@@ -57,7 +64,7 @@ export const Skeleton: FC<SkeletonProps> = ({
                     width,
                     height,
                     borderRadius: radius,
-                    backgroundColor: palette.color.inset,
+                    backgroundColor: color ?? palette.color.inset,
                 },
                 animatedStyle,
                 style,

@@ -5,6 +5,7 @@
  * - Auth
  */
 
+export { KnownVenuesPanel, UserDetails } from "./components";
 export {
     useCurrentUserConfig,
     useDeleteUser,
