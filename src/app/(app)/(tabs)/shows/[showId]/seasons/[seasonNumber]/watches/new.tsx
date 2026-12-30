@@ -40,7 +40,12 @@ const NewSeasonWatch: FC = () => {
     const router = useRouter();
     const { configuration } = useCurrentUserConfig();
 
-    const { data: company = [] } = useCompany();
+    const {
+        data: company = [],
+        error: companyError,
+        isError: isCompanyError,
+        isLoading: isCompanyLoading,
+    } = useCompany();
     const { mutate: saveReview } = useSaveSeasonReview();
 
     const styles = useStyles(createStyles);
@@ -114,6 +119,9 @@ const NewSeasonWatch: FC = () => {
                     venue={venue}
                     starCount={configuration.ratings.starCount}
                     venueOptions={configuration.venues.knownVenueNames}
+                    isCompanyLoading={isCompanyLoading}
+                    isCompanyError={isCompanyError}
+                    companyError={companyError}
                     onRatingChange={setRating}
                     onIncludeDateChange={setIncludeDate}
                     onIncludeReviewChange={setIncludeReview}

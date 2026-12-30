@@ -15,6 +15,7 @@ export {
     ReviewListHeader,
     ReviewListSummary,
     ReviewSummaryCard,
+    WatchlistEntryToggle,
 } from "./components";
 export {
     createCompanyFilter,

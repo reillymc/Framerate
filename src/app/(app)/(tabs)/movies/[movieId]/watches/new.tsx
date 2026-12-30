@@ -1,10 +1,7 @@
 import { type FC, useState } from "react";
 import { ScrollView } from "react-native";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
-import {
-    ToggleInput,
-    type ValueItem,
-} from "@reillymc/react-native-components/forms";
+import type { ValueItem } from "@reillymc/react-native-components/forms";
 
 import {
     HeaderCloseAction,
@@ -19,7 +16,7 @@ import {
     useDeleteMovieWatchlistEntry,
     useMovieWatchlistEntry,
 } from "@/modules/movieWatchlist";
-import { ReviewForm } from "@/modules/review";
+import { ReviewForm, WatchlistEntryToggle } from "@/modules/review";
 import { useCurrentUserConfig } from "@/modules/user";
 import { defineStyles, useStyles } from "@/theme";
 
@@ -40,8 +37,19 @@ const NewMovieWatch: FC = () => {
     const { configuration } = useCurrentUserConfig();
 
     const { data: movie } = useMovie(movieId);
-    const { data: company = [] } = useCompany();
-    const { data: watchlistEntry } = useMovieWatchlistEntry(movieId);
+    const {
+        data: company = [],
+        error: companyError,
+        isError: isCompanyError,
+        isLoading: isCompanyLoading,
+    } = useCompany();
+    const {
+        data: watchlistEntry,
+        error: watchlistEntryError,
+        isError: isWatchlistEntryError,
+        isLoading: isWatchlistEntryLoading,
+        refetch: refetchWatchlistEntry,
+    } = useMovieWatchlistEntry(movieId);
     const { mutate: saveReview } = useSaveMovieReview();
     const { mutate: deleteEntry } = useDeleteMovieWatchlistEntry();
 
@@ -111,6 +119,9 @@ const NewMovieWatch: FC = () => {
                     venue={venue}
                     starCount={configuration.ratings.starCount}
                     venueOptions={configuration.venues.knownVenueNames}
+                    isCompanyLoading={isCompanyLoading}
+                    isCompanyError={isCompanyError}
+                    companyError={companyError}
                     onRatingChange={setRating}
                     onIncludeDateChange={setIncludeDate}
                     onIncludeReviewChange={setIncludeReview}
@@ -119,18 +130,16 @@ const NewMovieWatch: FC = () => {
                     onCompanyChange={setSelectedCompany}
                     onVenueChange={setVenue}
                 />
-                {!!watchlistEntry && (
-                    <ToggleInput
-                        label="Mark as watched"
-                        value={clearWatchlistEntry}
-                        onChange={setClearWatchlistEntry}
-                        help={`${movie?.title} is currently in your watchlist. ${
-                            clearWatchlistEntry
-                                ? "It will be removed when this review is created."
-                                : "It will remain there after this review is created."
-                        }`}
-                    />
-                )}
+                <WatchlistEntryToggle
+                    hasEntry={!!watchlistEntry}
+                    isLoading={isWatchlistEntryLoading}
+                    isError={isWatchlistEntryError}
+                    error={watchlistEntryError}
+                    mediaTitle={movie?.title ?? "This movie"}
+                    value={clearWatchlistEntry}
+                    onChange={setClearWatchlistEntry}
+                    onRetry={() => void refetchWatchlistEntry()}
+                />
             </ScrollView>
         </ScreenLayout>
     );

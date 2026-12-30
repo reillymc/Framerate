@@ -2,9 +2,13 @@ import type { FC } from "react";
 import { ScrollView, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
-import { IconButton } from "@reillymc/react-native-components/actions";
 
-import { ErrorState, PageEmptyState, ScreenLayout } from "@/components";
+import {
+    ErrorState,
+    HeaderIconAction,
+    PageEmptyState,
+    ScreenLayout,
+} from "@/components";
 import {
     getRatingLabel,
     ReviewDisplay,
@@ -39,10 +43,11 @@ const Review: FC = () => {
                     review ? "Watched" : "",
                 ),
                 headerRight: () => (
-                    <IconButton
+                    <HeaderIconAction
                         accessibilityLabel="Edit watch"
                         iconSet={Octicons}
                         iconName="pencil"
+                        disabled={!review}
                         onPress={() =>
                             router.push({
                                 pathname:

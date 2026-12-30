@@ -14,7 +14,8 @@ import {
 } from "@reillymc/react-native-components/layout";
 import { usePalette } from "@reillymc/react-native-components/theme";
 
-import { SelectionPicker } from "@/components";
+import { InputSkeleton, SelectionPicker } from "@/components";
+import { getErrorSummary } from "@/services/errors";
 import { defineStyles, useStyles } from "@/theme";
 
 import { AbsoluteRatingScale } from "../models";
@@ -30,6 +31,9 @@ interface ReviewFormProps {
     company: ValueItem[];
     companyOptions: ReadonlyArray<ValueItem>;
     venueOptions: string[];
+    isCompanyLoading?: boolean;
+    isCompanyError?: boolean;
+    companyError?: unknown;
     onIncludeReviewChange: (includeReview: boolean) => void;
     onIncludeDateChange: (includeDate: boolean) => void;
     onRatingChange: (rating: number) => void;
@@ -50,6 +54,9 @@ export const ReviewForm: FC<ReviewFormProps> = ({
     companyOptions,
     venueOptions,
     starCount,
+    isCompanyLoading = false,
+    isCompanyError = false,
+    companyError,
     onIncludeReviewChange,
     onIncludeDateChange,
     onRatingChange,
@@ -135,14 +142,24 @@ export const ReviewForm: FC<ReviewFormProps> = ({
                 }))}
                 maxLength={80}
             />
-            <SelectionPicker
-                label="Company"
-                selectionMode="multi"
-                selection={company}
-                items={companyOptions}
-                onSelectionChange={onCompanyChange}
-                style={styles.input}
-            />
+            {isCompanyLoading && !companyOptions.length ? (
+                <InputSkeleton label="Company" style={styles.input} />
+            ) : (
+                <SelectionPicker
+                    label="Company"
+                    selectionMode="multi"
+                    selection={company}
+                    items={companyOptions}
+                    disabled={isCompanyError && !companyOptions.length}
+                    onSelectionChange={onCompanyChange}
+                    error={
+                        isCompanyError && !companyOptions.length
+                            ? getErrorSummary(companyError)
+                            : undefined
+                    }
+                    style={styles.input}
+                />
+            )}
         </>
     );
 };

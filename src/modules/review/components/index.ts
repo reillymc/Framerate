@@ -6,3 +6,4 @@ export { ReviewList } from "./reviewList";
 export { ReviewListEmptyState, ReviewListSummary } from "./reviewListContent";
 export { ReviewListHeader } from "./reviewListHeader";
 export { ReviewSummaryCard } from "./reviewSummaryCard";
+export { WatchlistEntryToggle } from "./watchlistEntryToggle";

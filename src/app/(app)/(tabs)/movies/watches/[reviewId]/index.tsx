@@ -47,6 +47,7 @@ const Review: FC = () => {
                         accessibilityLabel="Edit watch"
                         iconSet={Octicons}
                         iconName="pencil"
+                        disabled={!review}
                         onPress={() =>
                             router.push({
                                 pathname: "/movies/watches/[reviewId]/edit",
