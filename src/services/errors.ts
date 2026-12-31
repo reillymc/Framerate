@@ -39,7 +39,11 @@ export const isAbortError = (error: unknown): boolean => {
 
 const getMessageForStatus = (status: number, serverMessage?: string) => {
     if (status === 401) return "Your session has expired. Please sign in again.";
-    if (status === 403) return "You do not have permission to do that.";
+    if (status === 403)
+        return (
+            serverMessage ??
+            "You do not have permission to perform this action."
+        );
     if (status === 404) return "That information is no longer available.";
     if (status === 408) return "The request timed out. Please try again.";
     if (status === 409) return "That change conflicts with existing data.";

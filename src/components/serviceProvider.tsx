@@ -10,7 +10,6 @@ import {
     Configuration,
     LoggerMiddleware,
     MetaApi,
-    type Middleware,
     MovieApi,
     MovieCollectionApi,
     MovieReviewApi,
@@ -26,25 +25,12 @@ import {
 } from "../services";
 
 export const ServiceProvider: FC<PropsWithChildren> = ({ children }) => {
-    const { session, host, signOut } = useSession();
-
-    const unauthorizedMiddleware: Middleware = {
-        post: (context) => {
-            if (context.response?.status === 401) {
-                signOut();
-            }
-            return Promise.resolve(context.response);
-        },
-    };
+    const { host, authenticatedFetch } = useSession();
 
     const serviceConfiguration = new Configuration({
-        accessToken: session || undefined,
         basePath: resolveBaseUrl(host),
-        middleware: [
-            LoggerMiddleware,
-            SignalMiddleware,
-            unauthorizedMiddleware,
-        ],
+        fetchApi: authenticatedFetch,
+        middleware: [LoggerMiddleware, SignalMiddleware],
     });
 
     const services: ServiceContextType = {

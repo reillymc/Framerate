@@ -118,7 +118,7 @@ const RootNavigator: FC<{
     fontsLoaded: boolean;
 }> = ({ colorScheme, fontsLoaded }) => {
     const palette = usePalette();
-    const { session, userId, isLoading } = useSession();
+    const { accessToken, userId, isLoading } = useSession();
     const isRestoring = useIsRestoring();
 
     const navigationTheme: RnTheme = {
@@ -151,7 +151,7 @@ const RootNavigator: FC<{
         },
     };
 
-    const isAuthenticated = Boolean(session && userId);
+    const isAuthenticated = Boolean(accessToken && userId);
 
     useEffect(() => {
         if (fontsLoaded && !isLoading && !isRestoring) {

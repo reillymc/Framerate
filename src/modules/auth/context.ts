@@ -1,6 +1,6 @@
 import { createContext } from "react";
 
-import type { AuthUser, RegisteringUser } from "@/services";
+import type { AuthUser, FetchAPI, RegisteringUser } from "@/services";
 
 export const SessionContext = createContext<{
     signIn: (credentials: AuthUser) => void;
@@ -10,7 +10,8 @@ export const SessionContext = createContext<{
     clearError: () => void;
     host: string | null;
     defaultHost: string | undefined;
-    session: string | null;
+    accessToken: string | null;
+    authenticatedFetch: FetchAPI;
     userId: string | undefined;
     isLoading: boolean;
     isUpdatingSession: boolean;
@@ -23,7 +24,8 @@ export const SessionContext = createContext<{
     clearError: () => null,
     host: null,
     defaultHost: undefined,
-    session: null,
+    accessToken: null,
+    authenticatedFetch: (input, init) => fetch(input, init),
     userId: undefined,
     isLoading: false,
     isUpdatingSession: false,

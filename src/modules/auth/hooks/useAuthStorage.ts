@@ -1,11 +1,17 @@
 import { useEffect, useState } from "react";
 
-import { readAuthStorage, writeCredentials, writeHost } from "../storage";
+import {
+    type AuthCredentials,
+    readAuthStorage,
+    writeCredentials,
+    writeHost,
+} from "../storage";
 
 export const useAuthStorage = () => {
     const [host, setHostState] = useState<string | null>(null);
-    const [session, setSessionState] = useState<string | null>(null);
-    const [userId, setUserIdState] = useState<string | null>(null);
+    const [credentials, setCredentialsState] = useState<AuthCredentials | null>(
+        null,
+    );
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
@@ -16,8 +22,7 @@ export const useAuthStorage = () => {
                 if (cancelled) return;
 
                 setHostState(stored.host);
-                setSessionState(stored.session);
-                setUserIdState(stored.userId);
+                setCredentialsState(stored.credentials);
             })
             .catch((error) => {
                 console.error("Unable to load auth state:", error);
@@ -32,31 +37,27 @@ export const useAuthStorage = () => {
     }, []);
 
     const setHost = async (nextHost: string | null) => {
-        await Promise.all([writeHost(nextHost), writeCredentials(null, null)]);
-
-        setSessionState(null);
-        setUserIdState(null);
         setHostState(nextHost);
+        setCredentialsState(null);
+
+        await Promise.all([writeHost(nextHost), writeCredentials(null)]);
     };
 
-    const setCredentials = async (token: string, nextUserId: string) => {
-        await writeCredentials(token, nextUserId);
+    const setCredentials = async (nextCredentials: AuthCredentials) => {
+        setCredentialsState(nextCredentials);
 
-        setUserIdState(nextUserId);
-        setSessionState(token);
+        await writeCredentials(nextCredentials);
     };
 
     const clearCredentials = async () => {
-        await writeCredentials(null, null);
+        setCredentialsState(null);
 
-        setSessionState(null);
-        setUserIdState(null);
+        await writeCredentials(null);
     };
 
     return {
         host,
-        session,
-        userId,
+        credentials,
         isLoading,
         setHost,
         setCredentials,
