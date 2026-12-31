@@ -4,17 +4,14 @@ import { useFramerateServices } from "@/hooks";
 
 import type { MovieCollection } from "../models";
 import { MovieCollectionKeys } from "./keys";
+import { movieCollectionQueries } from "./queries";
 
 export const useMovieCollection = (collectionId: string | undefined) => {
     const queryClient = useQueryClient();
     const { movieCollections } = useFramerateServices();
 
     return useQuery({
-        queryKey: MovieCollectionKeys.collection(collectionId),
-        enabled: !!movieCollections,
-        queryFn: ({ signal }) =>
-            // biome-ignore lint/style/noNonNullAssertion: variables guaranteed to be defined by the enabled flag
-            movieCollections!.find({ collectionId: collectionId! }, { signal }),
+        ...movieCollectionQueries.details(movieCollections, collectionId),
         placeholderData: (_) =>
             queryClient
                 .getQueryData<MovieCollection[]>(MovieCollectionKeys.base)

@@ -1,27 +1,17 @@
-import {
-    type FC,
-    useCallback,
-    useEffect,
-    useMemo,
-    useRef,
-    useState,
-} from "react";
+import { type FC, useEffect, useRef, useState } from "react";
 import { Platform, type TextInputInstance, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import Octicons from "@react-native-vector-icons/octicons/static";
 import { Action, Button } from "@reillymc/react-native-components/actions";
+import { Status } from "@reillymc/react-native-components/feedback";
 import {
     FormContainer,
     TextInput,
 } from "@reillymc/react-native-components/forms";
 import { Text } from "@reillymc/react-native-components/typography";
 
-import {
-    HeaderCloseAction,
-    HostActions,
-    ScreenLayout,
-    StatusIndicator,
-} from "@/components";
+import { HeaderCloseAction, HostActions, ScreenLayout } from "@/components";
 import { WebPageLayout } from "@/constants/layout";
 import { useSession } from "@/modules/auth";
 import { defineStyles, useStyles } from "@/theme";
@@ -35,7 +25,8 @@ const RegisterScreen: FC = () => {
         email: string;
     }>();
 
-    const { register, error, isSigningIn, clearError, host } = useSession();
+    const { register, error, isUpdatingSession, clearError, host } =
+        useSession();
 
     const styles = useStyles(createStyles);
 
@@ -50,12 +41,11 @@ const RegisterScreen: FC = () => {
 
     const [isEmailInvalid, setIsEmailInvalid] = useState<boolean>();
 
-    const formValid = useMemo(
-        () => email && password && firstName && lastName && !isEmailInvalid,
-        [email, password, firstName, lastName, isEmailInvalid],
+    const formValid = Boolean(
+        email && password && firstName && lastName && !isEmailInvalid,
     );
 
-    const handleRegister = useCallback(() => {
+    const handleRegister = () => {
         if (!formValid) return;
 
         register({
@@ -65,33 +55,27 @@ const RegisterScreen: FC = () => {
             lastName,
             inviteCode,
         });
-    }, [email, password, firstName, lastName, inviteCode, formValid, register]);
+    };
 
     useEffect(() => {
-        if (isSigningIn) {
+        if (isUpdatingSession) {
             clearError();
             return;
         }
 
         setPassword("");
-    }, [isSigningIn, clearError]);
+    }, [isUpdatingSession, clearError]);
 
     return (
         <ScreenLayout
-            meta={
-                <Stack.Screen
-                    options={{
-                        title: "Register Account",
-                        headerLeft: () => (
-                            <HeaderCloseAction onClose={router.back} />
-                        ),
-                    }}
-                />
-            }
+            options={{
+                title: "Register Account",
+                headerLeft: () => <HeaderCloseAction onClose={router.back} />,
+            }}
             tail={
                 <HostActions
                     host={host}
-                    onSettingsPress={() => router.push("/(auth)/server")}
+                    onSettingsPress={() => router.push("/server")}
                 />
             }
         >
@@ -106,7 +90,14 @@ const RegisterScreen: FC = () => {
                             <Text variant="title">Register Account</Text>
                         </View>
                     )}
-                    <StatusIndicator error={error} />
+                    {error && (
+                        <Status
+                            message={error}
+                            tone="error"
+                            iconSet={Octicons}
+                            iconName="x-circle-fill"
+                        />
+                    )}
                     <TextInput
                         autoCapitalize="none"
                         clearButtonMode="while-editing"
@@ -185,7 +176,7 @@ const RegisterScreen: FC = () => {
                             <Action
                                 onPress={() => {
                                     clearError();
-                                    router.replace("/(auth)");
+                                    router.replace("/login");
                                 }}
                                 label="Log in"
                                 variant="primary"

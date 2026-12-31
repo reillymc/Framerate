@@ -1,6 +1,6 @@
 import type { DeepPartial } from "@reillymc/es-utils";
 
-export { User } from "../../../services";
+export { User, UserResponse as UserProfile } from "../../../services";
 
 type Configuration = {
     company: {

@@ -1,10 +1,5 @@
 // biome-ignore-all lint/suspicious/noExplicitAny: anys required for now in type definitions
-import {
-    type ComponentProps,
-    type FC,
-    type ForwardedRef,
-    useMemo,
-} from "react";
+import type { ComponentProps, FC, ForwardedRef } from "react";
 import { FlatList, type FlatListProps, StyleSheet } from "react-native";
 import Animated, {
     type ILayoutAnimationBuilder,
@@ -64,14 +59,10 @@ export const AnimatedFlatList: FC<AnimatedFlatListProps<any>> = (props) => {
             : styles.verticallyInverted
         : undefined;
 
-    const cellRenderer = useMemo(
-        () =>
-            createCellRenderer(
-                itemLayoutAnimation,
-                cellStyle,
-                cellStyleFromProps,
-            ),
-        [cellStyle, cellStyleFromProps, itemLayoutAnimation],
+    const cellRenderer = createCellRenderer(
+        itemLayoutAnimation,
+        cellStyle,
+        cellStyleFromProps,
     );
 
     return (

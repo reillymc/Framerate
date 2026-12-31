@@ -1,0 +1,1 @@
+export { SavedFriendsPanel } from "./savedFriendsPanel";

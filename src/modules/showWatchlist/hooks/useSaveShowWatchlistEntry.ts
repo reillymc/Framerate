@@ -6,7 +6,7 @@ import { ShowKeys } from "@/modules/show/hooks/keys";
 import type { ShowWatchlistApiCreateEntryRequest } from "@/services";
 
 import type { ShowWatchlist, ShowWatchlistEntry } from "../models";
-import { ShowWatchlistKeys } from "./keys";
+import { ShowWatchlistKeys, ShowWatchlistMutationScope } from "./keys";
 
 type Context = {
     previousWatchlist?: ShowWatchlist;
@@ -26,19 +26,22 @@ export const useSaveShowWatchlistEntry = () => {
         ShowWatchlistEntrySaveRequest,
         Context
     >({
+        scope: ShowWatchlistMutationScope,
         mutationFn: (saveShowWatchlistEntryRequest) =>
-            // biome-ignore lint/style/noNonNullAssertion: service should never be called without authentication
-            showWatchlist!.createEntry({ saveShowWatchlistEntryRequest }),
-        onSuccess: (_response) =>
-            queryClient.invalidateQueries({
-                queryKey: ShowWatchlistKeys.base,
-            }),
-        onMutate: ({ showId }) => {
-            // Snapshot the previous value
+            showWatchlist.createEntry({ saveShowWatchlistEntryRequest }),
+        onMutate: async ({ showId }) => {
+            await Promise.all([
+                queryClient.cancelQueries({
+                    queryKey: ShowWatchlistKeys.base,
+                }),
+                queryClient.cancelQueries({
+                    queryKey: ShowWatchlistKeys.entry(showId),
+                }),
+            ]);
+
             const previousWatchlist = queryClient.getQueryData<ShowWatchlist>(
                 ShowWatchlistKeys.base,
             );
-
             const previousEntry = queryClient.getQueryData<ShowWatchlistEntry>(
                 ShowWatchlistKeys.entry(showId),
             );
@@ -60,41 +63,41 @@ export const useSaveShowWatchlistEntry = () => {
                 name: showDetails?.name ?? "Loading...",
             } satisfies ShowWatchlistEntry;
 
-            // Optimistically update to the new value
-            if (previousWatchlist) {
-                queryClient.setQueryData<ShowWatchlist>(
-                    ShowWatchlistKeys.base,
-                    {
-                        ...previousWatchlist,
+            queryClient.setQueryData<ShowWatchlist>(
+                ShowWatchlistKeys.base,
+                (current) =>
+                    current && {
+                        ...current,
                         entries: [
-                            ...(previousWatchlist.entries ?? []),
+                            ...(current.entries ?? []).filter(
+                                (entry) => entry.showId !== showId,
+                            ),
                             newEntry,
                         ],
                     },
-                );
-            }
-
+            );
             queryClient.setQueryData<ShowWatchlistEntry>(
                 ShowWatchlistKeys.entry(showId),
                 newEntry,
             );
 
-            // Return snapshot so we can rollback in case of failure
             return { previousWatchlist, previousEntry };
         },
-        onError: (error, params, context) => {
-            console.warn(error);
+        onError: (_error, params, context) => {
             if (!context) return;
 
             queryClient.setQueryData<ShowWatchlist>(
                 ShowWatchlistKeys.base,
                 context.previousWatchlist,
             );
-
             queryClient.setQueryData<ShowWatchlistEntry>(
                 ShowWatchlistKeys.entry(params.showId),
                 context.previousEntry,
             );
         },
+        onSettled: () =>
+            queryClient.invalidateQueries({
+                queryKey: ShowWatchlistKeys.base,
+            }),
     });
 };

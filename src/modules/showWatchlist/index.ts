@@ -5,7 +5,10 @@
  * - Show
  */
 
-export { SectionedShowEntryList, ShowUpNextList } from "./components";
+export {
+    SectionedShowEntryList,
+    ShowUpNextList,
+} from "./components";
 export {
     useDeleteShowWatchlistEntry,
     useSaveShowWatchlistEntry,

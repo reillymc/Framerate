@@ -4,17 +4,14 @@ import { useFramerateServices } from "@/hooks";
 
 import type { ShowCollection } from "../models";
 import { ShowCollectionKeys } from "./keys";
+import { showCollectionQueries } from "./queries";
 
 export const useShowCollection = (collectionId: string | undefined) => {
     const queryClient = useQueryClient();
     const { showCollections } = useFramerateServices();
 
     return useQuery({
-        queryKey: ShowCollectionKeys.collection(collectionId),
-        enabled: !!showCollections,
-        queryFn: ({ signal }) =>
-            // biome-ignore lint/style/noNonNullAssertion: variables guaranteed to be defined by the enabled flag
-            showCollections!.find({ collectionId: collectionId! }, { signal }),
+        ...showCollectionQueries.details(showCollections, collectionId),
         placeholderData: (_) =>
             queryClient
                 .getQueryData<ShowCollection[]>(ShowCollectionKeys.base)

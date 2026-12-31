@@ -1,77 +1,73 @@
 import type { FC } from "react";
-import { Link, Stack, useRouter } from "expo-router";
+import { Action } from "@reillymc/react-native-components/actions";
+import { usePalette } from "@reillymc/react-native-components/theme";
 
-import { EmptyState, ScreenLayout } from "@/components";
+import {
+    ErrorState,
+    PageEmptyState,
+    PosterSectionListSkeleton,
+    ScreenLayout,
+} from "@/components";
 import {
     SectionedShowEntryList,
     useDeleteShowWatchlistEntry,
     useShowWatchlist,
 } from "@/modules/showWatchlist";
+import { getErrorSummary } from "@/services/errors";
 
 const Watchlist: FC = () => {
-    const router = useRouter();
-    const { data: watchlist, isLoading, refetch } = useShowWatchlist();
+    const palette = usePalette();
+    const {
+        data: watchlist,
+        error,
+        isError,
+        isLoading,
+        isRefetching,
+        refetch,
+    } = useShowWatchlist();
     const { mutate: deleteEntry } = useDeleteShowWatchlistEntry();
 
     return (
         <ScreenLayout
-            meta={
-                <Stack.Screen
-                    options={{
-                        title: watchlist?.name ?? "Loading...",
-                        scrollEdgeEffects: {
-                            top: "hard",
-                        },
-                    }}
+            options={{
+                title: watchlist?.name ?? "Watchlist",
+                headerLargeTitleEnabled: !isLoading,
+                headerTransparent: false,
+                headerShadowVisible: false,
+                headerStyle: {
+                    backgroundColor: palette.color.background,
+                },
+                scrollEdgeEffects: {
+                    top: "hidden",
+                },
+            }}
+            isLoading={isLoading}
+            loading={<PosterSectionListSkeleton />}
+            isErrored={isError}
+            errored={
+                <ErrorState
+                    message={getErrorSummary(error)}
+                    onRetry={() => void refetch()}
                 />
             }
-            isLoading={isLoading}
             isEmpty={!watchlist?.entries?.length}
-            empty={<EmptyState heading="No shows on watchlist" />}
-            loading={<EmptyState heading="Loading..." />}
+            empty={
+                <PageEmptyState
+                    heading="No shows on watchlist"
+                    action={
+                        <Action
+                            label="Refresh"
+                            onPress={() => void refetch()}
+                        />
+                    }
+                />
+            }
         >
             <SectionedShowEntryList
                 entries={watchlist?.entries ?? []}
+                isRefreshing={isRefetching}
+                onRefresh={() => void refetch()}
                 onDeleteEntry={(showId) => deleteEntry({ showId })}
-                renderItem={({ item, children }) => (
-                    <Link
-                        href={{
-                            pathname: "/shows/show",
-                            params: {
-                                id: item.showId,
-                                name: item.name,
-                                posterPath: item.posterPath,
-                            },
-                        }}
-                        asChild
-                    >
-                        <Link.Menu title="Menu">
-                            <Link.MenuAction
-                                title="Add Watch"
-                                onPress={() =>
-                                    router.push({
-                                        pathname: "/shows/editWatch",
-                                        params: {
-                                            showId: item.showId,
-                                        },
-                                    })
-                                }
-                                icon="plus"
-                            />
-                            <Link.MenuAction
-                                title="Remove from Watchlist"
-                                onPress={() =>
-                                    deleteEntry({
-                                        showId: item.showId,
-                                    })
-                                }
-                                icon="eye.slash"
-                            />
-                        </Link.Menu>
-                        <Link.Trigger>{children}</Link.Trigger>
-                    </Link>
-                )}
-                onRefresh={refetch}
             />
         </ScreenLayout>
     );

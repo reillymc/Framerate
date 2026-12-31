@@ -1,44 +1,53 @@
-import { useCallback, useEffect, useState } from "react";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useCallback, useEffect, useSyncExternalStore } from "react";
 
-export type RecentSearch = {
-    searchValue: string;
-};
+import {
+    addRecentSearch,
+    getRecentSearchesSnapshot,
+    loadRecentSearches,
+    removeRecentSearch,
+    subscribeToRecentSearches,
+} from "@/services/recentSearchesStore";
 
-export const useRecentSearches = (key: string | undefined) => {
-    const [recentSearches, setRecentSearches] = useState<RecentSearch[]>([]);
+export const useRecentSearches = <T>(
+    key: string | undefined,
+    getItemKey: (item: T) => string | number,
+) => {
+    const subscribe = useCallback(
+        (listener: () => void) =>
+            key ? subscribeToRecentSearches(key, listener) : () => undefined,
+        [key],
+    );
+    const getSnapshot = useCallback(
+        () => getRecentSearchesSnapshot(key ?? ""),
+        [key],
+    );
+    const snapshot = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 
     useEffect(() => {
-        if (!recentSearches && key) {
-            AsyncStorage.getItem(key).then(
-                (searches) =>
-                    searches && setRecentSearches(JSON.parse(searches)),
-            );
-        }
+        if (!key) return;
+        void loadRecentSearches(key);
+    }, [key]);
 
-        return () => {
-            if (!(recentSearches && key)) return;
-
-            AsyncStorage.setItem(key, JSON.stringify(recentSearches));
-        };
-    }, [recentSearches, key]);
-
-    const deleteSearch = useCallback((index: number) => {
-        setRecentSearches((prev) => [...(prev ?? [])].toSpliced(index, 1));
-    }, []);
-
-    const addSearch = useCallback(
-        (search: RecentSearch) =>
-            setRecentSearches((prev) =>
-                [
-                    search,
-                    ...(prev ?? []).filter(
-                        ({ searchValue }) => searchValue !== search.searchValue,
-                    ),
-                ].slice(0, 5),
-            ),
-        [],
+    const deleteSearch = useCallback(
+        (index: number) => {
+            if (!key) return;
+            removeRecentSearch(key, index);
+        },
+        [key],
     );
 
-    return { recentSearches, deleteSearch, addSearch };
+    const addSearch = useCallback(
+        (search: T) => {
+            if (!key) return;
+            addRecentSearch(key, search, getItemKey);
+        },
+        [getItemKey, key],
+    );
+
+    return {
+        recentSearches: snapshot.items as T[],
+        deleteSearch,
+        addSearch,
+        isLoaded: snapshot.isLoaded,
+    };
 };

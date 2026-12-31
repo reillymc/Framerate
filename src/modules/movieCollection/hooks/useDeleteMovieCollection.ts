@@ -7,7 +7,7 @@ import type {
 } from "@/services";
 
 import type { MovieCollection } from "../models";
-import { MovieCollectionKeys } from "./keys";
+import { MovieCollectionKeys, MovieCollectionMutationScope } from "./keys";
 
 type Context = {
     previousCollections?: MovieCollection[];
@@ -23,31 +23,29 @@ export const useDeleteMovieCollection = () => {
         MovieCollectionApiDeleteRequest,
         Context
     >({
-        // biome-ignore lint/style/noNonNullAssertion: service should never be called without authentication
-        mutationFn: (params) => movieCollections!._delete(params),
-        onSuccess: (_response) =>
-            queryClient.invalidateQueries({
+        scope: MovieCollectionMutationScope,
+        mutationFn: (params) => movieCollections._delete(params),
+        onMutate: async ({ collectionId }) => {
+            await queryClient.cancelQueries({
                 queryKey: MovieCollectionKeys.base,
-            }),
-        onMutate: ({ collectionId }) => {
-            // Snapshot the previous value
+            });
+
             const previousCollections = queryClient.getQueryData<
                 MovieCollection[]
             >(MovieCollectionKeys.base);
 
-            // Optimistically update to the new value
             queryClient.setQueryData<MovieCollection[]>(
                 MovieCollectionKeys.base,
-                previousCollections?.filter(
-                    (collection) => collection.collectionId !== collectionId,
-                ),
+                (current) =>
+                    current?.filter(
+                        (collection) =>
+                            collection.collectionId !== collectionId,
+                    ),
             );
 
-            // Return snapshot so we can rollback in case of failure
             return { previousCollections };
         },
-        onError: (error, _, context) => {
-            console.warn(error);
+        onError: (_error, _, context) => {
             if (!context) return;
 
             queryClient.setQueryData<MovieCollection[]>(
@@ -55,5 +53,9 @@ export const useDeleteMovieCollection = () => {
                 context.previousCollections,
             );
         },
+        onSettled: () =>
+            queryClient.invalidateQueries({
+                queryKey: MovieCollectionKeys.base,
+            }),
     });
 };

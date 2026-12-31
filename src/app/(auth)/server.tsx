@@ -1,12 +1,13 @@
-import type { FC } from "react";
+import { type FC, useEffect, useState } from "react";
 import { Platform, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
-import { Stack, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { TextInput } from "@reillymc/react-native-components/forms";
 import { Text } from "@reillymc/react-native-components/typography";
 
 import { HeaderDoneAction, ScreenLayout } from "@/components";
 import { WebPageModal } from "@/constants/layout";
+import { parseHost } from "@/helpers/host";
 import { useSession } from "@/modules/auth";
 import { defineStyles, useStyles } from "@/theme";
 
@@ -16,24 +17,52 @@ const ServerScreen: FC = () => {
     const styles = useStyles(createStyles);
 
     const { host, setHost } = useSession();
+    const [value, setValue] = useState(host ?? "");
+    const [error, setError] = useState<string>();
+
+    useEffect(() => {
+        setValue(host ?? "");
+    }, [host]);
+
+    const saveHost = () => {
+        const parsed = parseHost(value);
+
+        if (parsed.error) {
+            setError(parsed.error);
+            return false;
+        }
+
+        setHost(parsed.value ?? "");
+        return true;
+    };
+
+    const handleSave = () => {
+        if (saveHost()) {
+            router.back();
+        }
+    };
+
+    const handleBlur = () => {
+        saveHost();
+    };
+
+    const parsed = parseHost(value);
+    const warning =
+        parsed.isInsecure && !error
+            ? "Plain HTTP hosts are not secure."
+            : undefined;
 
     return (
         <ScreenLayout
-            meta={
-                <Stack.Screen
-                    options={{
-                        title: "Custom Host Address",
-                        headerRight: () => (
-                            <HeaderDoneAction onDone={router.back} />
-                        ),
-                    }}
-                />
-            }
-            options={{ web: { modal: true } }}
+            options={{
+                title: "Custom Host Address",
+                headerRight: () => <HeaderDoneAction onDone={handleSave} />,
+            }}
+            webModal
         >
             <ScrollView
                 contentInsetAdjustmentBehavior="automatic"
-                style={WebPageModal}
+                style={[WebPageModal, styles.modalSurface]}
                 contentContainerStyle={styles.container}
             >
                 {Platform.OS === "web" && (
@@ -47,12 +76,20 @@ const ServerScreen: FC = () => {
                     autoFocus
                     autoCapitalize="none"
                     placeholder="https://www.framerateapi.my-server.com"
-                    value={host ?? ""}
+                    value={value}
                     clearButtonMode="always"
-                    onChangeText={setHost}
-                    onSubmitEditing={() => router.back()}
+                    error={error}
+                    onChangeText={(nextValue) => {
+                        setValue(nextValue);
+                        setError(undefined);
+                    }}
+                    onBlur={handleBlur}
+                    onSubmitEditing={handleSave}
                     style={styles.hostInput}
-                    help="Enter a custom Framerate host to login with, or leave blank for default"
+                    help={
+                        warning ??
+                        "Enter a custom Framerate host to login with, or leave blank for default"
+                    }
                 />
             </ScrollView>
         </ScreenLayout>
@@ -62,6 +99,9 @@ const ServerScreen: FC = () => {
 export default ServerScreen;
 
 const createStyles = defineStyles(({ palette, appTheme }) => ({
+    modalSurface: {
+        backgroundColor: palette.color.surface,
+    },
     container: {
         alignItems: "center",
         justifyContent: "center",

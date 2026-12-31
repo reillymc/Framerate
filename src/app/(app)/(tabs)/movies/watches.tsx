@@ -1,19 +1,30 @@
-import { type FC, useMemo, useState } from "react";
-import { Link, Stack, useRouter } from "expo-router";
+import { type FC, useState } from "react";
 import { Undefined } from "@reillymc/es-utils";
+import type { ValueItem } from "@reillymc/react-native-components/forms";
 
 import { ScreenLayout } from "@/components";
-import { MediaType } from "@/constants/mediaTypes";
 import { useCompany } from "@/modules/company";
-import { useMovieReviews } from "@/modules/movieReview";
+import { MovieReviewLink, useMoviesReviews } from "@/modules/movieReview";
 import {
     AbsoluteRatingScale,
-    FilterableReviewList,
+    createCompanyFilter,
+    createRatingFilter,
+    createVenueFilter,
+    ReviewList,
+    ReviewListEmptyState,
+    ReviewListHeader,
+    ReviewListSummary,
     type ReviewOrder,
     type ReviewSort,
-    ReviewSummaryCard,
 } from "@/modules/review";
 import { useCurrentUserConfig } from "@/modules/user";
+
+const MovieReviewOrderOptions: ValueItem<ReviewOrder>[] = [
+    { value: "date", label: "Review Date" },
+    { value: "rating", label: "Review Rating" },
+    { value: "mediaTitle", label: "Movie Title" },
+    { value: "mediaReleaseDate", label: "Movie Release Date" },
+];
 
 const Reviews: FC = () => {
     const [atVenue, setAtVenue] = useState<string | undefined>(undefined);
@@ -24,25 +35,29 @@ const Reviews: FC = () => {
     const [orderBy, setOrderBy] = useState<ReviewOrder>("date");
     const [sort, setSort] = useState<ReviewSort>("desc");
 
-    const router = useRouter();
-
     const { configuration } = useCurrentUserConfig();
+    const starCount = configuration.ratings.starCount;
 
-    const ratingMax = useMemo(() => {
-        if (rating === undefined) return undefined;
-
-        if (rating === -1) return -1;
-
-        return (
-            rating + AbsoluteRatingScale / configuration.ratings.starCount - 1
-        );
-    }, [rating, configuration.ratings.starCount]);
+    let ratingMax: number | undefined;
+    if (rating !== undefined) {
+        ratingMax = rating + AbsoluteRatingScale / starCount - 1;
+    }
+    if (rating === -1) ratingMax = -1;
 
     const {
         data: reviews,
+        error,
+        isError,
+        isLoading,
+        isRefetching,
+        isFetchingNextPage,
+        isFetchNextPageError,
+        hasNextPage,
+        isFetching,
+        isPaused,
         refetch,
         fetchNextPage,
-    } = useMovieReviews({
+    } = useMoviesReviews({
         atVenue,
         withCompany,
         ratingMax,
@@ -53,172 +68,139 @@ const Reviews: FC = () => {
 
     const { data: company = [] } = useCompany();
 
-    const reviewList = useMemo(
-        () => reviews?.pages?.flat().filter(Undefined),
-        [reviews],
+    const reviewList = reviews?.pages?.flat().filter(Undefined);
+    const selectedCompany = company.find(
+        ({ companyId }) => companyId === withCompany,
     );
-
-    const selectedCompany = useMemo(
-        () => company.find(({ companyId }) => companyId === withCompany),
-        [company, withCompany],
-    );
+    const filters = [
+        createRatingFilter({
+            rating,
+            starCount,
+            onChange: setRating,
+        }),
+        createVenueFilter({
+            venue: atVenue,
+            venueOptions: configuration.venues.knownVenueNames,
+            onChange: setAtVenue,
+        }),
+        createCompanyFilter({
+            company: selectedCompany,
+            companyOptions: company,
+            onChange: setWithCompany,
+        }),
+    ].filter(Undefined);
 
     return (
         <ScreenLayout
-            meta={
-                <Stack.Screen
-                    options={{
-                        title: "My Watches",
-                        // biome-ignore lint/style/useNamingConvention: current expo naming convention
-                        unstable_headerRightItems: () => [
-                            {
-                                type: "menu" as const,
-                                label: "Sort & Filter",
-                                icon: {
-                                    type: "sfSymbol",
-                                    name: "arrow.up.arrow.down",
+            options={{
+                title: "My Watches",
+                // biome-ignore lint/style/useNamingConvention: current expo naming convention
+                unstable_headerRightItems: () => [
+                    {
+                        type: "menu" as const,
+                        label: "Sort & Filter",
+                        icon: {
+                            type: "sfSymbol" as const,
+                            name: "arrow.up.arrow.down" as const,
+                        },
+                        menu: {
+                            title: "Sort by",
+                            multiselectable: true,
+                            items: [
+                                {
+                                    type: "action" as const,
+                                    key: "date",
+                                    label: "Review Date",
+                                    state: orderBy === "date" ? "on" : "off",
+                                    onPress: () => setOrderBy("date"),
                                 },
-                                menu: {
-                                    title: "Sort by",
-                                    multiselectable: true,
+                                {
+                                    type: "action" as const,
+                                    key: "rating",
+                                    label: "Review Rating",
+                                    state: orderBy === "rating" ? "on" : "off",
+                                    onPress: () => setOrderBy("rating"),
+                                },
+                                {
+                                    type: "action" as const,
+                                    key: "mediaTitle",
+                                    label: "Movie Title",
+                                    state:
+                                        orderBy === "mediaTitle" ? "on" : "off",
+                                    onPress: () => setOrderBy("mediaTitle"),
+                                },
+                                {
+                                    type: "action" as const,
+                                    key: "mediaReleaseDate",
+                                    label: "Movie Release Date",
+                                    state:
+                                        orderBy === "mediaReleaseDate"
+                                            ? "on"
+                                            : "off",
+                                    onPress: () =>
+                                        setOrderBy("mediaReleaseDate"),
+                                },
+                                {
+                                    type: "submenu" as const,
+                                    label: "",
+                                    inline: true,
                                     items: [
                                         {
                                             type: "action" as const,
-                                            key: "date",
-                                            label: "Review Date",
+                                            key: "asc",
+                                            label: "Ascending",
                                             state:
-                                                orderBy === "date"
-                                                    ? "on"
-                                                    : "off",
-                                            onPress: () => setOrderBy("date"),
+                                                sort === "asc" ? "on" : "off",
+                                            onPress: () => setSort("asc"),
                                         },
                                         {
                                             type: "action" as const,
-                                            key: "rating",
-                                            label: "Review Rating",
+                                            key: "desc",
+                                            label: "Descending",
                                             state:
-                                                orderBy === "rating"
-                                                    ? "on"
-                                                    : "off",
-                                            onPress: () => setOrderBy("rating"),
-                                        },
-                                        {
-                                            type: "action" as const,
-                                            key: "mediaTitle",
-                                            label: "Movie Title",
-                                            state:
-                                                orderBy === "mediaTitle"
-                                                    ? "on"
-                                                    : "off",
-                                            onPress: () =>
-                                                setOrderBy("mediaTitle"),
-                                        },
-                                        {
-                                            type: "action" as const,
-                                            key: "mediaReleaseDate",
-                                            label: "Movie Release Date",
-                                            state:
-                                                orderBy === "mediaReleaseDate"
-                                                    ? "on"
-                                                    : "off",
-                                            onPress: () =>
-                                                setOrderBy("mediaReleaseDate"),
-                                        },
-                                        {
-                                            type: "submenu" as const,
-                                            label: "",
-                                            inline: true,
-                                            items: [
-                                                {
-                                                    type: "action" as const,
-                                                    key: "asc",
-                                                    label: "Ascending",
-                                                    state:
-                                                        sort === "asc"
-                                                            ? "on"
-                                                            : "off",
-                                                    onPress: () =>
-                                                        setSort("asc"),
-                                                },
-                                                {
-                                                    type: "action" as const,
-                                                    key: "desc",
-                                                    label: "Descending",
-                                                    state:
-                                                        sort === "desc"
-                                                            ? "on"
-                                                            : "off",
-                                                    onPress: () =>
-                                                        setSort("desc"),
-                                                },
-                                            ],
+                                                sort === "desc" ? "on" : "off",
+                                            onPress: () => setSort("desc"),
                                         },
                                     ],
                                 },
-                            },
-                        ],
-                    }}
-                />
-            }
+                            ],
+                        },
+                    },
+                ],
+            }}
         >
-            <FilterableReviewList
+            <ReviewList
                 reviews={reviewList}
-                venueOptions={configuration.venues.knownVenueNames}
-                starCount={configuration.ratings.starCount}
-                companyOptions={company}
-                filters={{
-                    company: selectedCompany,
-                    rating,
-                    venue: atVenue,
-                    onChangeCompany: setWithCompany,
-                    onChangeRating: setRating,
-                    onChangeVenue: setAtVenue,
-                }}
-                order={orderBy}
-                sort={sort}
-                onChangeOrder={setOrderBy}
-                mediaType={MediaType.Movie}
-                onChangeSort={setSort}
+                header={
+                    <ReviewListHeader
+                        filters={filters}
+                        orderOptions={MovieReviewOrderOptions}
+                        order={orderBy}
+                        sort={sort}
+                        onChangeOrder={setOrderBy}
+                        onChangeSort={setSort}
+                    />
+                }
+                empty={<ReviewListEmptyState filters={filters} />}
+                footer={
+                    <ReviewListSummary
+                        count={reviewList?.length}
+                        filters={filters}
+                    />
+                }
+                isLoading={isLoading}
+                isRefetching={isRefetching}
+                isFetchingNextPage={isFetchingNextPage}
+                isFetchNextPageError={isFetchNextPageError}
+                hasNextPage={hasNextPage}
+                isFetching={isFetching}
+                isPaused={isPaused}
+                isError={isError}
+                error={error}
                 onRefresh={refetch}
                 onFetchNextPage={() => fetchNextPage()}
                 renderItem={({ item }) => (
-                    <Link
-                        href={{
-                            pathname: "/movies/movie",
-                            params: {
-                                id: item.movie.id,
-                                title: item.movie.title,
-                                posterPath: item.movie.posterPath,
-                            },
-                        }}
-                        asChild
-                    >
-                        <Link.Menu title={item.title}>
-                            <Link.MenuAction
-                                title="Open Watch"
-                                onPress={() =>
-                                    router.push({
-                                        pathname: "/movies/watch",
-                                        params: {
-                                            reviewId: item.reviewId,
-                                        },
-                                    })
-                                }
-                                icon="book"
-                            />
-                        </Link.Menu>
-                        <Link.Trigger>
-                            <ReviewSummaryCard
-                                key={item.reviewId}
-                                review={item}
-                                mediaTitle={item.movie.title}
-                                mediaPosterPath={item.movie.posterPath}
-                                mediaDate={item.movie.releaseDate}
-                                starCount={configuration.ratings.starCount}
-                            />
-                        </Link.Trigger>
-                        <Link.Preview />
-                    </Link>
+                    <MovieReviewLink review={item} starCount={starCount} />
                 )}
             />
         </ScreenLayout>

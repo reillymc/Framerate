@@ -1,81 +1,78 @@
 import type { FC } from "react";
-import { Link, Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
+import { Action } from "@reillymc/react-native-components/actions";
+import { usePalette } from "@reillymc/react-native-components/theme";
 
-import { EmptyState, ScreenLayout } from "@/components";
+import {
+    ErrorState,
+    PageEmptyState,
+    PosterSectionListSkeleton,
+    ScreenLayout,
+} from "@/components";
 import {
     SectionedMovieEntryList,
     useDeleteMovieWatchlistEntry,
     useMovieWatchlist,
 } from "@/modules/movieWatchlist";
+import { getErrorSummary } from "@/services/errors";
 
 const Watchlist: FC = () => {
     const { jumpToDate } = useLocalSearchParams<{ jumpToDate?: string }>();
 
-    const router = useRouter();
-    const { data: watchlist, isLoading, refetch } = useMovieWatchlist();
+    const palette = usePalette();
+    const {
+        data: watchlist,
+        error,
+        isError,
+        isLoading,
+        isRefetching,
+        refetch,
+    } = useMovieWatchlist();
     const { mutate: deleteEntry } = useDeleteMovieWatchlistEntry();
 
     return (
         <ScreenLayout
-            meta={
-                <Stack.Screen
-                    options={{
-                        title: watchlist?.name ?? "Loading...",
-                        scrollEdgeEffects: {
-                            top: "hard",
-                        },
-                    }}
+            options={{
+                title: watchlist?.name ?? "Watchlist",
+                headerLargeTitleEnabled: !isLoading,
+                headerTransparent: false,
+                headerShadowVisible: false,
+                headerStyle: {
+                    backgroundColor: palette.color.background,
+                },
+                scrollEdgeEffects: {
+                    top: "hidden",
+                },
+            }}
+            isLoading={isLoading}
+            loading={<PosterSectionListSkeleton />}
+            isErrored={isError}
+            errored={
+                <ErrorState
+                    message={getErrorSummary(error)}
+                    onRetry={() => void refetch()}
                 />
             }
-            isLoading={isLoading}
             isEmpty={!watchlist?.entries?.length}
-            empty={<EmptyState heading="No movies on watchlist" />}
-            loading={<EmptyState heading="Loading..." />}
+            empty={
+                <PageEmptyState
+                    heading="No movies on watchlist"
+                    action={
+                        <Action
+                            label="Refresh"
+                            onPress={() => void refetch()}
+                        />
+                    }
+                />
+            }
         >
             <SectionedMovieEntryList
+                key={jumpToDate ?? ""}
                 entries={watchlist?.entries ?? []}
                 jumpToDate={jumpToDate ? new Date(jumpToDate) : undefined}
-                onRefresh={refetch}
+                isRefreshing={isRefetching}
+                onRefresh={() => void refetch()}
                 onDeleteEntry={(movieId) => deleteEntry({ movieId })}
-                renderItem={({ item, children }) => (
-                    <Link
-                        href={{
-                            pathname: "/movies/movie",
-                            params: {
-                                id: item.movieId,
-                                title: item.title,
-                                posterPath: item.posterPath,
-                            },
-                        }}
-                        asChild
-                    >
-                        <Link.Menu title={item.title}>
-                            <Link.MenuAction
-                                title="Add Watch"
-                                onPress={() =>
-                                    router.push({
-                                        pathname: "/movies/editWatch",
-                                        params: {
-                                            movieId: item.movieId,
-                                        },
-                                    })
-                                }
-                                icon="plus"
-                            />
-                            <Link.MenuAction
-                                title="Remove from Watchlist"
-                                onPress={() =>
-                                    deleteEntry({
-                                        movieId: item.movieId,
-                                    })
-                                }
-                                icon="eye.slash"
-                            />
-                        </Link.Menu>
-                        <Link.Trigger>{children}</Link.Trigger>
-                        <Link.Preview />
-                    </Link>
-                )}
             />
         </ScreenLayout>
     );

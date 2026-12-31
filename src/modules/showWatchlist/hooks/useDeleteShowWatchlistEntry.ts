@@ -7,7 +7,7 @@ import type {
 } from "@/services";
 
 import type { ShowWatchlist, ShowWatchlistEntry } from "../models";
-import { ShowWatchlistKeys } from "./keys";
+import { ShowWatchlistKeys, ShowWatchlistMutationScope } from "./keys";
 
 type Context = {
     previousWatchlist?: ShowWatchlist;
@@ -24,53 +24,57 @@ export const useDeleteShowWatchlistEntry = () => {
         ShowWatchlistApiDeleteEntryRequest,
         Context
     >({
-        // biome-ignore lint/style/noNonNullAssertion: service should never be called without authentication
-        mutationFn: (params) => showWatchlist!.deleteEntry(params),
-        onSuccess: (_response) =>
-            queryClient.invalidateQueries({
-                queryKey: ShowWatchlistKeys.base,
-            }),
-        onMutate: ({ showId }) => {
-            // Snapshot the previous value
+        scope: ShowWatchlistMutationScope,
+        mutationFn: (params) => showWatchlist.deleteEntry(params),
+        onMutate: async ({ showId }) => {
+            await Promise.all([
+                queryClient.cancelQueries({
+                    queryKey: ShowWatchlistKeys.base,
+                }),
+                queryClient.cancelQueries({
+                    queryKey: ShowWatchlistKeys.entry(showId),
+                }),
+            ]);
+
             const previousWatchlist = queryClient.getQueryData<ShowWatchlist>(
                 ShowWatchlistKeys.base,
             );
-
             const previousEntry = queryClient.getQueryData<ShowWatchlistEntry>(
                 ShowWatchlistKeys.entry(showId),
             );
 
-            // Optimistically delete the entry
-            if (previousWatchlist?.entries) {
-                queryClient.setQueryData<ShowWatchlist>(
-                    ShowWatchlistKeys.base,
-                    {
-                        ...previousWatchlist,
-                        entries: previousWatchlist.entries.filter(
+            queryClient.setQueryData<ShowWatchlist>(
+                ShowWatchlistKeys.base,
+                (current) =>
+                    current && {
+                        ...current,
+                        entries: current.entries?.filter(
                             (show) => show.showId !== showId,
                         ),
                     },
-                );
-            }
+            );
+            queryClient.setQueryData<ShowWatchlistEntry | null>(
+                ShowWatchlistKeys.entry(showId),
+                null,
+            );
 
-            queryClient.setQueryData(ShowWatchlistKeys.entry(showId), null);
-
-            // Return snapshot so we can rollback in case of failure
             return { previousWatchlist, previousEntry };
         },
-        onError: (error, params, context) => {
-            console.warn(error);
+        onError: (_error, params, context) => {
             if (!context) return;
 
             queryClient.setQueryData<ShowWatchlist>(
                 ShowWatchlistKeys.base,
                 context.previousWatchlist,
             );
-
             queryClient.setQueryData<ShowWatchlistEntry>(
                 ShowWatchlistKeys.entry(params.showId),
                 context.previousEntry,
             );
         },
+        onSettled: () =>
+            queryClient.invalidateQueries({
+                queryKey: ShowWatchlistKeys.base,
+            }),
     });
 };

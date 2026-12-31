@@ -1,38 +1,66 @@
 import "react-native-reanimated";
 
-import { type FC, StrictMode, useEffect, useMemo } from "react";
-import { Platform, useWindowDimensions } from "react-native";
+import { type FC, StrictMode, useEffect } from "react";
+import { AppState, Platform, useWindowDimensions } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { useFonts } from "expo-font";
-import { Slot } from "expo-router";
-import { setOptions } from "expo-splash-screen";
+import {
+    hideAsync,
+    preventAutoHideAsync,
+    setOptions,
+} from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import NetInfo from "@react-native-community/netinfo";
 import { usePalette } from "@reillymc/react-native-components/theme";
-import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
-import { onlineManager, QueryClient } from "@tanstack/react-query";
+import {
+    focusManager,
+    onlineManager,
+    type QueryClient,
+    QueryErrorResetBoundary,
+    useIsRestoring,
+    useQueryClient,
+} from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import {
     type Theme as RnTheme,
     ThemeProvider as RnThemeProvider,
 } from "expo-router/react-navigation";
+import { Stack } from "expo-router/stack";
 
-import { ServiceProvider } from "@/components";
+import {
+    RouteErrorBoundary,
+    ServiceProvider,
+    ToastProvider,
+} from "@/components";
 import { useColorScheme } from "@/hooks";
-import { SessionProvider } from "@/modules/auth";
+import { useAppFonts } from "@/hooks/useAppFonts";
+import { SessionProvider, useSession } from "@/modules/auth";
+import {
+    persister,
+    QUERY_CACHE_MAX_AGE_MS,
+    queryClient,
+} from "@/services/queryClient";
 import {
     AppThemeProvider,
     createAppPaletteOverrides,
     createAppThemeOverrides,
 } from "@/theme";
 
+import appConfig from "../../app.json" with { type: "json" };
 import { Dosis } from "../../assets/fonts/fonts.json" with { type: "json" };
-import { version } from "../../package.json";
+
+// biome-ignore lint/style/useComponentExportOnlyModules: Expo Router configuration export
+// biome-ignore lint/style/useNamingConvention: Expo Router reserved export name
+export const unstable_settings = {
+    screenErrorBoundary: RouteErrorBoundary,
+};
 
 setOptions({
     duration: 250,
     fade: true,
+});
+
+preventAutoHideAsync().catch(() => {
+    // Splash screen control is not available in every environment (for example web).
 });
 
 let DevToolsBubble: FC<{ queryClient: QueryClient }> | undefined;
@@ -44,27 +72,54 @@ if (__DEV__) {
         console.debug("Unable to load React Query dev tools");
     }
 }
-const queryClient = new QueryClient({
-    defaultOptions: {
-        queries: {
-            staleTime: 1000 * 60 * 15,
-            gcTime: 1000 * 60 * 60 * 24, // 24 hours
-            refetchOnMount: true,
-            refetchOnWindowFocus: false,
-            refetchOnReconnect: false,
-        },
-    },
-});
 
-const persister = createAsyncStoragePersister({
-    storage: AsyncStorage,
-    // Clear cache when app version is updated (avoid cache causing issues when breaking changes are introduced)
-    key: `FRAMERATE-${version}-RQ-CACHE`,
-    throttleTime: 3000,
-});
+const QueryDevTools: FC = () => {
+    const queryClient = useQueryClient();
+    return DevToolsBubble ? <DevToolsBubble queryClient={queryClient} /> : null;
+};
 
-const Navigation: FC<{ colorScheme: "light" | "dark" }> = ({ colorScheme }) => {
+const PersistedRoot: FC<{
+    colorScheme: "light" | "dark";
+    fontsLoaded: boolean;
+}> = ({ colorScheme, fontsLoaded }) => {
+    const { isLoading } = useSession();
+
+    if (isLoading) return null;
+
+    return (
+        <PersistQueryClientProvider
+            client={queryClient}
+            persistOptions={{
+                persister,
+                buster: appConfig.expo.version,
+                maxAge: QUERY_CACHE_MAX_AGE_MS,
+                // Paused mutations need registered defaults to survive a
+                // restart. Only query data is persisted for now.
+                dehydrateOptions: {
+                    shouldDehydrateMutation: () => false,
+                },
+            }}
+        >
+            <QueryErrorResetBoundary>
+                <ServiceProvider>
+                    <RootNavigator
+                        colorScheme={colorScheme}
+                        fontsLoaded={fontsLoaded}
+                    />
+                </ServiceProvider>
+            </QueryErrorResetBoundary>
+            {__DEV__ && <QueryDevTools />}
+        </PersistQueryClientProvider>
+    );
+};
+
+const RootNavigator: FC<{
+    colorScheme: "light" | "dark";
+    fontsLoaded: boolean;
+}> = ({ colorScheme, fontsLoaded }) => {
     const palette = usePalette();
+    const { session, userId, isLoading } = useSession();
+    const isRestoring = useIsRestoring();
 
     const navigationTheme: RnTheme = {
         dark: colorScheme === "dark",
@@ -96,11 +151,40 @@ const Navigation: FC<{ colorScheme: "light" | "dark" }> = ({ colorScheme }) => {
         },
     };
 
+    const isAuthenticated = Boolean(session && userId);
+
+    useEffect(() => {
+        if (fontsLoaded && !isLoading && !isRestoring) {
+            hideAsync().catch(() => {
+                // Splash screen control is not available in every environment.
+            });
+        }
+    }, [fontsLoaded, isLoading, isRestoring]);
+
+    if (!fontsLoaded || isLoading || isRestoring) {
+        return null;
+    }
+
     return (
         <RnThemeProvider value={navigationTheme}>
-            <GestureHandlerRootView>
+            <GestureHandlerRootView style={{ flex: 1 }}>
                 <StatusBar style="auto" animated />
-                <Slot />
+                <Stack screenOptions={{ headerShown: false }}>
+                    <Stack.Protected
+                        guard={isAuthenticated}
+                        redirectTo={{ name: "(auth)" }}
+                    >
+                        <Stack.Screen name="index" />
+                        <Stack.Screen name="(app)" />
+                    </Stack.Protected>
+                    <Stack.Protected
+                        guard={!isAuthenticated}
+                        redirectTo={{ name: "(app)" }}
+                    >
+                        <Stack.Screen name="(auth)" />
+                    </Stack.Protected>
+                    <Stack.Screen name="+not-found" />
+                </Stack>
             </GestureHandlerRootView>
         </RnThemeProvider>
     );
@@ -110,57 +194,51 @@ export default function RootLayout() {
     const colorScheme = useColorScheme();
     const { fontScale } = useWindowDimensions();
 
+    const fontsLoaded = useAppFonts();
+
     useEffect(() => {
-        return NetInfo.addEventListener((state) => {
-            const status = !!state.isConnected;
-            onlineManager.setOnline(status);
+        return onlineManager.setEventListener((setOnline) =>
+            NetInfo.addEventListener((state) => {
+                setOnline(!!state.isConnected);
+            }),
+        );
+    }, []);
+
+    useEffect(() => {
+        if (Platform.OS === "web") return;
+
+        const subscription = AppState.addEventListener("change", (state) => {
+            focusManager.setFocused(state === "active");
         });
+
+        return () => {
+            subscription.remove();
+            focusManager.setFocused(undefined);
+        };
     }, []);
 
     const scheme = colorScheme === "dark" ? "dark" : "light";
-    const palette = useMemo(
-        () =>
-            createAppPaletteOverrides({
-                colorScheme: scheme,
-                fontScale,
-                fontFamily: Dosis,
-            }),
-        [fontScale, scheme],
-    );
-
-    if (Platform.OS === "web") {
-        // biome-ignore lint/correctness/useHookAtTopLevel: this condition won't change during runtime
-        const [loaded] = useFonts({
-            dosis: require("../../assets/fonts/Dosis.ttf"),
-            // biome-ignore lint/style/useNamingConvention: must match the Octicons font family name
-            Octicons: require("@react-native-vector-icons/octicons/fonts/Octicons.ttf"),
-        });
-
-        if (!loaded) return null;
-    }
+    const palette = createAppPaletteOverrides({
+        colorScheme: scheme,
+        fontScale,
+        fontFamily: Dosis,
+    });
 
     return (
         <StrictMode>
-            <PersistQueryClientProvider
-                client={queryClient}
-                persistOptions={{ persister }}
-                onSuccess={() => queryClient.resumePausedMutations()}
-            >
-                <SessionProvider>
-                    <ServiceProvider>
-                        <AppThemeProvider
-                            palette={palette}
-                            theme={createAppThemeOverrides}
-                        >
-                            <Navigation colorScheme={scheme} />
-                        </AppThemeProvider>
-                    </ServiceProvider>
-                </SessionProvider>
-
-                {__DEV__ && DevToolsBubble && (
-                    <DevToolsBubble queryClient={queryClient} />
-                )}
-            </PersistQueryClientProvider>
+            <SessionProvider>
+                <AppThemeProvider
+                    palette={palette}
+                    theme={createAppThemeOverrides}
+                >
+                    <ToastProvider>
+                        <PersistedRoot
+                            colorScheme={scheme}
+                            fontsLoaded={fontsLoaded}
+                        />
+                    </ToastProvider>
+                </AppThemeProvider>
+            </SessionProvider>
         </StrictMode>
     );
 }

@@ -1,127 +1,88 @@
 import type { FC } from "react";
-import { FlatList, RefreshControl, View } from "react-native";
-import { Link, Stack, useRouter } from "expo-router";
+import { Action } from "@reillymc/react-native-components/actions";
 
-import { ScreenLayout } from "@/components";
-import { Poster } from "@/components/poster";
-import { usePosterDimensions } from "@/hooks";
-import { usePopularShows } from "@/modules/show";
+import {
+    ErrorState,
+    PageEmptyState,
+    PosterGrid,
+    PosterGridSkeleton,
+    ScreenLayout,
+} from "@/components";
+import { type Show, ShowPosterLink, usePopularShows } from "@/modules/show";
 import {
     useDeleteShowWatchlistEntry,
     useSaveShowWatchlistEntry,
     useShowWatchlist,
 } from "@/modules/showWatchlist";
-import { defineStyles, useStyles } from "@/theme";
+import { getErrorSummary } from "@/services/errors";
 
 const Browse: FC = () => {
-    const router = useRouter();
-    const { data: shows, refetch } = usePopularShows();
+    const {
+        data: shows,
+        error,
+        isError,
+        isLoading,
+        isRefetching,
+        refetch,
+    } = usePopularShows();
     const { data: watchlist } = useShowWatchlist();
+    const watchlistIds = new Set(
+        watchlist?.entries?.map(({ showId }) => showId) ?? [],
+    );
     const { mutate: saveEntry } = useSaveShowWatchlistEntry();
     const { mutate: deleteEntry } = useDeleteShowWatchlistEntry();
 
-    const { displayCount, configuration } = usePosterDimensions({
-        size: "medium",
-    });
+    const toggleWatchlist = (show: Show) => {
+        if (watchlistIds.has(show.id)) {
+            deleteEntry({ showId: show.id });
+            return;
+        }
 
-    const styles = useStyles(createStyles);
+        saveEntry({ showId: show.id });
+    };
 
     return (
         <ScreenLayout
-            meta={<Stack.Screen options={{ title: "Popular Shows" }} />}
+            options={{ title: "Popular Shows" }}
+            isLoading={isLoading}
+            loading={<PosterGridSkeleton />}
+            isErrored={isError}
+            errored={
+                <ErrorState
+                    message={getErrorSummary(error)}
+                    onRetry={() => void refetch()}
+                />
+            }
+            isEmpty={!shows?.length}
+            empty={
+                <PageEmptyState
+                    heading="No popular shows available"
+                    action={
+                        <Action
+                            label="Refresh"
+                            onPress={() => void refetch()}
+                        />
+                    }
+                />
+            }
         >
-            <FlatList
-                data={shows}
-                contentInsetAdjustmentBehavior="automatic"
-                contentContainerStyle={styles.list}
-                CellRendererComponent={({ children, cellKey, onLayout }) => (
-                    <View
-                        key={cellKey}
-                        onLayout={onLayout}
-                        style={styles.pageElement}
-                    >
-                        {children}
-                    </View>
-                )}
-                refreshControl={
-                    <RefreshControl
-                        refreshing={false}
-                        onRefresh={() => {
-                            void refetch();
-                        }}
+            <PosterGrid
+                data={shows ?? []}
+                size="medium"
+                isRefreshing={isRefetching}
+                onRefresh={() => void refetch()}
+                keyExtractor={(show) => show.id.toString()}
+                renderItem={(show, posterConfiguration) => (
+                    <ShowPosterLink
+                        show={show}
+                        posterConfiguration={posterConfiguration}
+                        isOnWatchlist={watchlistIds.has(show.id)}
+                        onToggleWatchlist={toggleWatchlist}
                     />
-                }
-                key={displayCount}
-                numColumns={displayCount}
-                keyExtractor={(item) => item.id.toString()}
-                renderItem={({ item }) => {
-                    const onWatchlist = watchlist?.entries?.some(
-                        ({ showId }) => showId === item.id,
-                    );
-
-                    return (
-                        <Link
-                            href={{
-                                pathname: "/shows/show",
-                                params: {
-                                    id: item.id,
-                                    name: item.name,
-                                    posterPath: item.posterPath,
-                                },
-                            }}
-                            asChild
-                        >
-                            <Link.Menu title={item.name}>
-                                <Link.MenuAction
-                                    title="Add Watch"
-                                    onPress={() =>
-                                        router.push({
-                                            pathname: "/shows/editWatch",
-                                            params: { showId: item.id },
-                                        })
-                                    }
-                                    icon="plus"
-                                />
-                                <Link.MenuAction
-                                    title={
-                                        onWatchlist
-                                            ? "Remove from Watchlist"
-                                            : "Add to Watchlist"
-                                    }
-                                    onPress={() =>
-                                        onWatchlist
-                                            ? deleteEntry({ showId: item.id })
-                                            : saveEntry({ showId: item.id })
-                                    }
-                                    icon={onWatchlist ? "eye.slash" : "eye"}
-                                />
-                            </Link.Menu>
-                            <Link.Trigger>
-                                <Poster
-                                    key={item.id}
-                                    heading={item.name}
-                                    {...configuration}
-                                    asLink
-                                    imageUri={item.posterPath}
-                                />
-                            </Link.Trigger>
-                            <Link.Preview />
-                        </Link>
-                    );
-                }}
+                )}
             />
         </ScreenLayout>
     );
 };
 
 export default Browse;
-
-const createStyles = defineStyles(({ palette, appTheme }) => ({
-    list: {
-        paddingTop: palette.spacing.medium,
-        paddingBottom: palette.spacing.large,
-    },
-    pageElement: {
-        paddingHorizontal: appTheme.page.horizontal,
-    },
-}));

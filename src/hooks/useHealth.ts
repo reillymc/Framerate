@@ -1,35 +1,43 @@
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 
+import { resolveBaseUrl } from "@/helpers/host";
 import { useSession } from "@/modules/auth";
+import { ApiError } from "@/services/errors";
+
+const healthQueries = {
+    status: (url: string, session: string | null) =>
+        queryOptions({
+            queryKey: ["health"] as const,
+            staleTime: 0,
+            queryFn: async ({ signal }) => {
+                const options = {
+                    method: "GET",
+                    headers: {
+                        "Content-Type": "application/json",
+                        accept: "application/json",
+                        ...(session
+                            ? { authorization: `Bearer ${session}` }
+                            : {}),
+                    },
+                    signal,
+                };
+
+                const response = await fetch(url, options);
+
+                if (!response.ok) {
+                    throw new ApiError(response.status);
+                }
+
+                const version = response.headers.get("version");
+
+                return version ?? null;
+            },
+        }),
+};
 
 export const useHealth = () => {
-    const { session, host, defaultHost } = useSession();
+    const { session, host } = useSession();
+    const url = `${resolveBaseUrl(host) ?? ""}/health`;
 
-    return useQuery({
-        queryKey: ["health"],
-        queryFn: async ({ signal }) => {
-            const options = {
-                method: "GET",
-                headers: {
-                    "Content-Type": "application/json",
-                    accept: "application/json",
-                    // biome-ignore lint/style/useNamingConvention: unknown value
-                    ...(session ? { Authorization: `Bearer ${session}` } : {}),
-                },
-                signal,
-            };
-
-            const url = `${host || defaultHost}/health`;
-
-            const response = await fetch(url, options);
-
-            if (!response.ok) {
-                return null;
-            }
-
-            const version = response.headers.get("version");
-
-            return version ?? null;
-        },
-    });
+    return useQuery(healthQueries.status(url, session));
 };

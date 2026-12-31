@@ -1,4 +1,4 @@
-import { type FC, useMemo } from "react";
+import type { FC } from "react";
 import { View } from "react-native";
 import { type SharedValue, useDerivedValue } from "react-native-reanimated";
 import { usePalette } from "@reillymc/react-native-components/theme";
@@ -49,29 +49,26 @@ export const RatingHistoryChart: FC<RatingHistoryChartProps> = ({
     const palette = usePalette();
     const appTheme = useAppTheme();
 
-    const hasUnknownDates = useMemo(
-        () => reviews?.some((r) => !r.date),
-        [reviews],
-    );
+    const hasUnknownDates = reviews?.some((r) => !r.date);
 
     const scheme = useColorScheme();
 
-    const chartData: ChartData[] = useMemo(() => {
-        const sorted = [...(reviews ?? [])]
-            .filter(({ rating }) => rating !== undefined)
-            .map((review) => ({
-                ...review,
-                date: review.date ? new Date(review.date) : undefined,
-            }))
-            .sort((a, b) => {
-                if (!a.date) return -1;
-                if (!b.date) return 1;
-                if (a.date < b.date) return -1;
-                if (a.date > b.date) return 1;
-                return 0;
-            });
+    const sorted = [...(reviews ?? [])]
+        .filter(({ rating }) => rating !== undefined)
+        .map((review) => ({
+            ...review,
+            date: review.date ? new Date(review.date) : undefined,
+        }))
+        .sort((a, b) => {
+            if (!a.date) return -1;
+            if (!b.date) return 1;
+            if (a.date < b.date) return -1;
+            if (a.date > b.date) return 1;
+            return 0;
+        });
 
-        return sorted.map(({ date, rating = 0 }): ChartData => {
+    const chartData: ChartData[] = sorted.map(
+        ({ date, rating = 0 }): ChartData => {
             if (date) {
                 return {
                     date: date.getTime(),
@@ -88,7 +85,7 @@ export const RatingHistoryChart: FC<RatingHistoryChartProps> = ({
             if (!(oldestDateInList && newestDateInList))
                 return {
                     date: Date.now(),
-                    rating: rating,
+                    rating,
                     filteredRatings: undefined,
                 };
 
@@ -109,11 +106,11 @@ export const RatingHistoryChart: FC<RatingHistoryChartProps> = ({
 
             return {
                 date: finalDate.getTime(),
-                rating: rating,
+                rating,
                 filteredRatings: undefined,
             };
-        });
-    }, [reviews]);
+        },
+    );
 
     if (chartData.length < 2) return null;
 

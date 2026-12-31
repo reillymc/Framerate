@@ -1,33 +1,27 @@
 import { type FC, useRef, useState } from "react";
-import { FlatList, Pressable, ScrollView, View } from "react-native";
 import type { SearchBarCommands } from "react-native-screens";
-import { Link, Stack, useRouter } from "expo-router";
+import { Link, useRouter } from "expo-router";
 import Octicons from "@react-native-vector-icons/octicons/static";
 import { Undefined } from "@reillymc/es-utils";
 import { IconAction } from "@reillymc/react-native-components/actions";
-import { Tag } from "@reillymc/react-native-components/display";
+import { EmptyState } from "@reillymc/react-native-components/feedback";
 import { usePalette } from "@reillymc/react-native-components/theme";
-import { Text } from "@reillymc/react-native-components/typography";
 
+import { HeaderIconAction, ScreenLayout, Section } from "@/components";
+import { ReviewList } from "@/modules/review";
 import {
-    HeaderIconAction,
-    Poster,
-    PosterCard,
-    RecentSearchList,
-    ResponsiveFlatList,
-    ScreenLayout,
-    Section,
-} from "@/components";
-import { displayYear } from "@/helpers/dateHelper";
-import { usePosterDimensions } from "@/hooks";
-import { ReviewSummaryCard } from "@/modules/review";
-import {
+    PopularShowsCarousel,
+    type Show,
+    ShowSearchResults,
     usePopularShows,
     useRecentShowSearches,
     useSearchShows,
 } from "@/modules/show";
-import { useShowCollections } from "@/modules/showCollection";
-import { useShowReviews } from "@/modules/showReview";
+import {
+    ShowCollectionsList,
+    useShowCollections,
+} from "@/modules/showCollection";
+import { ShowReviewLink, useShowsReviews } from "@/modules/showReview";
 import {
     ShowUpNextList,
     useDeleteShowWatchlistEntry,
@@ -38,14 +32,16 @@ import { useCurrentUserConfig } from "@/modules/user";
 import { defineStyles, useStyles } from "@/theme";
 
 const Shows: FC = () => {
-    const { data: reviews } = useShowReviews();
+    const {
+        data: reviews,
+        error: reviewsError,
+        isError: isReviewsError,
+        isLoading: isReviewsLoading,
+        refetch: refetchReviews,
+    } = useShowsReviews();
 
     const styles = useStyles(createStyles);
     const palette = usePalette();
-    const browsePoster = usePosterDimensions({
-        size: "medium",
-        teaseSpacing: true,
-    });
 
     const router = useRouter();
 
@@ -54,163 +50,112 @@ const Shows: FC = () => {
     const searchRef = useRef<SearchBarCommands>(null);
     const [searchValue, setSearchValue] = useState("");
     const [isSearching, setIsSearching] = useState(false);
-    const { data: results } = useSearchShows(searchValue);
-    const { data: popularShows } = usePopularShows();
-    const { data: watchlist } = useShowWatchlist();
+    const {
+        data: results,
+        error: searchError,
+        isError: isSearchError,
+        isLoading: isLoadingSearch,
+        refetch: refetchSearch,
+    } = useSearchShows(searchValue);
+    const {
+        data: popularShows,
+        error: popularShowsError,
+        isError: isPopularShowsError,
+        isLoading: isPopularShowsLoading,
+        refetch: refetchPopularShows,
+    } = usePopularShows();
+    const {
+        data: watchlist,
+        error: watchlistError,
+        isError: isWatchlistError,
+        isLoading: isWatchlistLoading,
+        refetch: refetchWatchlist,
+    } = useShowWatchlist();
     const { mutate: saveWatchlistEntry } = useSaveShowWatchlistEntry();
     const { mutate: deleteWatchlistEntry } = useDeleteShowWatchlistEntry();
-    const { recentSearches, addSearch, deleteSearch } = useRecentShowSearches();
-    const { data: collections = [] } = useShowCollections();
+    const { recentSearches, deleteSearch } = useRecentShowSearches();
+    const {
+        data: collections = [],
+        error: collectionsError,
+        isError: isCollectionsError,
+        isLoading: isCollectionsLoading,
+        refetch: refetchCollections,
+    } = useShowCollections();
 
     const reviewList = reviews?.pages.flat().filter(Undefined) ?? [];
 
-    const excludedMediaIds = [
-        ...(watchlist?.entries?.map(({ showId }) => showId) ?? []),
-        ...reviewList.map(({ show }) => show.id),
-    ];
-
-    const filteredPopularShows = popularShows?.filter(
-        ({ id }) => !excludedMediaIds.includes(id),
+    const watchlistIds = new Set(
+        watchlist?.entries?.map(({ showId }) => showId) ?? [],
     );
+
+    const toggleWatchlist = (show: Pick<Show, "id">) => {
+        if (watchlistIds.has(show.id)) {
+            deleteWatchlistEntry({ showId: show.id });
+            return;
+        }
+
+        saveWatchlistEntry({ showId: show.id });
+    };
 
     return (
         <ScreenLayout
             isSearching={isSearching}
-            meta={
-                <Stack.Screen
-                    options={{
-                        title: "Shows",
-                        headerSearchBarOptions: {
-                            ref: searchRef,
-                            placeholder: "Search shows",
-                            hideWhenScrolling: false,
-                            barTintColor: palette.color.inset,
-                            tintColor: palette.color.secondary,
-                            onChangeText: ({ nativeEvent }) =>
-                                setSearchValue(nativeEvent.text),
-                            onFocus: () => setIsSearching(true),
-                            onCancelButtonPress: () => setIsSearching(false),
-                            onSearchButtonPress: ({ nativeEvent }) =>
-                                addSearch({ searchValue: nativeEvent.text }),
-                        },
-                        headerRight: () => (
-                            <HeaderIconAction
-                                iconSet={Octicons}
-                                iconName="person"
-                                onPress={() =>
-                                    router.push({ pathname: "/profile" })
-                                }
-                            />
-                        ),
-                    }}
+            headerSearchValue={searchValue}
+            options={{
+                title: "Shows",
+                headerSearchBarOptions: {
+                    ref: searchRef,
+                    placeholder: "Search shows",
+                    hideWhenScrolling: false,
+                    barTintColor: palette.color.inset,
+                    tintColor: palette.color.secondary,
+                    onChangeText: ({ nativeEvent }) =>
+                        setSearchValue(nativeEvent.text),
+                    onFocus: () => setIsSearching(true),
+                    onCancelButtonPress: () => setIsSearching(false),
+                },
+                headerRight: () => (
+                    <HeaderIconAction
+                        accessibilityLabel="Profile"
+                        iconSet={Octicons}
+                        iconName="person"
+                        onPress={() => router.push({ pathname: "/profile" })}
+                    />
+                ),
+            }}
+            search={
+                <ShowSearchResults
+                    error={searchError}
+                    isError={isSearchError}
+                    isLoading={isLoadingSearch}
+                    onDeleteSearchItem={deleteSearch}
+                    query={searchValue}
+                    recentSearches={recentSearches}
+                    results={results}
+                    watchlistIds={watchlistIds}
+                    onRetry={() => void refetchSearch()}
+                    onToggleWatchlist={toggleWatchlist}
                 />
             }
-            search={
-                searchValue ? (
-                    <FlatList
-                        data={results}
-                        keyboardDismissMode="on-drag"
-                        renderItem={({ item }) => {
-                            const onWatchlist = watchlist?.entries?.some(
-                                ({ showId }) => showId === item.id,
-                            );
-
-                            return (
-                                <Link
-                                    href={{
-                                        pathname: "/shows/show",
-                                        params: {
-                                            id: item.id,
-                                            name: item.name,
-                                            posterPath: item.posterPath,
-                                        },
-                                    }}
-                                    onPress={() => {
-                                        addSearch({
-                                            searchValue: item.name,
-                                        });
-                                    }}
-                                    asChild
-                                >
-                                    <Link.Menu title={item.name}>
-                                        <Link.MenuAction
-                                            title="Add Watch"
-                                            onPress={() =>
-                                                router.push({
-                                                    pathname:
-                                                        "/shows/editWatch",
-                                                    params: { showId: item.id },
-                                                })
-                                            }
-                                            icon="plus"
-                                        />
-                                        <Link.MenuAction
-                                            title={
-                                                onWatchlist
-                                                    ? "Remove from Watchlist"
-                                                    : "Add to Watchlist"
-                                            }
-                                            onPress={() =>
-                                                onWatchlist
-                                                    ? deleteWatchlistEntry({
-                                                          showId: item.id,
-                                                      })
-                                                    : saveWatchlistEntry({
-                                                          showId: item.id,
-                                                      })
-                                            }
-                                            icon={
-                                                onWatchlist
-                                                    ? "eye.slash"
-                                                    : "eye"
-                                            }
-                                        />
-                                    </Link.Menu>
-                                    <Link.Trigger>
-                                        <PosterCard
-                                            heading={item.name}
-                                            subHeading={displayYear(
-                                                item.firstAirDate,
-                                            )}
-                                            imageUri={item.posterPath}
-                                            asLink
-                                        />
-                                    </Link.Trigger>
-                                    <Link.Preview />
-                                </Link>
-                            );
-                        }}
-                        keyExtractor={(item) => item.id.toString()}
-                        contentInsetAdjustmentBehavior="always"
-                        keyboardShouldPersistTaps="handled"
-                    />
-                ) : (
-                    <RecentSearchList
-                        recentSearches={recentSearches}
-                        onDeleteSearchItem={deleteSearch}
-                        onPressSearchItem={(item) => {
-                            searchRef.current?.setText(item.searchValue);
-                            setSearchValue(item.searchValue);
-                            addSearch(item);
-                        }}
-                    />
-                )
-            }
         >
-            <ResponsiveFlatList
-                contentInsetAdjustmentBehavior="automatic"
-                minColumnWidth={380}
-                ListHeaderComponent={
+            <ReviewList
+                reviews={reviewList}
+                isLoading={isReviewsLoading}
+                isError={isReviewsError}
+                error={reviewsError}
+                onRefresh={refetchReviews}
+                header={
                     <>
-                        <Section
-                            title="Watchlist"
-                            href={{ pathname: "/shows/watchlist" }}
-                        >
+                        <Section title="Watchlist" href="/shows/watchlist">
                             <ShowUpNextList
                                 watchlist={watchlist}
+                                error={watchlistError}
+                                isError={isWatchlistError}
+                                isLoading={isWatchlistLoading}
+                                onRetry={() => void refetchWatchlist()}
                                 onAddWatch={(entry) =>
                                     router.navigate({
-                                        pathname: "/shows/editWatch",
+                                        pathname: "/shows/[showId]/watches/new",
                                         params: {
                                             showId: entry.showId,
                                         },
@@ -219,178 +164,44 @@ const Shows: FC = () => {
                                 onRemoveWatchlist={deleteWatchlistEntry}
                             />
                         </Section>
-                        <Section
-                            title="Popular"
-                            href={{ pathname: "/shows/browse" }}
-                        >
-                            <FlatList
-                                data={filteredPopularShows}
-                                horizontal
-                                style={styles.posterList}
-                                contentContainerStyle={styles.pageElement}
-                                snapToAlignment="start"
-                                showsHorizontalScrollIndicator={false}
-                                decelerationRate="fast"
-                                snapToInterval={browsePoster.interval}
-                                renderItem={({ item }) => {
-                                    const onWatchlist =
-                                        watchlist?.entries?.some(
-                                            ({ showId }) => showId === item.id,
-                                        );
-
-                                    return (
-                                        <Link
-                                            href={{
-                                                pathname: "/shows/show",
-                                                params: {
-                                                    id: item.id,
-                                                    name: item.name,
-                                                    posterPath: item.posterPath,
-                                                },
-                                            }}
-                                            asChild
-                                        >
-                                            <Link.Menu title={item.name}>
-                                                <Link.MenuAction
-                                                    title="Add Watch"
-                                                    onPress={() =>
-                                                        router.push({
-                                                            pathname:
-                                                                "/shows/editWatch",
-                                                            params: {
-                                                                showId: item.id,
-                                                            },
-                                                        })
-                                                    }
-                                                    icon="plus"
-                                                />
-                                                <Link.MenuAction
-                                                    title={
-                                                        onWatchlist
-                                                            ? "Remove from Watchlist"
-                                                            : "Add to Watchlist"
-                                                    }
-                                                    onPress={() =>
-                                                        onWatchlist
-                                                            ? deleteWatchlistEntry(
-                                                                  {
-                                                                      showId: item.id,
-                                                                  },
-                                                              )
-                                                            : saveWatchlistEntry(
-                                                                  {
-                                                                      showId: item.id,
-                                                                  },
-                                                              )
-                                                    }
-                                                    icon={
-                                                        onWatchlist
-                                                            ? "eye.slash"
-                                                            : "eye"
-                                                    }
-                                                />
-                                            </Link.Menu>
-                                            <Link.Trigger>
-                                                <Poster
-                                                    key={item.id}
-                                                    heading={item.name}
-                                                    imageUri={item.posterPath}
-                                                    {...browsePoster.configuration}
-                                                    asLink
-                                                />
-                                            </Link.Trigger>
-                                            <Link.Preview />
-                                        </Link>
-                                    );
-                                }}
+                        <Section title="Popular" href="/shows/browse">
+                            <PopularShowsCarousel
+                                error={popularShowsError}
+                                isError={isPopularShowsError}
+                                isLoading={isPopularShowsLoading}
+                                shows={popularShows}
+                                onRetry={() => void refetchPopularShows()}
+                                onToggleWatchlist={toggleWatchlist}
+                                excludeIds={watchlistIds}
                             />
                         </Section>
-                        <Section
-                            title="Collections"
-                            href={{ pathname: "/shows/collections" }}
-                        >
-                            <ScrollView
-                                horizontal
-                                showsHorizontalScrollIndicator={false}
-                                contentContainerStyle={styles.collectionsList}
-                            >
-                                {collections?.map(({ collectionId, name }) => (
-                                    <Pressable
-                                        key={collectionId}
-                                        onPress={() =>
-                                            router.navigate({
-                                                pathname: "/shows/collection",
-                                                params: { collectionId },
-                                            })
-                                        }
-                                    >
-                                        <Tag label={name} tone="light" />
-                                    </Pressable>
-                                ))}
-                            </ScrollView>
+                        <Section title="Collections" href="/shows/collections">
+                            <ShowCollectionsList
+                                collections={collections}
+                                error={collectionsError}
+                                isError={isCollectionsError}
+                                isLoading={isCollectionsLoading}
+                                onRetry={() => void refetchCollections()}
+                            />
                         </Section>
-                        <Section
-                            title="My Watches"
-                            href={{ pathname: "/shows/watches" }}
-                        />
+                        <Section title="My Watches" href="/shows/watches" />
                     </>
                 }
-                data={reviewList}
-                CellRendererComponent={({ children, cellKey, onLayout }) => (
-                    <View
-                        key={cellKey}
-                        onLayout={onLayout}
-                        style={styles.pageElement}
-                    >
-                        {children}
-                    </View>
-                )}
                 renderItem={({ item }) => (
-                    <Link
-                        key={item.reviewId}
-                        href={{
-                            pathname: "/shows/show",
-                            params: {
-                                id: item.show.id,
-                                name: item.show.name,
-                                posterPath: item.show.posterPath,
-                            },
-                        }}
-                        asChild
-                    >
-                        <Link.Menu title={item.show.name}>
-                            <Link.MenuAction
-                                title="Open Watch"
-                                onPress={() =>
-                                    router.push({
-                                        pathname: "/shows/watch",
-                                        params: { reviewId: item.reviewId },
-                                    })
-                                }
-                                icon="book"
-                            />
-                        </Link.Menu>
-                        <Link.Trigger>
-                            <ReviewSummaryCard
-                                review={item}
-                                mediaTitle={item.show.name}
-                                mediaDate={item.show.firstAirDate}
-                                mediaPosterPath={item.show.posterPath}
-                                starCount={configuration.ratings.starCount}
-                            />
-                        </Link.Trigger>
-                        <Link.Preview />
-                    </Link>
+                    <ShowReviewLink
+                        review={item}
+                        starCount={configuration.ratings.starCount}
+                    />
                 )}
-                ListEmptyComponent={
-                    <Text style={styles.reviewsEmptyMessage}>
-                        Nothing here yet. To log a watch or save a review,
-                        search or pick a show then 'Add Watch'
-                    </Text>
+                empty={
+                    <EmptyState
+                        heading="No watches yet"
+                        description="To log a watch or save a review, search or pick a show then 'Add Watch'"
+                    />
                 }
-                ListFooterComponent={
+                footer={
                     reviewList.length ? (
-                        <Link href={{ pathname: "/shows/watches" }} asChild>
+                        <Link href="/shows/watches" asChild>
                             <IconAction
                                 iconSet={Octicons}
                                 style={styles.reviewFooter}
@@ -409,23 +220,10 @@ const Shows: FC = () => {
 export default Shows;
 
 const createStyles = defineStyles(({ palette, appTheme }) => ({
-    pageElement: {
-        paddingHorizontal: appTheme.page.horizontal,
-    },
-    posterList: {
-        overflow: "visible",
-    },
     reviewFooter: {
         alignSelf: "flex-end",
         paddingHorizontal: appTheme.page.horizontal,
+        marginTop: palette.spacing.small,
         marginBottom: appTheme.page.bottom,
-    },
-    reviewsEmptyMessage: {
-        paddingHorizontal: appTheme.page.horizontal,
-        marginBottom: appTheme.page.bottom,
-    },
-    collectionsList: {
-        paddingHorizontal: appTheme.page.horizontal,
-        gap: palette.spacing.small,
     },
 }));

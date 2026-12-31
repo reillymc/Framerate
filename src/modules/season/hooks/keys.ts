@@ -1,9 +1,7 @@
 const baseKey = "seasons";
+
 export const SeasonKeys = {
-    details: (showId: number | undefined, seasonId: number | undefined) => [
-        baseKey,
-        "details",
-        showId,
-        seasonId,
-    ],
-};
+    base: [baseKey] as const,
+    details: (showId: number | undefined, seasonNumber: number | undefined) =>
+        [baseKey, "details", showId, seasonNumber] as const,
+} as const;

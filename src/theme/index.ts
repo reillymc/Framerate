@@ -22,6 +22,9 @@ const lightPaletteColors: Palette["color"] = {
     secondaryForeground: "#F4EDEA",
     destructive: "#ff382e",
     destructiveForeground: "#F4EDEA",
+    error: "#d63333",
+    success: "#4ed633",
+    warning: "#f5c61d",
     muted: "#f7f3f2",
     mutedForeground: "#BBB",
     border: "#d4cab455",
@@ -47,6 +50,9 @@ const darkPaletteColors: Palette["color"] = {
     secondaryForeground: "#12263A",
     destructive: "#ff382e",
     destructiveForeground: "#F4EDEA",
+    error: "#d63333",
+    success: "#4ed633",
+    warning: "#f5c61d",
     muted: "#20252a",
     mutedForeground: "#737167",
     border: "#22222280",
@@ -77,11 +83,6 @@ export type AppTheme = {
         screenContentTop: number;
         actionHorizontal: number;
     };
-    status: {
-        success: string;
-        warning: string;
-        error: string;
-    };
     chart: {
         accentDark: string;
         accentLight: string;
@@ -97,11 +98,6 @@ const createAppThemeValues: AppThemeFactory<AppTheme> = () => ({
     header: {
         screenContentTop: Platform.OS === "web" ? 64 : 0,
         actionHorizontal: Platform.OS === "web" ? 16 : 0,
-    },
-    status: {
-        success: "#4ed633",
-        warning: "#f5c61d",
-        error: "#d63333",
     },
     chart: {
         accentDark: "#F48815",

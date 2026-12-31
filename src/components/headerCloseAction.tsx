@@ -8,5 +8,10 @@ interface HeaderCloseActionProps {
 }
 
 export const HeaderCloseAction: FC<HeaderCloseActionProps> = ({ onClose }) => (
-    <HeaderIconAction iconSet={Octicons} iconName="x" onPress={onClose} />
+    <HeaderIconAction
+        accessibilityLabel="Close"
+        iconSet={Octicons}
+        iconName="x"
+        onPress={onClose}
+    />
 );

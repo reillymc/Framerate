@@ -7,7 +7,7 @@ import type {
 } from "@/services";
 
 import type { ShowCollection } from "../models";
-import { ShowCollectionKeys } from "./keys";
+import { ShowCollectionKeys, ShowCollectionMutationScope } from "./keys";
 
 type Context = {
     previousCollection?: ShowCollection;
@@ -24,60 +24,57 @@ export const useDeleteShowCollectionEntry = () => {
         ShowCollectionApiDeleteEntryRequest,
         Context
     >({
-        // biome-ignore lint/style/noNonNullAssertion: service should never be called without authentication
-        mutationFn: (params) => showCollections!.deleteEntry(params),
-        onSuccess: (_response) =>
-            queryClient.invalidateQueries({
-                queryKey: ShowCollectionKeys.base,
-            }),
-        onMutate: ({ collectionId, showId }) => {
-            // Snapshot the previous value
+        scope: ShowCollectionMutationScope,
+        mutationFn: (params) => showCollections.deleteEntry(params),
+        onMutate: async ({ collectionId, showId }) => {
+            await Promise.all([
+                queryClient.cancelQueries({
+                    queryKey: ShowCollectionKeys.collection(collectionId),
+                }),
+                queryClient.cancelQueries({
+                    queryKey: ShowCollectionKeys.byShow(showId),
+                }),
+            ]);
+
             const previousCollection = queryClient.getQueryData<ShowCollection>(
                 ShowCollectionKeys.collection(collectionId),
             );
-
             const previousShowCollections = queryClient.getQueryData<string[]>(
                 ShowCollectionKeys.byShow(showId),
             );
 
-            // Optimistically delete the entry
-            if (previousCollection?.entries) {
-                queryClient.setQueryData<ShowCollection>(
-                    ShowCollectionKeys.collection(collectionId),
-                    {
-                        ...previousCollection,
-                        entries: previousCollection.entries.filter(
+            queryClient.setQueryData<ShowCollection>(
+                ShowCollectionKeys.collection(collectionId),
+                (current) =>
+                    current && {
+                        ...current,
+                        entries: current.entries?.filter(
                             (show) => show.showId !== showId,
                         ),
                     },
-                );
-            }
+            );
+            queryClient.setQueryData<string[]>(
+                ShowCollectionKeys.byShow(showId),
+                (current) => current?.filter((id) => id !== collectionId),
+            );
 
-            if (previousShowCollections) {
-                queryClient.setQueryData<string[]>(
-                    ShowCollectionKeys.byShow(showId),
-                    previousShowCollections.filter(
-                        (collection) => collection !== collectionId,
-                    ),
-                );
-            }
-
-            // Return snapshot so we can rollback in case of failure
             return { previousCollection, previousShowCollections };
         },
-        onError: (error, params, context) => {
-            console.warn(error);
+        onError: (_error, params, context) => {
             if (!context) return;
 
             queryClient.setQueryData<ShowCollection>(
                 ShowCollectionKeys.collection(params.collectionId),
                 context.previousCollection,
             );
-
             queryClient.setQueryData<string[]>(
                 ShowCollectionKeys.byShow(params.showId),
                 context.previousShowCollections,
             );
         },
+        onSettled: () =>
+            queryClient.invalidateQueries({
+                queryKey: ShowCollectionKeys.base,
+            }),
     });
 };

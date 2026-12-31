@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { useFramerateServices } from "@/hooks";
-import { useSession } from "@/modules/auth";
 import type {
     BuildSaveRequest,
     CompanyApiCreateRequest,
@@ -9,7 +8,7 @@ import type {
 } from "@/services";
 
 import type { Company } from "../models";
-import { CompanyKeys } from "./keys";
+import { CompanyKeys, CompanyMutationScope } from "./keys";
 
 type CompanySaveRequest = BuildSaveRequest<
     CompanyApiCreateRequest,
@@ -27,66 +26,44 @@ type Context = {
 export const useSaveCompany = () => {
     const queryClient = useQueryClient();
     const { company } = useFramerateServices();
-    const { userId = "" } = useSession();
 
     return useMutation<Company | null, unknown, CompanySaveRequest, Context>({
         mutationKey: CompanyKeys.mutate,
+        scope: CompanyMutationScope,
         mutationFn: ({ companyId, ...params }) =>
             companyId
-                ? // biome-ignore lint/style/noNonNullAssertion: service should never be called without authentication
-                  company!.update({ companyId, saveCompany: params })
-                : // biome-ignore lint/style/noNonNullAssertion: service should never be called without authentication
-                  company!.create({ saveCompany: params }),
+                ? company.update({ companyId, saveCompany: params })
+                : company.create({ saveCompany: params }),
+        onMutate: async ({ companyId, ...params }) => {
+            if (!companyId) return {};
 
-        onError: (error, _, context) => {
-            console.warn(error);
+            await queryClient.cancelQueries({ queryKey: CompanyKeys.list() });
 
-            if (!context) return;
+            const previousCompanyList = queryClient.getQueryData<Company[]>(
+                CompanyKeys.list(),
+            );
+
+            queryClient.setQueryData<Company[]>(CompanyKeys.list(), (current) =>
+                current?.map((existing) =>
+                    existing.companyId === companyId
+                        ? { ...existing, ...params }
+                        : existing,
+                ),
+            );
+
+            return { previousCompanyList };
+        },
+        onError: (_error, _, context) => {
+            if (!context?.previousCompanyList) return;
 
             queryClient.setQueryData<Company[]>(
                 CompanyKeys.list(),
                 context.previousCompanyList,
             );
         },
-        onSuccess: () => {
+        onSettled: () =>
             queryClient.invalidateQueries({
                 queryKey: CompanyKeys.list(),
-            });
-        },
-        onMutate: (params) => {
-            const previousCompanyList = queryClient.getQueryData<Company[]>(
-                CompanyKeys.list(),
-            );
-
-            const companySummary = previousCompanyList?.find(
-                (company) => company.companyId === params.companyId,
-            );
-
-            if (companySummary) {
-                queryClient.setQueryData<Company[]>(
-                    CompanyKeys.list(),
-                    previousCompanyList?.map((company) =>
-                        company.companyId === params.companyId
-                            ? {
-                                  ...company,
-                                  ...params,
-                              }
-                            : company,
-                    ),
-                );
-            } else {
-                queryClient.setQueryData<Company[]>(CompanyKeys.list(), [
-                    ...(previousCompanyList ?? []),
-                    {
-                        ...params,
-                        companyId: params.companyId ?? "",
-                        createdBy: userId,
-                        dateCreated: new Date().toISOString(),
-                    } satisfies Company,
-                ]);
-            }
-
-            return { previousCompanyList };
-        },
+            }),
     });
 };

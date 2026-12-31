@@ -13,7 +13,7 @@ import type {
 } from "@/services";
 
 import type { SeasonReview } from "../models";
-import { SeasonReviewKeys } from "./keys";
+import { SeasonReviewKeys, SeasonReviewMutationScope } from "./keys";
 
 type SeasonReviewSaveRequest = BuildSaveRequest<
     SeasonReviewApiCreateRequest,
@@ -35,69 +35,67 @@ export const useSaveSeasonReview = () => {
         SeasonReviewSaveRequest,
         { previousEntry?: SeasonReview }
     >({
+        scope: SeasonReviewMutationScope,
         mutationFn: ({ reviewId, showId, seasonNumber, ...params }) =>
             reviewId
-                ? // biome-ignore lint/style/noNonNullAssertion: service should never be called without authentication
-                  seasonReviews!.update({
+                ? seasonReviews.update({
                       reviewId,
                       showId,
                       seasonNumber,
                       saveSeasonReviewRequest: params,
                   })
-                : // biome-ignore lint/style/noNonNullAssertion: service should never be called without authentication
-                  seasonReviews!.create({
+                : seasonReviews.create({
                       showId,
                       seasonNumber,
                       saveSeasonReviewRequest: params,
                   }),
-        onSuccess: () =>
-            queryClient.invalidateQueries({
-                queryKey: SeasonReviewKeys.base,
-            }),
-        onMutate: ({ reviewId, showId, seasonNumber, ...params }) => {
+        onMutate: async ({ reviewId, showId, seasonNumber, ...params }) => {
             if (!reviewId) return {};
-            // Snapshot the previous value
+
+            await queryClient.cancelQueries({
+                queryKey: SeasonReviewKeys.details(reviewId),
+            });
+
             const previousEntry = queryClient.getQueryData<SeasonReview>(
                 SeasonReviewKeys.details(reviewId),
             );
-
             const seasonDetails = queryClient.getQueryData<Season>(
                 SeasonKeys.details(showId, seasonNumber),
             );
-
             const companyList = queryClient.getQueryData<Company[]>(
                 CompanyKeys.list(),
             );
 
             if (seasonDetails) {
-                // Optimistically update to the new value
+                const company = params.company?.map((companyItem) => {
+                    const matchedCompany = companyList?.find(
+                        ({ companyId }) => companyId === companyItem.companyId,
+                    );
+
+                    return {
+                        ...companyItem,
+                        firstName: matchedCompany?.firstName ?? "...",
+                        lastName: matchedCompany?.lastName ?? "...",
+                    };
+                });
+
                 queryClient.setQueryData<SeasonReview>(
                     SeasonReviewKeys.details(reviewId),
-                    {
-                        ...params,
-                        reviewId,
-                        userId,
-                        season: seasonDetails,
-                        company: params.company?.map((companyItem) => {
-                            const matchedCompany = companyList?.find(
-                                ({ companyId }) =>
-                                    companyId === companyItem.companyId,
-                            );
-                            return {
-                                ...companyItem,
-                                firstName: matchedCompany?.firstName ?? "...",
-                                lastName: matchedCompany?.lastName ?? "...",
-                            };
-                        }),
-                    } satisfies SeasonReview,
+                    (current) =>
+                        current && {
+                            ...current,
+                            ...params,
+                            reviewId,
+                            userId,
+                            season: seasonDetails,
+                            company,
+                        },
                 );
             }
 
-            // Return snapshot so we can rollback in case of failure
             return { previousEntry };
         },
-        onError: (error, params, context) => {
-            console.warn(error);
+        onError: (_error, params, context) => {
             if (!(context && params.reviewId)) return;
 
             queryClient.setQueryData<SeasonReview>(
@@ -105,5 +103,9 @@ export const useSaveSeasonReview = () => {
                 context.previousEntry,
             );
         },
+        onSettled: () =>
+            queryClient.invalidateQueries({
+                queryKey: SeasonReviewKeys.base,
+            }),
     });
 };

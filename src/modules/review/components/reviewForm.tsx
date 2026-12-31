@@ -1,17 +1,19 @@
 import type { FC } from "react";
 import { View } from "react-native";
-import DateTimePicker from "@expo/ui/community/datetime-picker";
 import {
     ComboboxInput,
     RatingInput,
-    SelectionInput,
     TextInput,
     ToggleInput,
     type ValueItem,
 } from "@reillymc/react-native-components/forms";
-import { usePalette } from "@reillymc/react-native-components/theme";
+import {
+    CollapsiblePanel,
+    HorizontalCollapsiblePanel,
+} from "@reillymc/react-native-components/layout";
 
-import { CollapsiblePanel } from "@/components";
+import { DatePicker, InputSkeleton, SelectionPicker } from "@/components";
+import { getErrorSummary } from "@/services/errors";
 import { defineStyles, useStyles } from "@/theme";
 
 import { AbsoluteRatingScale } from "../models";
@@ -25,14 +27,19 @@ interface ReviewFormProps {
     venue: string | undefined;
     starCount: number;
     company: ValueItem[];
+    companyOptions: ReadonlyArray<ValueItem>;
     venueOptions: string[];
+    disabled?: boolean;
+    isCompanyLoading?: boolean;
+    isCompanyError?: boolean;
+    companyError?: unknown;
     onIncludeReviewChange: (includeReview: boolean) => void;
     onIncludeDateChange: (includeDate: boolean) => void;
     onRatingChange: (rating: number) => void;
     onDateChange: (date: Date) => void;
     onDescriptionChange: (description: string) => void;
     onVenueChange: (venue: string) => void;
-    onCompanyPress: () => void;
+    onCompanyChange: (selection: ValueItem[]) => void;
 }
 
 export const ReviewForm: FC<ReviewFormProps> = ({
@@ -43,17 +50,21 @@ export const ReviewForm: FC<ReviewFormProps> = ({
     description,
     venue,
     company,
+    companyOptions,
     venueOptions,
     starCount,
+    disabled = false,
+    isCompanyLoading = false,
+    isCompanyError = false,
+    companyError,
     onIncludeReviewChange,
     onIncludeDateChange,
     onRatingChange,
     onDateChange,
     onDescriptionChange,
     onVenueChange,
-    onCompanyPress,
+    onCompanyChange,
 }) => {
-    const palette = usePalette();
     const styles = useStyles(createStyles);
 
     return (
@@ -62,25 +73,26 @@ export const ReviewForm: FC<ReviewFormProps> = ({
                 <ToggleInput
                     label="Date"
                     value={includeDate}
+                    disabled={disabled}
                     onChange={onIncludeDateChange}
                 />
-                <CollapsiblePanel collapsed={!includeDate} direction="left">
-                    <DateTimePicker
+                <HorizontalCollapsiblePanel
+                    collapsed={!includeDate}
+                    direction="left"
+                >
+                    <DatePicker
+                        accessibilityLabel="Watch date"
                         value={date}
-                        mode="date"
-                        presentation="dialog"
-                        disabled={!includeDate}
+                        disabled={disabled || !includeDate}
                         maximumDate={new Date()}
-                        onValueChange={(_, newDate) =>
-                            newDate && onDateChange(newDate)
-                        }
-                        accentColor={palette.color.primary as string}
+                        onChange={onDateChange}
                     />
-                </CollapsiblePanel>
+                </HorizontalCollapsiblePanel>
             </View>
             <ToggleInput
                 label="Review"
                 value={includeReview}
+                disabled={disabled}
                 onChange={onIncludeReviewChange}
             />
             <CollapsiblePanel
@@ -90,12 +102,14 @@ export const ReviewForm: FC<ReviewFormProps> = ({
                 <RatingInput
                     style={styles.rating}
                     value={rating}
+                    disabled={disabled}
                     scale={AbsoluteRatingScale}
                     max={starCount}
                     onChange={onRatingChange}
                 />
                 <TextInput
                     value={description}
+                    disabled={disabled}
                     onChangeText={onDescriptionChange}
                     multiline
                     style={styles.input}
@@ -109,6 +123,7 @@ export const ReviewForm: FC<ReviewFormProps> = ({
             </CollapsiblePanel>
             <ComboboxInput
                 label="Venue"
+                disabled={disabled}
                 menuMount="inline"
                 minimumSearchLength={0}
                 inputValue={venue}
@@ -127,13 +142,26 @@ export const ReviewForm: FC<ReviewFormProps> = ({
                 }))}
                 maxLength={80}
             />
-            <SelectionInput
-                label="Company"
-                selectionMode="multi"
-                selection={company}
-                style={styles.input}
-                onAdd={onCompanyPress}
-            />
+            {isCompanyLoading && !companyOptions.length ? (
+                <InputSkeleton label="Company" style={styles.input} />
+            ) : (
+                <SelectionPicker
+                    label="Company"
+                    selectionMode="multi"
+                    selection={company}
+                    items={companyOptions}
+                    disabled={
+                        disabled || (isCompanyError && !companyOptions.length)
+                    }
+                    onSelectionChange={onCompanyChange}
+                    error={
+                        isCompanyError && !companyOptions.length
+                            ? getErrorSummary(companyError)
+                            : undefined
+                    }
+                    style={styles.input}
+                />
+            )}
         </>
     );
 };

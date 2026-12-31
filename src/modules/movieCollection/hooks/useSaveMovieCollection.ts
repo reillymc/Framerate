@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { useFramerateServices } from "@/hooks";
-import { useSession } from "@/modules/auth";
 import type {
     BuildSaveRequest,
     MovieCollectionApiCreateRequest,
@@ -9,7 +8,7 @@ import type {
 } from "@/services";
 
 import type { MovieCollection } from "../models";
-import { MovieCollectionKeys } from "./keys";
+import { MovieCollectionKeys, MovieCollectionMutationScope } from "./keys";
 
 type Context = {
     previousCollections?: MovieCollection[];
@@ -28,7 +27,6 @@ type MovieCollectionSaveRequest = BuildSaveRequest<
 export const useSaveMovieCollection = () => {
     const queryClient = useQueryClient();
     const { movieCollections } = useFramerateServices();
-    const { userId = "" } = useSession();
 
     return useMutation<
         MovieCollection | null,
@@ -36,88 +34,71 @@ export const useSaveMovieCollection = () => {
         MovieCollectionSaveRequest,
         Context
     >({
+        scope: MovieCollectionMutationScope,
         mutationFn: ({ collectionId, ...collection }) =>
             collectionId
-                ? // biome-ignore lint/style/noNonNullAssertion: service should never be called without authentication
-                  movieCollections!.update({
+                ? movieCollections.update({
                       collectionId,
                       updatedCollection: collection,
                   })
-                : // biome-ignore lint/style/noNonNullAssertion: service should never be called without authentication
-                  movieCollections!.create({ newMovieCollection: collection }),
-        onSuccess: (_response) =>
-            queryClient.invalidateQueries({
-                queryKey: MovieCollectionKeys.base,
-            }),
-        onMutate: (params) => {
-            // Snapshot the previous value
+                : movieCollections.create({ newMovieCollection: collection }),
+        onMutate: async ({ collectionId, ...collection }) => {
+            if (!collectionId) return {};
+
+            await Promise.all([
+                queryClient.cancelQueries({
+                    queryKey: MovieCollectionKeys.base,
+                }),
+                queryClient.cancelQueries({
+                    queryKey: MovieCollectionKeys.collection(collectionId),
+                }),
+            ]);
+
             const previousCollections = queryClient.getQueryData<
                 MovieCollection[]
             >(MovieCollectionKeys.base);
-
             const previousCollection =
                 queryClient.getQueryData<MovieCollection>(
-                    MovieCollectionKeys.collection(params.collectionId),
+                    MovieCollectionKeys.collection(collectionId),
                 );
-
-            // Optimistically update to the new value
-            if (previousCollection) {
-                queryClient.setQueryData<MovieCollection>(
-                    MovieCollectionKeys.collection(params.collectionId),
-                    { ...previousCollection, ...params },
-                );
-
-                queryClient.setQueryData<MovieCollection[]>(
-                    MovieCollectionKeys.base,
-                    previousCollections
-                        ? previousCollections.map((collection) => {
-                              if (
-                                  collection.collectionId ===
-                                  params.collectionId
-                              ) {
-                                  return { ...previousCollection, ...params };
-                              }
-                              return collection;
-                          })
-                        : [{ ...previousCollection, ...params }],
-                );
-            } else {
-                queryClient.setQueryData<MovieCollection[]>(
-                    MovieCollectionKeys.base,
-                    previousCollections
-                        ? previousCollections.map((collection) => {
-                              if (
-                                  collection.collectionId ===
-                                  params.collectionId
-                              ) {
-                                  return {
-                                      collectionId: "",
-                                      userId,
-                                      ...params,
-                                  };
-                              }
-                              return collection;
-                          })
-                        : [{ collectionId: "", userId, ...params }],
-                );
-            }
-
-            // Return snapshot so we can rollback in case of failure
-            return { previousCollections, previousCollection };
-        },
-        onError: (error, params, context) => {
-            console.warn(error);
-            if (!context) return;
-
-            queryClient.setQueryData<MovieCollection[]>(
-                MovieCollectionKeys.base,
-                context.previousCollections,
-            );
 
             queryClient.setQueryData<MovieCollection>(
-                MovieCollectionKeys.collection(params.collectionId),
+                MovieCollectionKeys.collection(collectionId),
+                (current) =>
+                    current ? { ...current, ...collection } : current,
+            );
+            queryClient.setQueryData<MovieCollection[]>(
+                MovieCollectionKeys.base,
+                (current) =>
+                    current?.map((existing) =>
+                        existing.collectionId === collectionId
+                            ? { ...existing, ...collection }
+                            : existing,
+                    ),
+            );
+
+            return { previousCollections, previousCollection };
+        },
+        onError: (_error, params, context) => {
+            if (!context) return;
+
+            const { collectionId } = params;
+            if (!collectionId) return;
+
+            if (context.previousCollections) {
+                queryClient.setQueryData<MovieCollection[]>(
+                    MovieCollectionKeys.base,
+                    context.previousCollections,
+                );
+            }
+            queryClient.setQueryData<MovieCollection>(
+                MovieCollectionKeys.collection(collectionId),
                 context.previousCollection,
             );
         },
+        onSettled: () =>
+            queryClient.invalidateQueries({
+                queryKey: MovieCollectionKeys.base,
+            }),
     });
 };

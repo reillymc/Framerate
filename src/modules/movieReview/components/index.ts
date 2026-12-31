@@ -1,0 +1,1 @@
+export { MovieReviewLink } from "./movieReviewLink";

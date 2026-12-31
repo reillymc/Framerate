@@ -7,7 +7,7 @@ import { ShowKeys } from "@/modules/show/hooks/keys";
 import type { ShowCollectionApiCreateEntryRequest } from "@/services";
 
 import type { ShowCollection, ShowEntry } from "../models";
-import { ShowCollectionKeys } from "./keys";
+import { ShowCollectionKeys, ShowCollectionMutationScope } from "./keys";
 
 type Context = {
     previousCollection?: ShowCollection;
@@ -31,22 +31,25 @@ export const useSaveShowCollectionEntry = () => {
         ShowCollectionEntrySaveRequest,
         Context
     >({
+        scope: ShowCollectionMutationScope,
         mutationFn: (params) =>
-            // biome-ignore lint/style/noNonNullAssertion: service should never be called without authentication
-            showCollections!.createEntry({
+            showCollections.createEntry({
                 ...params,
                 saveShowCollectionEntryRequest: params,
             }),
-        onSuccess: (_response) =>
-            queryClient.invalidateQueries({
-                queryKey: ShowCollectionKeys.base,
-            }),
-        onMutate: ({ collectionId, showId }) => {
-            // Snapshot the previous value
+        onMutate: async ({ collectionId, showId }) => {
+            await Promise.all([
+                queryClient.cancelQueries({
+                    queryKey: ShowCollectionKeys.collection(collectionId),
+                }),
+                queryClient.cancelQueries({
+                    queryKey: ShowCollectionKeys.byShow(showId),
+                }),
+            ]);
+
             const previousCollection = queryClient.getQueryData<ShowCollection>(
                 ShowCollectionKeys.collection(collectionId),
             );
-
             const previousShowCollections = queryClient.getQueryData<string[]>(
                 ShowCollectionKeys.byShow(showId),
             );
@@ -70,41 +73,44 @@ export const useSaveShowCollectionEntry = () => {
                 name: showDetails?.name ?? "Loading...",
             };
 
-            // Optimistically update to the new value
-            if (previousCollection) {
-                queryClient.setQueryData<ShowCollection>(
-                    ShowCollectionKeys.collection(collectionId),
-                    {
-                        ...previousCollection,
+            queryClient.setQueryData<ShowCollection>(
+                ShowCollectionKeys.collection(collectionId),
+                (current) =>
+                    current && {
+                        ...current,
                         entries: [
-                            ...(previousCollection.entries ?? []),
+                            ...(current.entries ?? []).filter(
+                                (entry) => entry.showId !== showId,
+                            ),
                             newEntry,
                         ],
                     },
-                );
-            }
-
+            );
             queryClient.setQueryData<string[]>(
                 ShowCollectionKeys.byShow(showId),
-                [...(previousShowCollections ?? []), collectionId],
+                (current) => [
+                    ...(current ?? []).filter((id) => id !== collectionId),
+                    collectionId,
+                ],
             );
 
-            // Return snapshot so we can rollback in case of failure
             return { previousCollection, previousShowCollections };
         },
-        onError: (error, params, context) => {
-            console.warn(error);
+        onError: (_error, params, context) => {
             if (!context) return;
 
             queryClient.setQueryData<ShowCollection>(
                 ShowCollectionKeys.collection(params.collectionId),
                 context.previousCollection,
             );
-
             queryClient.setQueryData<string[]>(
                 ShowCollectionKeys.byShow(params.showId),
                 context.previousShowCollections,
             );
         },
+        onSettled: () =>
+            queryClient.invalidateQueries({
+                queryKey: ShowCollectionKeys.base,
+            }),
     });
 };

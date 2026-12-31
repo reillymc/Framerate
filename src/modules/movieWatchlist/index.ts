@@ -6,8 +6,7 @@
  */
 
 export {
-    MovieEntriesChart,
-    MovieEntriesSummary,
+    MovieWatchlistOverview,
     SectionedMovieEntryList,
 } from "./components";
 export {

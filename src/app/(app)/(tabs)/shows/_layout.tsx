@@ -1,6 +1,6 @@
 import type { FC } from "react";
 import { Platform } from "react-native";
-import { Stack } from "expo-router";
+import { Stack } from "expo-router/stack";
 
 import { useDefaultScreenOptions } from "@/hooks";
 
@@ -10,34 +10,68 @@ export const unstable_settings = {
     anchor: "index",
 };
 
+const modalPresentation = Platform.OS === "ios" ? "formSheet" : "modal";
+
 const ShowsStack: FC = () => {
     const screenOptions = useDefaultScreenOptions();
 
     return (
         <Stack screenOptions={screenOptions}>
             <Stack.Screen name="index" />
-            <Stack.Screen name="show" />
+            <Stack.Screen name="[showId]/index" />
             <Stack.Screen name="watches" />
             <Stack.Screen name="browse" />
             <Stack.Screen
-                name="editWatch"
+                name="[showId]/watches/new"
                 options={{
-                    presentation: Platform.OS === "ios" ? "formSheet" : "modal",
+                    presentation: modalPresentation,
+                    contentStyle: { backgroundColor: "transparent" },
+                }}
+            />
+            <Stack.Screen
+                name="watches/[reviewId]/index"
+                options={{ headerLargeTitleEnabled: false }}
+            />
+            <Stack.Screen
+                name="watches/[reviewId]/edit"
+                options={{
+                    presentation: modalPresentation,
                 }}
             />
             <Stack.Screen name="watchlist" />
             <Stack.Screen
-                name="season/editWatch"
+                name="[showId]/seasons/[seasonNumber]/index"
+                options={{ headerLargeTitleEnabled: false }}
+            />
+            <Stack.Screen
+                name="[showId]/seasons/[seasonNumber]/watches/new"
                 options={{
-                    presentation: Platform.OS === "ios" ? "formSheet" : "modal",
+                    presentation: modalPresentation,
+                    contentStyle: { backgroundColor: "transparent" },
                 }}
             />
-            <Stack.Screen name="collections" />
-            <Stack.Screen name="collection" />
+            <Stack.Screen name="seasons/watches/[reviewId]/index" />
             <Stack.Screen
-                name="editCollection"
+                name="seasons/watches/[reviewId]/edit"
                 options={{
-                    presentation: "modal",
+                    presentation: modalPresentation,
+                    contentStyle: { backgroundColor: "transparent" },
+                }}
+            />
+            <Stack.Screen name="collections/index" />
+            <Stack.Screen name="collections/[collectionId]/index" />
+            <Stack.Screen
+                name="collections/new"
+                options={{
+                    presentation: modalPresentation,
+                    contentStyle: { backgroundColor: "transparent" },
+                }}
+            />
+            <Stack.Screen
+                name="collections/[collectionId]/edit"
+                options={{
+                    presentation: modalPresentation,
+                    contentStyle: { backgroundColor: "transparent" },
                 }}
             />
         </Stack>
